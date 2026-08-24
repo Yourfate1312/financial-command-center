@@ -1345,6 +1345,10 @@
               <input type="text" id="lot-name" placeholder="e.g. RELIANCE" required>
             </div>
             <div class="field">
+              <label for="lot-symbol">Exchange Symbol (optional)</label>
+              <input type="text" id="lot-symbol" placeholder="e.g. NSE:RELIANCE">
+            </div>
+            <div class="field">
               <label for="lot-category">Category</label>
               <select id="lot-category">
                 <option>Stocks</option>
@@ -3066,6 +3070,7 @@
 
     const { data: { user } } = await sb.auth.getUser();
     const name = document.getElementById('lot-name').value.trim();
+    const symbol = document.getElementById('lot-symbol')?.value.trim() || null;
     const category = document.getElementById('lot-category').value;
     const quantity = parseFloat(document.getElementById('lot-quantity').value);
     const pricePerUnit = parseFloat(document.getElementById('lot-price').value);
@@ -3088,7 +3093,7 @@
     } else {
       const { data: newHolding, error: holdingError } = await sb
         .from('investments')
-        .insert({ user_id: user.id, name, category, cost_price: 0, purchase_date: purchaseDate, uses_lot_tracking: true })
+        .insert({ user_id: user.id, name, symbol, category, cost_price: 0, purchase_date: purchaseDate, uses_lot_tracking: true })
         .select('id')
         .single();
       if (holdingError) { lotBuyError.textContent = holdingError.message; lotBuyError.style.display = 'block'; return; }
@@ -3156,38 +3161,66 @@
 
     const rows = [];
     const allSaleRows = [];
-    let totalHeldCost = 0, totalRealized = 0;
+    let totalHeldCost = 0, totalMarketValue = 0, totalRealized = 0;
+    const now = new Date();
+    const STALE_DAYS = 7;
 
     for (const h of holdings) {
       const pos = await computeHoldingPosition(h.id);
+      const hasPrice = h.current_price !== null && h.current_price !== undefined;
+      const marketValue = hasPrice ? pos.remainingQty * Number(h.current_price) : pos.remainingCost;
+      const unrealizedPL = hasPrice ? marketValue - pos.remainingCost : null;
+      const nvContribution = marketValue; // per approved rule: price if set, else cost
+
+      // Stale price check
+      let priceTag = '';
+      if (hasPrice) {
+        const updatedAt = h.price_updated_at ? new Date(h.price_updated_at) : null;
+        const daysOld = updatedAt ? Math.floor((now - updatedAt) / 86400000) : null;
+        const isStale = daysOld !== null && daysOld > STALE_DAYS;
+        const priceColor = isStale ? 'var(--amber)' : 'var(--text-dim)';
+        const staleNote = isStale ? ` ⚠ ${daysOld}d old` : (updatedAt ? ` · ${daysOld}d ago` : '');
+        priceTag = `<span style="font-size:10px; color:${priceColor};">${fmtINR(h.current_price)}${staleNote}</span>`;
+      } else {
+        priceTag = `<span style="font-size:10px; color:var(--text-dim);">No price set</span>`;
+      }
+
       totalHeldCost += pos.remainingCost;
+      totalMarketValue += nvContribution;
       totalRealized += pos.realizedPL;
 
       if (pos.remainingQty > 0.0000001) {
+        const unrealizedDisplay = unrealizedPL !== null
+          ? `<span style="font-size:11px; color:${unrealizedPL >= 0 ? 'var(--green)' : 'var(--red)'}; margin-left:6px;">${unrealizedPL >= 0 ? '+' : ''}${fmtINR(unrealizedPL)}</span>`
+          : '';
+
         rows.push(`
-          <div class="txn-row" style="grid-template-columns: 1fr 100px 120px 120px auto;">
-            <div><span class="txn-cat">${h.name}</span><span class="txn-note">${h.category}</span></div>
-            <div class="txn-account">${pos.remainingQty}</div>
-            <div class="txn-account">avg ${fmtINR(pos.avgCost)}</div>
-            <div class="txn-account">${fmtINR(pos.remainingCost)}</div>
+          <div class="txn-row" style="grid-template-columns: 1fr 80px 110px 110px 120px auto;">
+            <div>
+              <span class="txn-cat">${h.name}</span>
+              <span class="txn-note">${h.category}${h.symbol ? ' · ' + h.symbol : ''}</span>
+              <span style="display:block; margin-top:2px;">${priceTag}${unrealizedDisplay}</span>
+            </div>
+            <div class="txn-account" style="font-size:11px;">${pos.remainingQty}</div>
+            <div class="txn-account" style="font-size:11px;">cost ${fmtINR(pos.avgCost)}</div>
+            <div class="txn-account" style="font-size:11px;">${hasPrice ? fmtINR(marketValue) : fmtINR(pos.remainingCost)} ${hasPrice ? '<span style="font-size:9px;color:var(--text-dim);">mkt</span>' : '<span style="font-size:9px;color:var(--text-dim);">cost</span>'}</div>
             <div class="txn-row-actions">
+              <button type="button" onclick="updateInvestmentPrice('${h.id}', '${h.name.replace(/'/g, "\\'")}')">Price</button>
               <button type="button" onclick="sellHolding('${h.id}', '${h.name.replace(/'/g, "\\'")}', ${pos.remainingQty}, ${pos.avgCost})">Sell</button>
             </div>
           </div>
         `);
       } else if (pos.totalBoughtQty > 0) {
         rows.push(`
-          <div class="txn-row" style="grid-template-columns: 1fr 100px 120px 120px auto;">
+          <div class="txn-row" style="grid-template-columns: 1fr 80px 110px 110px 120px auto;">
             <div><span class="txn-cat">${h.name}</span><span class="txn-note">fully sold</span></div>
-            <div class="txn-account">0</div><div class="txn-account">—</div><div class="txn-account">₹0</div>
+            <div class="txn-account">0</div><div class="txn-account">—</div><div class="txn-account">—</div>
             <div></div>
           </div>
         `);
       }
 
-      pos.sales.forEach(s => {
-        allSaleRows.push({ ...s, name: h.name });
-      });
+      pos.sales.forEach(s => { allSaleRows.push({ ...s, name: h.name }); });
     }
 
     listEl.innerHTML = rows.length ? rows.join('') : `<div class="empty-state">All holdings fully sold.</div>`;
@@ -3204,15 +3237,35 @@
       </div>
     `).join('') : `<div class="empty-state">No sales yet.</div>`;
 
-    await loadInvestmentsCombinedTotals(totalHeldCost, totalRealized);
+    await loadInvestmentsCombinedTotals(totalHeldCost, totalMarketValue, totalRealized);
   }
 
-  async function loadInvestmentsCombinedTotals(lotHeldCost, lotRealized) {
-    document.getElementById('inv-held-total').textContent = fmtINR(lotHeldCost);
+  async function loadInvestmentsCombinedTotals(lotHeldCost, totalMarketValue, lotRealized) {
+    document.getElementById('inv-held-total').textContent = fmtINR(totalMarketValue);
     const realizedEl = document.getElementById('inv-realized-total');
     realizedEl.textContent = (lotRealized >= 0 ? '+' : '') + fmtINR(lotRealized);
     realizedEl.style.color = lotRealized >= 0 ? 'var(--green)' : 'var(--red)';
+    // Show cost basis as sub-note if different from market value
+    const heldEl = document.getElementById('inv-held-total');
+    if (heldEl && Math.abs(totalMarketValue - lotHeldCost) > 0.01) {
+      const unrealized = totalMarketValue - lotHeldCost;
+      heldEl.title = `Cost basis: ${fmtINR(lotHeldCost)} · Unrealized: ${unrealized >= 0 ? '+' : ''}${fmtINR(unrealized)}`;
+    }
   }
+
+  window.updateInvestmentPrice = async function (investmentId, name) {
+    const priceStr = prompt(`Current market price per unit for ${name} (₹)?`);
+    if (priceStr === null || priceStr.trim() === '') return;
+    const price = parseFloat(priceStr);
+    if (isNaN(price) || price < 0) { alert('Invalid price.'); return; }
+    const { error } = await sb.from('investments').update({
+      current_price: price,
+      price_updated_at: new Date().toISOString()
+    }).eq('id', investmentId);
+    if (error) { alert('Error: ' + error.message); return; }
+    await loadHoldings();
+    await loadDashboard();
+  };
 
   window.sellHolding = async function (investmentId, name, availableQty, avgCost) {
     const qtyStr = prompt(`Sell how much of ${name}? (Available: ${availableQty})`);
@@ -4087,6 +4140,7 @@
     const [
       { data: allAccounts },
       { data: loans },
+      { data: allHoldings },
       { data: allLots },
       { data: allSalesData },
       { data: emiPending },
@@ -4097,8 +4151,9 @@
     ] = await Promise.all([
       sb.from('accounts').select('*'),
       sb.from('loans').select('type, balance').eq('is_closed', false),
-      sb.from('investment_lots').select('quantity, price_per_unit'),
-      sb.from('investment_sales').select('cost_basis_removed, realized_pl'),
+      sb.from('investments').select('id, current_price').eq('uses_lot_tracking', true),
+      sb.from('investment_lots').select('investment_id, quantity, price_per_unit'),
+      sb.from('investment_sales').select('investment_id, cost_basis_removed, realized_pl'),
       sb.from('emi_schedule').select('principal_component, interest_component, gst_component').eq('payment_status', 'pending'),
       sb.from('transactions').select('*, accounts!transactions_account_id_fkey(name), to_account:accounts!transactions_to_account_id_fkey(name)').order('txn_date', { ascending: false }).order('created_at', { ascending: false }),
       sb.from('bets').select('*'),
@@ -4114,9 +4169,31 @@
     const accountsTotal = nwAccounts.reduce((s, a) => s + signedAccountBalance(a), 0);
     const debtorsTotal = (loans || []).filter(l => l.type === 'debtor').reduce((s, l) => s + Number(l.balance), 0);
     const creditorsTotal = (loans || []).filter(l => l.type === 'creditor').reduce((s, l) => s + Number(l.balance), 0);
-    const lotBoughtTotal = (allLots || []).reduce((s, l) => s + Number(l.quantity) * Number(l.price_per_unit), 0);
-    const lotSoldCostTotal = (allSalesData || []).reduce((s, sale) => s + Number(sale.cost_basis_removed), 0);
-    const investmentsTotal = lotBoughtTotal - lotSoldCostTotal;
+    // Per-holding: use market value if current_price set, else cost basis
+    const holdingMap = {};
+    (allHoldings || []).forEach(h => { holdingMap[h.id] = h.current_price; });
+    const lotsByHolding = {};
+    (allLots || []).forEach(l => {
+      if (!lotsByHolding[l.investment_id]) lotsByHolding[l.investment_id] = [];
+      lotsByHolding[l.investment_id].push(l);
+    });
+    const salesByHolding = {};
+    (allSalesData || []).forEach(s => {
+      if (!salesByHolding[s.investment_id]) salesByHolding[s.investment_id] = [];
+      salesByHolding[s.investment_id].push(s);
+    });
+    const investmentsTotal = Object.keys(holdingMap).reduce((sum, id) => {
+      const lots = lotsByHolding[id] || [];
+      const sales = salesByHolding[id] || [];
+      const boughtCost = lots.reduce((s, l) => s + Number(l.quantity) * Number(l.price_per_unit), 0);
+      const soldCost = sales.reduce((s, sale) => s + Number(sale.cost_basis_removed), 0);
+      const remainingCost = boughtCost - soldCost;
+      const boughtQty = lots.reduce((s, l) => s + Number(l.quantity), 0);
+      const soldQty = sales.reduce((s, sale) => s + Number(sale.quantity_sold || 0), 0);
+      const remainingQty = boughtQty - soldQty;
+      const price = holdingMap[id];
+      return sum + (price !== null && price !== undefined ? remainingQty * Number(price) : remainingCost);
+    }, 0);
     const emiOutstandingTotal = (emiPending || []).reduce((s, r) => s + Number(r.principal_component), 0);
     const netWorth = accountsTotal + debtorsTotal - creditorsTotal + investmentsTotal - emiOutstandingTotal;
 
