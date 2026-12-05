@@ -1,6 +1,6 @@
 # FCC DATABASE SCHEMA
 
-**Last updated:** 2026-08-12
+**Last updated:** 2026-12-05 (Migration 024 — Debtors & Creditors ledger). Sections not touched by 024 still reflect 2026-08-12 unless noted; see FCC_CHANGELOG.md for 2026-08-13 changes.
 **Source:** Inspected from `index.html` JS queries, all SQL migrations run during build, and verified `pg_tables`/`pg_policies` query results provided by user.
 **Supabase project ID:** adcgzaiovsmztipkshws
 **Region:** Mumbai/Singapore
@@ -17,7 +17,7 @@ Anything not directly verified is explicitly labelled **[UNVERIFIED]**.
 ```sql
 account_type: 'bank' | 'cash' | 'credit_card' | 'trading' | 'crypto' | 'fd'
 update_frequency: 'realtime' | 'monthly'
-transaction_type: 'income' | 'expense' | 'transfer' | 'investment_buy' | 'investment_sell' | 'emi_conversion' | 'emi_principal'
+transaction_type: 'income' | 'expense' | 'transfer' | 'investment_buy' | 'investment_sell' | 'emi_conversion' | 'emi_principal' | 'loan_out' | 'loan_in'   -- loan_* added in Migration 024a
 bet_outcome: 'pending' | 'win' | 'loss' | 'push'
 loan_type: 'debtor' | 'creditor'
 reward_type: 'shareholder' | 'credit_card' | 'airline_hotel' | 'app'
@@ -117,6 +117,10 @@ reward_type: 'shareholder' | 'credit_card' | 'airline_hotel' | 'app'
 | investment_sell | +amount (bank/cash) / -amount (CC) | n/a |
 | emi_conversion | -amount (always — reduces CC owed balance) | n/a |
 | emi_principal | -amount (always — reduces bank balance) | n/a |
+| loan_out (M024) | -amount (bank/cash) / +amount (CC) — like expense direction | n/a |
+| loan_in (M024) | +amount (bank/cash) / -amount (CC) — like income direction | n/a |
+
+**loan_out / loan_in are NOT income or expense.** They exist only as the bank side of a double-entry `loan_entries` row and are created/edited/deleted by `loan_entries` triggers. Trigger `transactions_loan_guard` (BEFORE INSERT/UPDATE/DELETE) rejects any direct write of these types. Analytics count only `income` / `expense`, so they are excluded automatically.
 
 **Triggers:** `on_transaction_insert` (AFTER INSERT → apply_transaction_to_balance), `on_transaction_update` (AFTER UPDATE → adjust_transaction_on_update — reverses old then applies new), `on_transaction_delete` (AFTER DELETE → reverse_transaction_from_balance), `set_updated_at` (BEFORE UPDATE).
 
@@ -286,17 +290,78 @@ reward_type: 'shareholder' | 'credit_card' | 'airline_hotel' | 'app'
 |--------|------|-------------|-------|
 | id | uuid | PK | |
 | user_id | uuid | NOT NULL, FK → auth.users ON DELETE CASCADE | |
-| type | loan_type | NOT NULL | 'debtor' adds to NW, 'creditor' subtracts |
-| counterparty | text | NOT NULL | name of person/entity |
-| balance | numeric(12,2) | NOT NULL, default 0 | outstanding amount |
+| type | loan_type | NOT NULL | **DERIVED (M024)**: 'debtor' if net > 0, 'creditor' if net < 0, unchanged at 0. 'debtor' adds to NW, 'creditor' subtracts |
+| counterparty | text | NOT NULL | name of person/entity (people and banks) |
+| balance | numeric(12,2) | NOT NULL, default 0 | **DERIVED (M024)**: abs(net). Always ≥ 0 after M024 |
 | notes | text | nullable | |
-| is_closed | boolean | NOT NULL, default false | settled records excluded from Net Worth |
+| is_closed | boolean | NOT NULL, default false | settled records excluded from Net Worth. M024: can only be set when net = 0; a settled record cannot change until reopened |
+| opening_balance | numeric(12,2) | NOT NULL, CHECK ≥ 0 | M024. Backfilled from balance as on 2026-12-04 |
+| opening_type | loan_type | NOT NULL | M024. Side of the opening balance (debtor = Dr, creditor = Cr) |
+| opening_date | date | NOT NULL, default current_date | M024. Backfilled 2026-12-04. Entries cannot be dated earlier |
 | created_at | timestamptz | NOT NULL | |
 | updated_at | timestamptz | NOT NULL | |
 
-**Net Worth effect:** +debtors_total - creditors_total (open only).
-**No automatic connection to transactions or account balances.**
-**RLS policies:** All 4 operations: `auth.uid() = user_id`.
+**Constraints (M024):** `loans_id_user_id_key UNIQUE (id, user_id)` (target of loan_entries composite FK), `loans_opening_balance_nonneg`.
+
+**Derivation (trigger `loans_derive_balance`, BEFORE INSERT/UPDATE):**
+```
+net = (opening_type = 'debtor' ? +opening_balance : -opening_balance)
+      + Σ loan_entries.amount WHERE side = 'DR'
+      - Σ loan_entries.amount WHERE side = 'CR'
+net > 0 → type = 'debtor',   balance = net
+net < 0 → type = 'creditor', balance = -net
+```
+A client UPDATE that changes `balance` (or `type`) without changing `opening_balance` (or `opening_type`) is rejected. INSERT without opening_* falls back to balance/type (backward compatible).
+
+**Net Worth effect:** +debtors_total - creditors_total (open only) — formula unchanged by M024.
+**Account balances:** only through double-entry `loan_entries` (see below).
+**RLS policies:** All 4 operations: `auth.uid() = user_id` (UPDATE with_check per Migration 023).
+
+---
+
+## TABLE: loan_entries (Migration 024)
+
+**Purpose:** Dated DR/CR ledger for each loans row. Single entry (balance only) or double entry (also moves a bank/cash/credit-card account).
+**RLS:** Enabled.
+
+| Column | Type | Constraints | Notes |
+|--------|------|-------------|-------|
+| id | uuid | PK | |
+| user_id | uuid | NOT NULL, FK → auth.users ON DELETE CASCADE | |
+| loan_id | uuid | NOT NULL, composite FK (loan_id, user_id) → loans(id, user_id) ON DELETE CASCADE | same-owner enforced by DB |
+| entry_date | date | NOT NULL, default current_date | must be ≥ loans.opening_date |
+| side | text | NOT NULL, CHECK IN ('DR','CR') | DR = owed to you more / you paid them (money OUT). CR = they paid you / you owe more (money IN) |
+| amount | numeric(12,2) | NOT NULL, CHECK > 0 | |
+| description | text | NOT NULL, non-blank | |
+| account_id | uuid | nullable, composite FK (account_id, user_id) → accounts(id, user_id) | NULL = single entry. Must be bank / cash / credit_card |
+| transaction_id | uuid | nullable, UNIQUE, FK → transactions | linked loan_out/loan_in transaction; set by trigger only (client value ignored) |
+| created_at | timestamptz | NOT NULL | |
+| updated_at | timestamptz | NOT NULL | |
+
+**CHECK:** `(account_id IS NULL) = (transaction_id IS NULL)`.
+
+**Triggers:**
+- `loan_entries_sync_before` (BEFORE INSERT/UPDATE): validates date and account type; creates / updates the linked transaction (DR → loan_out, CR → loan_in, category 'Debtors & Creditors', note "<counterparty> — <description>"). Switching account → NULL schedules the transaction for removal.
+- `loan_entries_cleanup_txn` (AFTER UPDATE/DELETE): deletes a linked transaction that is no longer needed (reverses the bank movement via the normal balance triggers).
+- `loan_entries_resync_balance` (AFTER INSERT/UPDATE/DELETE): touches the parent loans row so `loans_derive_balance` recomputes from scratch.
+- `set_updated_at`.
+
+**Session flag:** the triggers set `fcc.loan_sync = 'on'` (transaction-local) around their own writes so `transactions_loan_guard` lets them through; it is switched back off immediately.
+
+**Financial effects:**
+
+| | Loan balance | Account balance | Liquidity | Net Worth | Income/Expense |
+|---|---|---|---|---|---|
+| Double entry (account set) | moves | moves opposite | bank/cash: moves | unchanged | none |
+| Single entry (no account) | moves | none | none | changes by amount | none |
+
+**Deletes:** deleting an entry, or a loans row (cascade), reverses every linked account movement. Deleting an account referenced by loan_entries is blocked.
+
+**RLS policies:** SELECT/DELETE `user_id = auth.uid()`. INSERT/UPDATE with_check: `user_id = auth.uid()` AND loan owned by auth.uid() AND (account_id NULL OR account owned by auth.uid()).
+
+## VIEW: loan_ledger (Migration 024)
+
+`security_invoker = true` (caller's RLS applies). One row per entry with `debit`, `credit`, `account_name`, `entry_mode` ('single'/'double'), `running_net` (+ receivable / − payable), `running_balance` (abs) and `running_side` ('Dr'/'Cr'/null). Order: entry_date, created_at, id. The opening line is shown by the UI from loans.opening_*.
 
 ---
 
@@ -478,6 +543,13 @@ reward_type: 'shareholder' | 'credit_card' | 'airline_hotel' | 'app'
 - Type: SECURITY DEFINER trigger function
 - Fires: AFTER UPDATE on transactions
 - Action: Step 1 — reverse old row's effect on old accounts. Step 2 — apply new row's effect on new accounts.
+- ⚠ Does NOT handle emi_conversion / emi_principal (verified from live definition 2026-12-05). Not changed by M024.
+
+**M024 changes to the three balance functions:** added `loan_out` / `loan_in` branches and `SET search_path = public` (hardening). All existing branches byte-for-byte equivalent.
+
+### loans_derive_balance(), loan_entries_sync_before(), loan_entries_cleanup_txn(), loan_entries_resync_balance(), transactions_loan_guard()
+- Type: SECURITY INVOKER trigger functions (RLS applies), `SET search_path = public`
+- Added in Migration 024b — see loans / loan_entries / transactions sections above.
 
 ---
 
@@ -518,17 +590,20 @@ Note: labelled "Accounts Total" in UI. Matches Master Spec definition of Liquidi
 | bets | ✅ |
 | trades | ✅ |
 | loans | ✅ |
+| loan_entries | ✅ (M024) — restore with `SET session_replication_role = replica` so triggers don't recreate linked transactions |
 | investments | ✅ |
 | rewards | ✅ |
 | goals | ✅ |
 | documents | ✅ |
-| profiles | ❌ |
-| crypto_trades | ❌ |
-| investment_lots | ❌ ⚠ CRITICAL |
-| investment_sales | ❌ ⚠ CRITICAL |
-| emi_plans | ❌ |
-| emi_schedule | ❌ |
-| account_reconciliations | ❌ |
+| profiles | ✅ (since 2026-08-13 per changelog) |
+| crypto_trades | ✅ (since 2026-08-13 per changelog) |
+| investment_lots | ✅ (since 2026-08-13 per changelog) |
+| investment_sales | ✅ (since 2026-08-13 per changelog) |
+| emi_plans | ✅ (since 2026-08-13 per changelog) |
+| emi_schedule | ✅ (since 2026-08-13 per changelog) |
+| account_reconciliations | ✅ (since 2026-08-13 per changelog) |
+
+Coverage: 17/17 tables after M024 (was ❌ for the last 7 rows as of 2026-08-12).
 
 ---
 
@@ -540,3 +615,8 @@ Note: labelled "Accounts Total" in UI. Matches Master Spec definition of Liquidi
 4. **UPDATE with_check null on all tables** — post-update row values not DB-validated.
 5. **Multi-step operations not atomic** — investment buy, sell, EMI creation involve separate Supabase calls; partial failure leaves DB in inconsistent state.
 6. **No Snooker capital-allocation module** — Snooker follows different model than Master Spec §7 describes.
+
+_Status note (2026-12-05): items 1, 2, 3, 4 and 6 were addressed on 2026-08-13 (see FCC_CHANGELOG.md); item 5 was addressed for EMI only. Kept here for history._
+
+7. **adjust_transaction_on_update() ignores emi_conversion / emi_principal** — an UPDATE to such a row would not move balances. Not reachable from the UI today (EMI rows have no Edit button). Found 2026-12-05; not fixed.
+8. **Loan movements recorded before 2026-12-04** are already inside account opening balances — they must never be re-entered as double entries.
