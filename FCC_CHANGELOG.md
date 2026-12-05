@@ -1,5 +1,51 @@
 # FCC CHANGELOG
 
+## 2026-12-05 — Debtors & Creditors DR/CR Ledger (Migration 024)
+
+**Status:** Code + SQL ready. **Migrations 024a and 024b must be run in Supabase before deploying this index.html** (the new UI reads `loan_ledger`, `loans.opening_*`).
+
+**Change:** Dated DR/CR ledger entries for every debtor/creditor, with running and closing balance. Each entry is either:
+- **Single entry** (no account) — only the loan balance moves. For interest accrual, write-offs, cumulative balance updates.
+- **Double entry** (Paid/Received via a bank, cash or credit-card account) — the loan balance AND the account move together, atomically.
+
+**Ledger convention (from the user's books):** DR = owed to you more / you paid them (money out). CR = they paid you / you owe more (money in).
+`net = opening (Dr +, Cr −) + ΣDR − ΣCR`; net > 0 → Debtor, net < 0 → Creditor (automatic flip in both directions, per user decision).
+
+**Opening position:** every existing `loans.balance` became `opening_balance` as on **2026-12-04** (user-confirmed). Entries cannot be dated before the opening date.
+
+**Database changes:**
+- 024a: `transaction_type` += `loan_out`, `loan_in` (separate script — Postgres cannot use a new enum value in the same transaction).
+- 024b: `loans` += `opening_balance`, `opening_type`, `opening_date`; `loans.type` and `loans.balance` now derived by trigger. New table `loan_entries` (RLS, composite same-owner FKs). New view `loan_ledger` (security_invoker). New triggers on loans / loan_entries / transactions. `UNIQUE (id, user_id)` added on loans and accounts. The three balance functions gain `loan_out`/`loan_in` branches + `SET search_path = public`; all existing branches unchanged.
+- Files: `migrations/024a_loan_transaction_types.sql`, `migrations/024b_loan_ledger.sql` (first migrations kept in the repo).
+
+**Settle rule (user asked what Settle does; recommendation applied):** Settle previously dropped any balance out of Net Worth. Now enforced by the database: settle only at ₹0; a settled record is locked until reopened. New "Settled" list with Reopen.
+
+**Financial verification:**
+| | Source → Destination | Account | Liquidity | Net Worth | Income/Expense |
+|---|---|---|---|---|---|
+| Double entry DR (lend / repay) | Bank → debtor/creditor | −amount (CC: owed +) | − (bank/cash) | 0 | none |
+| Double entry CR (received / borrowed) | debtor/creditor → Bank | +amount (CC: owed −) | + (bank/cash) | 0 | none |
+| Single entry | — | none | none | ±amount | none |
+| Migration itself | — | none | none | **0 (guarded: aborts if any loan NW contribution or account balance moves)** | none |
+- Reversal: editing/deleting an entry, switching single↔double, or deleting the loan reverses the linked account movement exactly.
+- Double-counting: loan_in/loan_out are excluded from income/expense analytics (analytics filter on `income`/`expense` only); direct writes to these types are blocked by `transactions_loan_guard`.
+- RLS: entries can only reference the caller's own loans and accounts (RLS with_check + composite FKs, which also hold for SECURITY DEFINER paths).
+
+**UI changes (index.html):**
+- Debtors & Creditors: form now edits the opening position (side, balance, date); per-record Ledger statement (Date / Particulars / Via / DR / CR / Balance Dr-Cr) with opening and closing lines; add/edit/delete entries; Settled list with Reopen; delete warns about linked movements.
+- Transactions + Dashboard recent activity: loan movements shown neutral, "(manage in Debtors & Creditors)", no Edit; Delete explains where to manage.
+- Reconciliation `txnDeltaForAccount`: loan_out / loan_in directions added.
+- Backup: `loan_entries` added (17 tables), schema_version `migration_024`, restore note (use `session_replication_role = replica`), loans + loan_entries in critical-table report.
+
+**Tests:**
+- Database: 024a+024b run against a local Postgres 16 replica of the schema (auth stub, RLS, the user's live balance functions). 40+ assertions: migration leaves every balance and NW contribution unchanged; legacy negative balance normalised to the correct side; DR/CR running/closing balances; debtor↔creditor flip both ways; double entry via bank and via credit card (NW unchanged, account moves correctly); single entry (NW moves); edit amount / side / account, switch single↔double; delete entry; delete loan reverses all movements; settle blocked at non-zero, allowed at 0, entries on settled record blocked with no stray transaction; direct loan_in/loan_out insert/update/delete blocked; FD account rejected; cross-user loan/account rejected by RLS and composite FK; client-supplied transaction_id ignored; re-run of 024b fails and rolls back cleanly.
+- UI: headless Chromium with a stubbed Supabase client — add double entry, CR flip to creditor, settle blocked, edit entry, edit opening, settle at 0, add record, Transactions-page display/delete block, delete with reversal. No JS errors.
+- Not tested: against the live Supabase project (no access from the build environment).
+
+**Assumptions:** all existing records open with positive balances (verified by user query 2026-12-05). Loans are with people and banks; bank-loan interest paid from a bank should be booked as an ordinary expense, not as a ledger entry.
+
+**Found, not changed:** `adjust_transaction_on_update()` has no emi_conversion / emi_principal branches (UPDATE of such rows would not move balances; not reachable from the UI). Reported to user.
+
 ## 2026-08-13 — Complete Database Backup Coverage
 
 **Change:** Extended the existing "Download Full Backup (JSON)" button in Settings to cover all 16 database tables (was previously 9/16).
