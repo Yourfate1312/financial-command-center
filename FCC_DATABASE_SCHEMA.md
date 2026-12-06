@@ -544,6 +544,25 @@ locks the account (must be the caller's, not credit_card) → for each split cre
 
 ---
 
+## STAKE POOL (Migration 028)
+
+Stake holds several people's money. Each person's **position** (their money inside Stake) = opening portion + Stake-tagged D&C entries (CR +, DR −). **User's position = Stake balance − Σ others' positions** (never typed).
+
+- `accounts.is_pool boolean` (default false) — true for the Stake gambling account. Pool accounts are excluded from the Gambling page capital figures and have their own Stake page.
+- `loan_entries.pool_account_id uuid` (nullable, FK → accounts ON DELETE SET NULL) — tags D&C entries that belong to the pool. Back-filled for entries posted by `apply_balance_update` (description "Stake win/loss on <account>").
+- `balance_updates.kind` text: `result` | `pay_in` | `pay_out`. CHECK: change = new − old; for `result` own_share = change − others_share, otherwise own_share = 0 (pay-ins/pay-outs are never P&L).
+- **TABLE `pool_openings`** (id, user_id, account_id, loan_id, amount signed: + = their money in pool, created_at, updated_at). Composite same-owner FKs to accounts and loans; UNIQUE (account_id, loan_id). RLS: all ops `user_id = auth.uid()`. One-time allocation of the existing balance — nothing is posted to D&C (already inside their balances).
+- **VIEW `pool_positions`** (security_invoker): user_id, account_id, loan_id, counterparty, opening, moved, position.
+- **FUNCTION `pool_movement(p_account_id, p_kind, p_loan_id, p_counterparty, p_amount, p_date, p_bank_account_id, p_note)`** — SECURITY INVOKER, one transaction, pool accounts only:
+  - `pay_in` (they paid you, you deposited to Stake): single-entry CR tagged; Stake balance + amount; no net bank effect.
+  - `pay_out` (you paid them, money stays in Stake): DR entry with account_id = bank/cash/card (creates loan_out transaction, bank −); tagged; Stake balance unchanged.
+  - Logs a `balance_updates` row (own_share 0). Creates the person (opening ₹0) if new.
+- `apply_balance_update` (redefined) tags its entries with the pool account and logs kind `result`.
+
+**Dashboard:** Gambling Capital = non-pool gambling balances + user's Stake position. Gambling P&L = settled bets + Σ own_share of `result` rows.
+
+---
+
 ## TABLE: account_reconciliations
 
 **Purpose:** Manual reconciliation events. Comparison record only — never modifies financial data.
