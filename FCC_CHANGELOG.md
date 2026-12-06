@@ -1,5 +1,8 @@
 # FCC CHANGELOG
 
+## 2026-12-06 — Migrations 025 + 026 applied in production
+- Applied via `migrations/025_026_combined_idempotent.sql` (re-runnable). Kotak statement 5 / due 23; IDFC statement 17 / due 2. No balance changed.
+
 ## 2026-12-06 — Credit cards: statement date hint
 - Update From Statement: date auto-fills to the latest statement date for the chosen card (this month's statement day if reached, else last month's). A hint now says so, or says why it can't (statement day not set / migrations 025 + 026 not run).
 
