@@ -1,0 +1,434 @@
+{
+ "S": {
+  "CDMO": [
+   "DIVISLAB",
+   "SYNGENE",
+   "LAURUSLABS",
+   "PPLPHARMA",
+   "NEULANDLAB",
+   "SAILIFE",
+   "COHANCE",
+   "JUBLPHARMA",
+   "ANTHEM"
+  ],
+  "Auto Ancillary": [
+   "BOSCHLTD",
+   "MOTHERSON",
+   "UNOMINDA",
+   "SONACOMS",
+   "BHARATFORG",
+   "ENDURANCE",
+   "SCHAEFFLER",
+   "EXIDEIND",
+   "TIINDIA"
+  ],
+  "Pharma": [
+   "SUNPHARMA",
+   "CIPLA",
+   "DRREDDY",
+   "DIVISLAB",
+   "LUPIN",
+   "ZYDUSLIFE",
+   "AUROPHARMA",
+   "TORNTPHARM",
+   "ALKEM",
+   "MANKIND",
+   "GLENMARK",
+   "BIOCON"
+  ],
+  "Hospital": [
+   "APOLLOHOSP",
+   "MAXHEALTH",
+   "FORTIS",
+   "NH",
+   "MEDANTA",
+   "KIMS",
+   "RAINBOW",
+   "ASTERDM"
+  ],
+  "Chemicals": [
+   "PIDILITIND",
+   "SRF",
+   "NAVINFLUOR",
+   "DEEPAKNTR",
+   "AARTIIND",
+   "TATACHEM",
+   "ATUL",
+   "CLEAN",
+   "VINATIORGA",
+   "FLUOROCHEM"
+  ],
+  "Healthcare Services": [
+   "LALPATHLAB",
+   "METROPOLIS",
+   "VIJAYA",
+   "THYROCARE",
+   "KRSNAA",
+   "POLYMED"
+  ],
+  "Defence": [
+   "HAL",
+   "BEL",
+   "BDL",
+   "MAZDOCK",
+   "COCHINSHIP",
+   "GRSE",
+   "DATAPATTNS",
+   "BEML",
+   "ASTRAMICRO",
+   "SOLARINDS",
+   "PARAS"
+  ],
+  "Capital Goods": [
+   "LT",
+   "SIEMENS",
+   "ABB",
+   "BHEL",
+   "CUMMINSIND",
+   "THERMAX",
+   "CGPOWER",
+   "KEC",
+   "KPIL"
+  ],
+  "New Age Internet": [
+   "ETERNAL",
+   "SWIGGY",
+   "NYKAA",
+   "PAYTM",
+   "POLICYBZR",
+   "NAUKRI",
+   "IXIGO",
+   "CARTRADE"
+  ],
+  "PSU Banks": [
+   "SBIN",
+   "BANKBARODA",
+   "PNB",
+   "CANBK",
+   "UNIONBANK",
+   "INDIANB",
+   "BANKINDIA",
+   "MAHABANK"
+  ],
+  "Healthcare": [
+   "SUNPHARMA",
+   "APOLLOHOSP",
+   "DIVISLAB",
+   "CIPLA",
+   "DRREDDY",
+   "MAXHEALTH",
+   "LALPATHLAB",
+   "FORTIS"
+  ],
+  "Jewellery": [
+   "TITAN",
+   "KALYANKJIL",
+   "SENCO",
+   "PCJEWELLER",
+   "THANGAMAYL",
+   "PNGJL"
+  ],
+  "Real Estate": [
+   "DLF",
+   "GODREJPROP",
+   "OBEROIRLTY",
+   "PRESTIGE",
+   "LODHA",
+   "PHOENIXLTD",
+   "BRIGADE",
+   "SOBHA"
+  ],
+  "Private Banks": [
+   "HDFCBANK",
+   "ICICIBANK",
+   "KOTAKBANK",
+   "AXISBANK",
+   "INDUSINDBK",
+   "IDFCFIRSTB",
+   "FEDERALBNK",
+   "BANDHANBNK",
+   "RBLBANK"
+  ],
+  "Banks": [
+   "HDFCBANK",
+   "ICICIBANK",
+   "SBIN",
+   "KOTAKBANK",
+   "AXISBANK",
+   "BANKBARODA",
+   "PNB",
+   "INDUSINDBK",
+   "CANBK",
+   "IDFCFIRSTB"
+  ],
+  "Media": [
+   "SUNTV",
+   "ZEEL",
+   "PVRINOX",
+   "NAZARA",
+   "SAREGAMA",
+   "TIPSMUSIC",
+   "NETWORK18",
+   "DBCORP"
+  ],
+  "Hotels": [
+   "INDHOTEL",
+   "EIHOTEL",
+   "CHALET",
+   "LEMONTREE",
+   "ITCHOTELS",
+   "SAMHI",
+   "MHRIL"
+  ],
+  "IT": [
+   "TCS",
+   "INFY",
+   "HCLTECH",
+   "WIPRO",
+   "TECHM",
+   "PERSISTENT",
+   "COFORGE",
+   "MPHASIS"
+  ],
+  "Auto": [
+   "MARUTI",
+   "M&M",
+   "BAJAJ-AUTO",
+   "EICHERMOT",
+   "HEROMOTOCO",
+   "TVSMOTOR",
+   "ASHOKLEY"
+  ],
+  "IT Midcap": [
+   "PERSISTENT",
+   "COFORGE",
+   "MPHASIS",
+   "LTTS",
+   "KPITTECH",
+   "OFSS",
+   "TATAELXSI",
+   "CYIENT",
+   "SONATSOFTW"
+  ],
+  "Metal": [
+   "TATASTEEL",
+   "JSWSTEEL",
+   "HINDALCO",
+   "VEDL",
+   "SAIL",
+   "JINDALSTEL",
+   "NMDC",
+   "NATIONALUM",
+   "HINDZINC"
+  ],
+  "Insurance": [
+   "SBILIFE",
+   "HDFCLIFE",
+   "ICICIPRULI",
+   "LICI",
+   "ICICIGI",
+   "STARHEALTH",
+   "NIVABUPA",
+   "GODIGIT"
+  ],
+  "Cables & Wires": [
+   "POLYCAB",
+   "KEI",
+   "FINCABLES",
+   "RRKABEL",
+   "UNIVCABLES",
+   "PARACABLES"
+  ],
+  "FMCG": [
+   "HINDUNILVR",
+   "ITC",
+   "NESTLEIND",
+   "BRITANNIA",
+   "DABUR",
+   "GODREJCP",
+   "MARICO",
+   "TATACONSUM",
+   "COLPAL",
+   "VBL"
+  ],
+  "Tyres": [
+   "MRF",
+   "APOLLOTYRE",
+   "BALKRISIND",
+   "CEATLTD",
+   "JKTYRE",
+   "TVSSRICHAK"
+  ],
+  "Paints": [
+   "ASIANPAINT",
+   "BERGEPAINT",
+   "KANSAINER",
+   "INDIGOPNTS"
+  ],
+  "Oil & Gas": [
+   "RELIANCE",
+   "ONGC",
+   "IOC",
+   "BPCL",
+   "HINDPETRO",
+   "OIL",
+   "GAIL",
+   "PETRONET"
+  ],
+  "Telecom": [
+   "BHARTIARTL",
+   "INDUSTOWER",
+   "IDEA",
+   "TATACOMM",
+   "HFCL",
+   "ROUTE",
+   "TEJASNET"
+  ],
+  "NBFC": [
+   "BAJFINANCE",
+   "BAJAJFINSV",
+   "SHRIRAMFIN",
+   "CHOLAFIN",
+   "MUTHOOTFIN",
+   "LICHSGFIN",
+   "PFC",
+   "RECLTD",
+   "M&MFIN",
+   "POONAWALLA"
+  ],
+  "Consumer Durables": [
+   "TITAN",
+   "HAVELLS",
+   "VOLTAS",
+   "BLUESTARCO",
+   "CROMPTON",
+   "WHIRLPOOL",
+   "VGUARD",
+   "BATAINDIA"
+  ],
+  "Retail": [
+   "DMART",
+   "TRENT",
+   "VMART",
+   "SHOPERSTOP",
+   "ABFRL",
+   "MANYAVAR",
+   "METROBRAND"
+  ],
+  "Financial Services": [
+   "HDFCBANK",
+   "ICICIBANK",
+   "BAJFINANCE",
+   "SBILIFE",
+   "HDFCAMC",
+   "CDSL",
+   "BSE",
+   "ANGELONE",
+   "MCX",
+   "CAMS"
+  ],
+  "Logistics": [
+   "DELHIVERY",
+   "CONCOR",
+   "BLUEDART",
+   "TCI",
+   "GATEWAY",
+   "ALLCARGO",
+   "ADANIPORTS",
+   "VRLLOG"
+  ],
+  "Utilities": [
+   "POWERGRID",
+   "ADANIENSOL",
+   "TORNTPOWER",
+   "CESC",
+   "IEX"
+  ],
+  "Gas Distribution": [
+   "IGL",
+   "MGL",
+   "ATGL",
+   "GAIL"
+  ],
+  "EMS": [
+   "DIXON",
+   "KAYNES",
+   "SYRMA",
+   "AMBER",
+   "AVALON",
+   "CYIENTDLM",
+   "PGEL"
+  ],
+  "Textiles": [
+   "PAGEIND",
+   "KPRMILL",
+   "TRIDENT",
+   "WELSPUNLIV",
+   "ARVIND",
+   "RAYMOND",
+   "VTL",
+   "GOKEX"
+  ],
+  "Railways": [
+   "IRCTC",
+   "IRFC",
+   "RVNL",
+   "IRCON",
+   "RAILTEL",
+   "TITAGARH",
+   "TEXRAIL",
+   "JWL"
+  ],
+  "Power": [
+   "NTPC",
+   "ADANIPOWER",
+   "JSWENERGY",
+   "TATAPOWER",
+   "NHPC",
+   "SJVN",
+   "NLCINDIA",
+   "JPPOWER"
+  ],
+  "Agro Chemicals": [
+   "PIIND",
+   "UPL",
+   "SUMICHEM",
+   "BAYERCROP",
+   "DHANUKA",
+   "RALLIS",
+   "COROMANDEL",
+   "CHAMBLFERT"
+  ],
+  "Cement": [
+   "ULTRACEMCO",
+   "SHREECEM",
+   "AMBUJACEM",
+   "ACC",
+   "DALBHARAT",
+   "JKCEMENT",
+   "RAMCOCEM",
+   "NUVOCO"
+  ],
+  "Renewables": [
+   "SUZLON",
+   "INOXWIND",
+   "WAAREEENER",
+   "PREMIERENE",
+   "ADANIGREEN",
+   "NTPCGREEN",
+   "IREDA",
+   "KPIGREEN",
+   "BORORENEW"
+  ]
+ },
+ "IDX": {
+  "^CRSLDX": "Nifty 500",
+  "^NSEI": "Nifty 50",
+  "^BSESN": "Sensex",
+  "^NSEBANK": "Bank Nifty",
+  "NIFTY_FIN_SERVICE.NS": "Fin Nifty",
+  "NIFTYMIDCAP150.NS": "Midcap 150",
+  "NIFTYSMLCAP250.NS": "Smallcap 250",
+  "^INDIAVIX": "India VIX"
+ }
+}
