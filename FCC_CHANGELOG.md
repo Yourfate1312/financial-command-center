@@ -1,5 +1,8 @@
 # FCC CHANGELOG
 
+## 2026-12-06 — Migration 028 applied in production
+- Verified by user query: Stake is `gambling` with `is_pool = true`. No balance changed. Next: user enters the one-time Opening Allocation.
+
 ## 2026-12-06 — Dedicated Stake page: pool sub-ledger (Migration 028)
 - New **Stake** page (menu, under Gambling). Gambling page now covers Poker / bets only (pool accounts excluded from its capital figures).
 - Shows Stake balance, others' money, **your position** (Stake balance − others) and your Stake P&L; ownership table per person with % share; red warning if others' money exceeds the balance.
