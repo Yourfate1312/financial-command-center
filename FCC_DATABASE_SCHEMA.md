@@ -54,11 +54,13 @@ reward_type: 'shareholder' | 'credit_card' | 'airline_hotel' | 'app'
 | user_id | uuid | NOT NULL, FK → auth.users ON DELETE CASCADE | |
 | name | text | NOT NULL | e.g. 'Kotak Savings' |
 | type | account_type | NOT NULL | enum |
-| balance | numeric(14,2) | NOT NULL, default 0 | for credit_card: amount owed (positive). Trigger direction inverted. |
+| balance | numeric(14,2) | NOT NULL, default 0 | for credit_card: amount owed (positive) = **Non-EMI card balance**. Trigger direction inverted. Set by the latest cc_statements row (M025). |
+| emi_liability | numeric(14,2) | NOT NULL, default 0, ≥ 0 | credit card only (M025): Total future EMI liability incl. interest + GST, typed from the statement |
+| statement_day | smallint | nullable, 1–31 | credit card only (M025): Kotak 5, IDFC 17 |
 | include_in_net_worth | boolean | NOT NULL, default true | false for trading, crypto |
 | update_frequency | update_frequency | NOT NULL, default 'realtime' | 'monthly' for trading, crypto, CC, FD |
 | credit_limit | numeric(12,2) | nullable | credit card only |
-| statement_date | date | nullable | credit card only |
+| statement_date | date | nullable | credit card only — superseded by statement_day (M025); no longer used by the UI |
 | due_date | date | nullable | credit card only |
 | maturity_date | date | nullable | FD only |
 | maturity_amount | numeric(14,2) | nullable | FD only |
@@ -488,6 +490,29 @@ A client UPDATE that changes `balance` (or `type`) without changing `opening_bal
 
 **No financial effect.**
 **RLS policies:** All 4 operations: `auth.uid() = user_id`.
+
+---
+
+## TABLE: cc_statements (Migration 025)
+
+**Purpose:** One row per credit-card statement, typed by the user. The latest row sets the card's two figures.
+**RLS:** Enabled. SELECT / INSERT / DELETE: `user_id = auth.uid()`. No UPDATE (blocked by trigger too — delete and re-enter).
+
+| Column | Type | Constraints | Notes |
+|--------|------|-------------|-------|
+| id | uuid | PK | |
+| user_id | uuid | NOT NULL, FK → auth.users ON DELETE CASCADE | |
+| account_id | uuid | NOT NULL, composite FK (account_id, user_id) → accounts(id, user_id) ON DELETE CASCADE | must be credit_card |
+| statement_date | date | NOT NULL, UNIQUE (account_id, statement_date) | |
+| non_emi_balance | numeric(14,2) | NOT NULL, ≥ 0 | |
+| emi_liability | numeric(14,2) | NOT NULL, default 0, ≥ 0 | incl. future interest + GST |
+| note | text | nullable | |
+| created_at | timestamptz | NOT NULL | |
+
+**Triggers:** `cc_statements_apply` (AFTER INSERT): rejects non-credit-card accounts; if no newer statement exists for the card, sets `accounts.balance = non_emi_balance` and `accounts.emi_liability = emi_liability`. A back-dated statement is history only. `cc_statements_no_update` (BEFORE UPDATE): raises.
+**Delete:** removes the history row only — card figures are NOT rolled back.
+
+**Net Worth (app code):** credit card contributes −(balance + emi_liability). EMI-engine (emi_schedule) pending principal is excluded for any card that has at least one cc_statements row, because the statement EMI liability already includes it.
 
 ---
 

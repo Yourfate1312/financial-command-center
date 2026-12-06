@@ -1,5 +1,14 @@
 # FCC CHANGELOG
 
+## 2026-12-06 — Credit cards: statement-based figures (Migration 025)
+- Each credit card now carries two figures typed from its statement: **Non-EMI card balance** and **Total future EMI liability** (incl. interest + GST).
+- Statement days: Kotak 5th, IDFC 17th (Card Settings → Statement Day). Reminder on Dashboard + Credit Cards page until the latest statement is entered; next statement date on Calendar.
+- New `cc_statements` history table (migration `025_cc_statements.sql`); latest statement sets the card figures; back-dated statements are history only; no edits.
+- Net Worth: card = −(non-EMI + future EMI liability). EMI-engine plans on a card with statements are excluded to avoid double counting.
+- Dashboard / Analytics tiles renamed: "Non-EMI Card Balance", "Total Future EMI Liability".
+- Card Settings no longer overwrites the balance directly. Backup now 18 tables (`migration_025`).
+- Migration itself changes no balance and no Net Worth (guarded).
+
 ## 2026-12-06 — Change Password: Old / New / Confirm
 - Settings → Change Password now asks for Old password, New password and Confirm new password.
 - Old password is verified with Supabase (re-sign-in) before the update; wrong old password → "Old password is incorrect."

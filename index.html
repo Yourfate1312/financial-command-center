@@ -717,14 +717,14 @@
         <div class="section-title">Liabilities</div>
         <div class="summary-row">
           <div class="summary-cell">
-            <div class="label">Credit Card Owed</div>
+            <div class="label">Non-EMI Card Balance</div>
             <div class="value" id="dash-cc-owed" style="color:var(--red);">—</div>
-            <div class="sub">From CC accounts</div>
+            <div class="sub">As per card statements</div>
           </div>
           <div class="summary-cell">
-            <div class="label">EMI Outstanding</div>
+            <div class="label">Total Future EMI Liability</div>
             <div class="value" id="dash-emi-outstanding" style="color:var(--red);">—</div>
-            <div class="sub">Pending principal</div>
+            <div class="sub">Incl. interest + GST, per statements</div>
           </div>
           <div class="summary-cell">
             <div class="label">Creditors (You Owe)</div>
@@ -1345,8 +1345,38 @@
 
       <div id="page-creditcards" class="page" style="display:none;">
         <div class="section-title">Credit Cards</div>
-        <div id="cc-list"><div class="loading-state">Loading…</div></div>
-        <div class="section-title">Update Card Details</div>
+        <div id="cc-reminders"></div>
+        <div id="cc-list" class="account-grid"><div class="loading-state">Loading…</div></div>
+
+        <div class="section-title">Update From Statement</div>
+        <form id="cc-stmt-form" class="txn-form">
+          <div class="txn-form-grid">
+            <div class="field">
+              <label for="cc-stmt-card">Card</label>
+              <select id="cc-stmt-card"></select>
+            </div>
+            <div class="field">
+              <label for="cc-stmt-date">Statement Date</label>
+              <input type="date" id="cc-stmt-date" required>
+            </div>
+            <div class="field">
+              <label for="cc-stmt-nonemi">Non-EMI Card Balance (₹)</label>
+              <input type="number" id="cc-stmt-nonemi" step="0.01" min="0" required>
+            </div>
+            <div class="field">
+              <label for="cc-stmt-emi">Total Future EMI Liability (₹)</label>
+              <input type="number" id="cc-stmt-emi" step="0.01" min="0" value="0" required>
+            </div>
+          </div>
+          <div class="ledger-hint" style="margin:0 0 12px;">Type both figures exactly as on the statement. The EMI figure includes future interest + GST. Both count in Net Worth.</div>
+          <button type="submit" class="btn-primary" id="cc-stmt-btn" style="width:auto; padding:11px 28px;">Save Statement</button>
+          <div class="login-error" id="cc-stmt-error"></div>
+        </form>
+
+        <div class="section-title">Statement History</div>
+        <div id="cc-history"><div class="loading-state">Loading…</div></div>
+
+        <div class="section-title">Card Settings</div>
         <form id="cc-form" class="txn-form">
           <div class="txn-form-grid">
             <div class="field">
@@ -1354,23 +1384,19 @@
               <select id="cc-select"></select>
             </div>
             <div class="field">
-              <label for="cc-balance">Current Balance Owed (₹)</label>
-              <input type="number" id="cc-balance" step="0.01" required>
+              <label for="cc-statement-day">Statement Day (1–31)</label>
+              <input type="number" id="cc-statement-day" min="1" max="31" step="1">
+            </div>
+            <div class="field">
+              <label for="cc-due">Next Due Date</label>
+              <input type="date" id="cc-due">
             </div>
             <div class="field">
               <label for="cc-limit">Credit Limit (₹)</label>
               <input type="number" id="cc-limit" step="0.01">
             </div>
-            <div class="field">
-              <label for="cc-statement">Statement Date</label>
-              <input type="date" id="cc-statement">
-            </div>
-            <div class="field">
-              <label for="cc-due">Due Date</label>
-              <input type="date" id="cc-due">
-            </div>
           </div>
-          <button type="submit" class="btn-primary" style="width:auto; padding:11px 28px;">Update Card</button>
+          <button type="submit" class="btn-primary" style="width:auto; padding:11px 28px;">Save Settings</button>
           <div class="login-error" id="cc-error"></div>
         </form>
       </div>
@@ -1653,8 +1679,8 @@
 
         <div class="section-title">Liability Overview</div>
         <div class="summary-row" id="analytics-liabilities">
-          <div class="summary-cell"><div class="label">CC Owed</div><div class="value" id="an-cc-owed" style="color:var(--red);">—</div></div>
-          <div class="summary-cell"><div class="label">EMI Outstanding</div><div class="value" id="an-emi-out" style="color:var(--red);">—</div></div>
+          <div class="summary-cell"><div class="label">Non-EMI Card Balance</div><div class="value" id="an-cc-owed" style="color:var(--red);">—</div></div>
+          <div class="summary-cell"><div class="label">Future EMI Liability</div><div class="value" id="an-emi-out" style="color:var(--red);">—</div></div>
           <div class="summary-cell"><div class="label">EMI Interest + GST Remaining</div><div class="value" id="an-emi-interest" style="color:var(--red);">—</div></div>
           <div class="summary-cell"><div class="label">Creditors</div><div class="value" id="an-creditors" style="color:var(--red);">—</div></div>
         </div>
@@ -1762,7 +1788,7 @@
         <div id="backup-progress" style="display:none; margin-top:10px; font-size:11px; color:var(--text-dim);"></div>
         <div id="backup-result" style="display:none; margin-top:10px;"></div>
         <p style="font-size:11px; color:var(--text-dim); margin-top:14px;">
-          Exports all 17 tables as a single JSON file downloaded to your device. The file is your only backup — store it in Google Drive, email it to yourself, or keep it in a safe folder. Financial data only; no passwords or API keys are included.<br><br>
+          Exports all 18 tables as a single JSON file downloaded to your device. The file is your only backup — store it in Google Drive, email it to yourself, or keep it in a safe folder. Financial data only; no passwords or API keys are included.<br><br>
           <strong style="color:var(--amber);">Note on Documents table:</strong> Documents only stores names and links (e.g. Google Drive URLs). The actual files referenced are NOT downloaded — those remain wherever you stored them externally.<br><br>
           <strong style="color:var(--amber);">Note on Authentication:</strong> Your login password is managed by Supabase Auth and is NOT included in this backup. If you lose access, you must recreate your account — your financial data can then be re-imported.
         </p>
@@ -2266,7 +2292,17 @@
   // Credit cards store balance as a positive "amount owed" — for any net worth
   // sum, that must subtract, not add. Every account type sums normally.
   function signedAccountBalance(a) {
-    return a.type === 'credit_card' ? -Number(a.balance) : Number(a.balance);
+    // Credit card owes: non-EMI balance + future EMI liability typed from the statement (Migration 025)
+    return a.type === 'credit_card' ? -(Number(a.balance) + Number(a.emi_liability || 0)) : Number(a.balance);
+  }
+
+  // EMI-engine rows on a card that has a recorded statement are already inside that card's
+  // statement EMI liability, so they are excluded to avoid double counting.
+  function emiEngineRows(emiRows, plans, statements) {
+    const stmtCards = new Set((statements || []).map(s => s.account_id));
+    const planCard = {};
+    (plans || []).forEach(p => { planCard[p.id] = p.credit_card_account_id; });
+    return (emiRows || []).filter(r => !stmtCards.has(planCard[r.emi_plan_id]));
   }
 
   // ---------- ACCOUNT CRUD ----------
@@ -3400,57 +3436,165 @@
   const ccError = document.getElementById('cc-error');
   let ccAccountsCache = [];
 
+  // Statement date for a given month, clamped to month end (e.g. day 31 → 30 Nov)
+  function ccStmtDateFor(day, y, m) {
+    const last = new Date(y, m + 1, 0).getDate();
+    return new Date(y, m, Math.min(day, last));
+  }
+  function ymd(d) {
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+  function fmtDayMon(iso) {
+    return new Date(iso + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+  }
+  // Most recent statement date on or before today, and the next one after today
+  function ccStatementDates(day, today = new Date()) {
+    const t = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    let last = ccStmtDateFor(day, t.getFullYear(), t.getMonth());
+    if (last > t) last = ccStmtDateFor(day, t.getFullYear(), t.getMonth() - 1);
+    const next = ccStmtDateFor(day, last.getFullYear(), last.getMonth() + 1);
+    return { last: ymd(last), next: ymd(next) };
+  }
+  // Cards whose latest statement has not been entered yet
+  function ccPendingStatements(cards, statements) {
+    const latest = {};
+    (statements || []).forEach(s => { if (!latest[s.account_id] || s.statement_date > latest[s.account_id]) latest[s.account_id] = s.statement_date; });
+    return (cards || []).filter(c => c.statement_day)
+      .map(c => ({ card: c, due: ccStatementDates(c.statement_day).last }))
+      .filter(x => !latest[x.card.id] || latest[x.card.id] < x.due);
+  }
+
   async function loadCreditCards() {
-    const { data: cards, error } = await sb.from('accounts').select('*').eq('type', 'credit_card');
+    const [{ data: cards, error }, { data: stmts }] = await Promise.all([
+      sb.from('accounts').select('*').eq('type', 'credit_card').order('name'),
+      sb.from('cc_statements').select('*').order('statement_date', { ascending: false })
+    ]);
     const listEl = document.getElementById('cc-list');
     const selectEl = document.getElementById('cc-select');
+    const stmtSel = document.getElementById('cc-stmt-card');
 
     if (error) { listEl.innerHTML = `<div class="empty-state">Error: ${error.message}</div>`; return; }
 
     ccAccountsCache = cards || [];
+    const statements = stmts || [];
 
     if (!cards || cards.length === 0) {
       listEl.innerHTML = `<div class="empty-state">No credit cards yet. Add one from the Accounts page.</div>`;
-      selectEl.innerHTML = '';
+      selectEl.innerHTML = ''; stmtSel.innerHTML = '';
+      document.getElementById('cc-history').innerHTML = '';
+      document.getElementById('cc-reminders').innerHTML = '';
       return;
     }
 
-    selectEl.innerHTML = cards.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
-    fillCcForm(cards[0]);
+    const opts = cards.map(c => `<option value="${c.id}">${escHTML(c.name)}</option>`).join('');
+    const keepSettings = selectEl.value, keepStmt = stmtSel.value;
+    selectEl.innerHTML = opts; stmtSel.innerHTML = opts;
+    if (cards.some(c => c.id === keepSettings)) selectEl.value = keepSettings;
+    if (cards.some(c => c.id === keepStmt)) stmtSel.value = keepStmt;
+    fillCcForm(cards.find(c => c.id === selectEl.value) || cards[0]);
+    setStmtDefaultDate();
 
-    listEl.innerHTML = cards.map(c => `
+    const pending = ccPendingStatements(cards, statements);
+    document.getElementById('cc-reminders').innerHTML = pending.map(p =>
+      `<div class="ledger-hint" style="border-left:3px solid var(--amber); padding-left:10px; margin-bottom:10px;">${escHTML(p.card.name)}: statement of ${fmtDayMon(p.due)} not updated yet.</div>`).join('');
+
+    listEl.innerHTML = cards.map(c => {
+      const nonEmi = Number(c.balance), emi = Number(c.emi_liability || 0);
+      const last = statements.find(s => s.account_id === c.id);
+      const sd = c.statement_day ? ccStatementDates(c.statement_day) : null;
+      return `
       <div class="account-card">
         <div class="type-badge">credit card</div>
-        <div class="name">${c.name}</div>
-        <div class="balance owed">−${fmtINR(c.balance)}</div>
-        <div class="meta">
-          <span>Limit: ${c.credit_limit ? fmtINR(c.credit_limit) : '—'}</span>
-          <span>Due: ${c.due_date || '—'}</span>
+        <div class="name">${escHTML(c.name)}</div>
+        <div class="balance owed">−${fmtINR(nonEmi + emi)}</div>
+        <div class="meta" style="display:flex; flex-direction:column; gap:3px;">
+          <span>Non-EMI card balance: ${fmtINR(nonEmi)}</span>
+          <span>Total future EMI liability: ${fmtINR(emi)}</span>
+          <span>Last statement: ${last ? fmtDayMon(last.statement_date) : '—'}${sd ? ' · Next: ' + fmtDayMon(sd.next) : ''}</span>
+          <span>Limit: ${c.credit_limit ? fmtINR(c.credit_limit) : '—'} · Due: ${c.due_date ? fmtDayMon(c.due_date) : '—'}</span>
         </div>
-      </div>
-    `).join('');
+      </div>`;
+    }).join('');
+
+    const nameOf = {}; cards.forEach(c => { nameOf[c.id] = c.name; });
+    document.getElementById('cc-history').innerHTML = statements.length === 0
+      ? `<div class="empty-state">No statements recorded yet.</div>`
+      : `<div class="ledger-scroll"><table class="ledger-table" style="min-width:560px;">
+          <thead><tr><th>Statement</th><th>Card</th><th class="num">Non-EMI</th><th class="num">Future EMI</th><th class="num">Total</th><th></th></tr></thead>
+          <tbody>${statements.map(s => `<tr>
+            <td>${fmtDayMon(s.statement_date)}</td><td>${escHTML(nameOf[s.account_id] || '')}</td>
+            <td class="num">${fmtINR2(s.non_emi_balance)}</td><td class="num">${fmtINR2(s.emi_liability)}</td>
+            <td class="num">${fmtINR2(Number(s.non_emi_balance) + Number(s.emi_liability))}</td>
+            <td><div class="txn-row-actions"><button type="button" class="delete" onclick="deleteCcStatement('${s.id}')">Delete</button></div></td>
+          </tr>`).join('')}</tbody></table></div>`;
   }
 
   function fillCcForm(c) {
-    document.getElementById('cc-balance').value = c.balance;
     document.getElementById('cc-limit').value = c.credit_limit || '';
-    document.getElementById('cc-statement').value = c.statement_date || '';
+    document.getElementById('cc-statement-day').value = c.statement_day || '';
     document.getElementById('cc-due').value = c.due_date || '';
+  }
+
+  function setStmtDefaultDate() {
+    const c = ccAccountsCache.find(a => a.id === document.getElementById('cc-stmt-card').value);
+    document.getElementById('cc-stmt-date').value = c && c.statement_day ? ccStatementDates(c.statement_day).last : ymd(new Date());
   }
 
   document.getElementById('cc-select').addEventListener('change', (e) => {
     const c = ccAccountsCache.find(a => a.id === e.target.value);
     if (c) fillCcForm(c);
   });
+  document.getElementById('cc-stmt-card').addEventListener('change', setStmtDefaultDate);
+
+  document.getElementById('cc-stmt-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const errEl = document.getElementById('cc-stmt-error');
+    const btn = document.getElementById('cc-stmt-btn');
+    errEl.style.display = 'none';
+    const accountId = document.getElementById('cc-stmt-card').value;
+    const card = ccAccountsCache.find(a => a.id === accountId);
+    const nonEmi = parseFloat(document.getElementById('cc-stmt-nonemi').value);
+    const emi = parseFloat(document.getElementById('cc-stmt-emi').value || '0');
+    const date = document.getElementById('cc-stmt-date').value;
+    if (!card || !date || !(nonEmi >= 0) || !(emi >= 0)) {
+      errEl.textContent = 'Enter the statement date and both figures (₹0 or more).'; errEl.style.display = 'block'; return;
+    }
+    if (!confirm(`${card.name} — statement ${fmtDayMon(date)}\nNon-EMI card balance: ${fmtINR2(nonEmi)}\nTotal future EMI liability: ${fmtINR2(emi)}\n\nSave?`)) return;
+    btn.disabled = true;
+    const { data: { user } } = await sb.auth.getUser();
+    const { error } = await sb.from('cc_statements').insert({
+      user_id: user.id, account_id: accountId, statement_date: date,
+      non_emi_balance: nonEmi, emi_liability: emi
+    });
+    btn.disabled = false;
+    if (error) {
+      errEl.textContent = /cc_statements_one_per_date|duplicate/.test(error.message)
+        ? 'A statement for this card and date already exists. Delete it in Statement History first.'
+        : error.message;
+      errEl.style.display = 'block'; return;
+    }
+    document.getElementById('cc-stmt-nonemi').value = '';
+    document.getElementById('cc-stmt-emi').value = '0';
+    await loadCreditCards();
+    await loadAccounts();
+    await loadDashboard();
+  });
+
+  window.deleteCcStatement = async (id) => {
+    if (!confirm('Delete this statement from history?\n\nThe card figures stay as they are. To correct them, enter the statement again.')) return;
+    const { error } = await sb.from('cc_statements').delete().eq('id', id);
+    if (error) { alert('Could not delete: ' + error.message); return; }
+    await loadCreditCards();
+  };
 
   ccForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     ccError.style.display = 'none';
     const id = document.getElementById('cc-select').value;
+    const dayRaw = document.getElementById('cc-statement-day').value;
     const payload = {
-      balance: parseFloat(document.getElementById('cc-balance').value),
       credit_limit: document.getElementById('cc-limit').value ? parseFloat(document.getElementById('cc-limit').value) : null,
-      statement_date: document.getElementById('cc-statement').value || null,
+      statement_day: dayRaw ? parseInt(dayRaw, 10) : null,
       due_date: document.getElementById('cc-due').value || null
     };
     const { error } = await sb.from('accounts').update(payload).eq('id', id);
@@ -4336,11 +4480,17 @@
       </div>`).join('') : `<div class="empty-state">No income in this period.</div>`;
 
     // Liability snapshot (always current, not period-filtered)
-    const { data: accs } = await sb.from('accounts').select('type, balance');
-    const { data: emiPend } = await sb.from('emi_schedule').select('principal_component, interest_component, gst_component').eq('payment_status', 'pending');
+    const { data: accs } = await sb.from('accounts').select('type, balance, emi_liability');
+    const [{ data: emiPendAll }, { data: anPlans }, { data: anStmts }] = await Promise.all([
+      sb.from('emi_schedule').select('emi_plan_id, principal_component, interest_component, gst_component').eq('payment_status', 'pending'),
+      sb.from('emi_plans').select('id, credit_card_account_id'),
+      sb.from('cc_statements').select('account_id')
+    ]);
+    const emiPend = emiEngineRows(emiPendAll, anPlans, anStmts);
     const { data: lns } = await sb.from('loans').select('type, balance').eq('is_closed', false);
     const ccOwed = (accs || []).filter(a => a.type === 'credit_card').reduce((s, a) => s + Number(a.balance), 0);
-    const emiOut = (emiPend || []).reduce((s, r) => s + Number(r.principal_component), 0);
+    const emiOut = (accs || []).filter(a => a.type === 'credit_card').reduce((s, a) => s + Number(a.emi_liability || 0), 0)
+                 + emiPend.reduce((s, r) => s + Number(r.principal_component), 0);
     const emiInt = (emiPend || []).reduce((s, r) => s + Number(r.interest_component) + Number(r.gst_component), 0);
     const creditors = (lns || []).filter(l => l.type === 'creditor').reduce((s, l) => s + Number(l.balance), 0);
     const setEl = (id, val) => { const e = document.getElementById(id); if (e) e.textContent = fmtINR(val); };
@@ -4436,6 +4586,10 @@
     (cards || []).forEach(c => {
       if (c.due_date && new Date(c.due_date) <= in30 && new Date(c.due_date) >= now) {
         items.push({ date: c.due_date, label: `${c.name} payment due`, sub: fmtINR(c.balance) });
+      }
+      if (c.statement_day) {
+        const next = ccStatementDates(c.statement_day).next;
+        if (new Date(next) <= in30) items.push({ date: next, label: `${c.name} statement`, sub: 'Update non-EMI balance + EMI liability' });
       }
     });
 
@@ -4596,20 +4750,22 @@
     const TABLES = [
       'profiles', 'accounts', 'transactions', 'bets', 'trades', 'crypto_trades',
       'investments', 'investment_lots', 'investment_sales', 'loans', 'loan_entries',
-      'emi_plans', 'emi_schedule', 'rewards', 'goals', 'documents', 'account_reconciliations'
+      'emi_plans', 'emi_schedule', 'rewards', 'goals', 'documents', 'account_reconciliations',
+      'cc_statements'
     ];
 
     const exportedAt = new Date().toISOString();
     const backup = {
       metadata: {
         backup_version: '2.0',
-        schema_version: 'migration_024',
+        schema_version: 'migration_025',
         exported_at: exportedAt,
         table_count: TABLES.length,
         notes: [
           'documents table contains metadata/links only — actual files are NOT backed up',
           'auth.users credentials are NOT included — login must be recreated separately',
-          'Restore in dependency order: profiles → accounts → investments → investment_lots → investment_sales → transactions → loans → loan_entries → bets → trades → crypto_trades → emi_plans → emi_schedule → rewards → goals → documents → account_reconciliations',
+          'Restore in dependency order: profiles → accounts → investments → investment_lots → investment_sales → transactions → loans → loan_entries → bets → trades → crypto_trades → emi_plans → emi_schedule → rewards → goals → documents → account_reconciliations → cc_statements',
+          'cc_statements: restore with SET session_replication_role = replica (its trigger would otherwise overwrite card balances with older statements)',
           'loans.balance/type and loan-linked transactions are trigger-managed: restore with SET session_replication_role = replica so restored rows are inserted as-is (otherwise loan_entries would create duplicate bank transactions)'
         ]
       }
@@ -4887,25 +5043,30 @@
       { data: allHoldings },
       { data: allLots },
       { data: allSalesData },
-      { data: emiPending },
+      { data: emiPendingAll },
       { data: allTxns },
       { data: bets },
       { data: trades },
-      { data: cryptoTrades }
+      { data: cryptoTrades },
+      { data: emiPlansAll },
+      { data: ccStatementsAll }
     ] = await Promise.all([
       sb.from('accounts').select('*'),
       sb.from('loans').select('type, balance').eq('is_closed', false),
       sb.from('investments').select('id, current_price').eq('uses_lot_tracking', true),
       sb.from('investment_lots').select('investment_id, quantity, price_per_unit'),
       sb.from('investment_sales').select('investment_id, cost_basis_removed, realized_pl'),
-      sb.from('emi_schedule').select('principal_component, interest_component, gst_component').eq('payment_status', 'pending'),
+      sb.from('emi_schedule').select('emi_plan_id, principal_component, interest_component, gst_component').eq('payment_status', 'pending'),
       sb.from('transactions').select('*, accounts!transactions_account_id_fkey(name), to_account:accounts!transactions_to_account_id_fkey(name)').order('txn_date', { ascending: false }).order('created_at', { ascending: false }),
       sb.from('bets').select('*'),
       sb.from('trades').select('*'),
-      sb.from('crypto_trades').select('*')
+      sb.from('crypto_trades').select('*'),
+      sb.from('emi_plans').select('id, credit_card_account_id'),
+      sb.from('cc_statements').select('account_id, statement_date')
     ]);
 
     const accounts = allAccounts || [];
+    const emiPending = emiEngineRows(emiPendingAll, emiPlansAll, ccStatementsAll);
     const txns = allTxns || [];
 
     // ── LAYER 1: NET WORTH ───────────────────────────────────────────────────
@@ -4987,6 +5148,7 @@
 
     // ── LIABILITIES ──────────────────────────────────────────────────────────
     const ccOwed = accounts.filter(a => a.type === 'credit_card').reduce((s, a) => s + Number(a.balance), 0);
+    const ccEmiLiability = accounts.filter(a => a.type === 'credit_card').reduce((s, a) => s + Number(a.emi_liability || 0), 0);
     const emiInterestRemaining = (emiPending || []).reduce((s, r) => s + Number(r.interest_component) + Number(r.gst_component), 0);
 
     // ── RENDER ───────────────────────────────────────────────────────────────
@@ -5035,7 +5197,7 @@
 
     // Liabilities
     setFmt('dash-cc-owed', ccOwed);
-    setFmt('dash-emi-outstanding', emiOutstandingTotal);
+    setFmt('dash-emi-outstanding', ccEmiLiability + emiOutstandingTotal);
     setFmt('dash-debtors', debtorsTotal);
     setFmt('dash-creditors', creditorsTotal);
 
@@ -5099,6 +5261,8 @@
 
     // ── RULE-BASED INSIGHTS ───────────────────────────────────────────────────
     const insights = [];
+    ccPendingStatements(accounts.filter(a => a.type === 'credit_card'), ccStatementsAll).forEach(p =>
+      insights.push({ color: 'var(--amber)', text: `${escHTML(p.card.name)} statement of ${fmtDayMon(p.due)} not updated — enter it on the Credit Cards page.` }));
     if (cashFlow < 0) insights.push({ color: 'var(--red)', text: `Spending exceeded income by ${fmtINR(Math.abs(cashFlow))} this month.` });
     if (cashFlow > 0) insights.push({ color: 'var(--green)', text: `You saved ${fmtINR(cashFlow)} this month (${incomeTotal > 0 ? (cashFlow/incomeTotal*100).toFixed(0) : 0}% of income).` });
     if (prevExpenseTotal > 0 && expenseTotal > prevExpenseTotal * 1.25) insights.push({ color: 'var(--red)', text: `Expenses are ${((expenseTotal/prevExpenseTotal-1)*100).toFixed(0)}% higher than last month.` });
