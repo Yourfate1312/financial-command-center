@@ -2316,11 +2316,18 @@
 
   accountCancelEditBtn.addEventListener('click', () => resetAccountForm());
 
+  // Statement-based account types default to Monthly (schema: monthly for credit_card, trading, crypto, fd)
+  const MONTHLY_TYPES = ['credit_card', 'trading', 'crypto', 'fd'];
+  document.getElementById('account-type').addEventListener('change', (e) => {
+    document.getElementById('account-frequency').value = MONTHLY_TYPES.includes(e.target.value) ? 'monthly' : 'realtime';
+  });
+
   function resetAccountForm() {
     accountIdField.value = '';
     accountForm.reset();
     document.getElementById('account-include-nw').value = 'true';
-    document.getElementById('account-frequency').value = 'realtime';
+    document.getElementById('account-frequency').value =
+      MONTHLY_TYPES.includes(document.getElementById('account-type').value) ? 'monthly' : 'realtime';
     accountSubmitBtn.textContent = 'Add Account';
     accountCancelEditBtn.style.display = 'none';
     accountError.style.display = 'none';

@@ -1,5 +1,9 @@
 # FCC CHANGELOG
 
+## 2026-12-06 — Accounts: Update Frequency defaults
+- Choosing type Credit Card / Trading / Crypto / FD in the account form now auto-selects "Monthly" (still editable). Label only — no calculation uses update_frequency.
+- Existing credit cards were stored as "realtime"; one-line SQL given to the user to set them to monthly.
+
 ## 2026-12-06 — Migrations 025 + 026 applied in production
 - Applied via `migrations/025_026_combined_idempotent.sql` (re-runnable). Kotak statement 5 / due 23; IDFC statement 17 / due 2. No balance changed.
 
