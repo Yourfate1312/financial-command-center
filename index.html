@@ -1736,11 +1736,19 @@
         <form id="password-form" class="txn-form">
           <div class="txn-form-grid">
             <div class="field">
+              <label for="old-password">Old Password</label>
+              <input type="password" id="old-password" autocomplete="current-password" required>
+            </div>
+            <div class="field">
               <label for="new-password">New Password</label>
-              <input type="password" id="new-password" minlength="6" required>
+              <input type="password" id="new-password" minlength="6" autocomplete="new-password" required>
+            </div>
+            <div class="field">
+              <label for="confirm-password">Confirm New Password</label>
+              <input type="password" id="confirm-password" minlength="6" autocomplete="new-password" required>
             </div>
           </div>
-          <button type="submit" class="btn-primary" style="width:auto; padding:11px 28px;">Update Password</button>
+          <button type="submit" class="btn-primary" style="width:auto; padding:11px 28px;" id="password-submit-btn">Update Password</button>
           <div class="login-error" id="password-error"></div>
           <div class="login-error" id="password-success" style="color:var(--green); display:none;"></div>
         </form>
@@ -4550,12 +4558,30 @@
     errEl.style.display = 'none';
     okEl.style.display = 'none';
 
+    const showErr = (t) => { errEl.textContent = t; errEl.style.display = 'block'; };
+    const oldPassword = document.getElementById('old-password').value;
     const newPassword = document.getElementById('new-password').value;
-    const { error } = await sb.auth.updateUser({ password: newPassword });
-    if (error) { errEl.textContent = error.message; errEl.style.display = 'block'; return; }
-    okEl.textContent = 'Password updated successfully.';
-    okEl.style.display = 'block';
-    document.getElementById('password-form').reset();
+    const confirmPassword = document.getElementById('confirm-password').value;
+    if (newPassword.length < 6) return showErr('New password must be at least 6 characters.');
+    if (newPassword !== confirmPassword) return showErr('New password and confirmation do not match.');
+    if (newPassword === oldPassword) return showErr('New password must be different from the old password.');
+
+    const btn = document.getElementById('password-submit-btn');
+    btn.disabled = true; btn.textContent = 'Updating…';
+    try {
+      // Verify the old password by re-authenticating as the signed-in user
+      const { data: { user } } = await sb.auth.getUser();
+      const { error: authErr } = await sb.auth.signInWithPassword({ email: user.email, password: oldPassword });
+      if (authErr) return showErr('Old password is incorrect.');
+
+      const { error } = await sb.auth.updateUser({ password: newPassword });
+      if (error) return showErr(error.message);
+      okEl.textContent = 'Password updated successfully.';
+      okEl.style.display = 'block';
+      document.getElementById('password-form').reset();
+    } finally {
+      btn.disabled = false; btn.textContent = 'Update Password';
+    }
   });
 
   document.getElementById('export-all-btn').addEventListener('click', async () => {

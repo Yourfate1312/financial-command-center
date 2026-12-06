@@ -1,5 +1,11 @@
 # FCC CHANGELOG
 
+## 2026-12-06 — Change Password: Old / New / Confirm
+- Settings → Change Password now asks for Old password, New password and Confirm new password.
+- Old password is verified with Supabase (re-sign-in) before the update; wrong old password → "Old password is incorrect."
+- Validations: min 6 characters, new = confirm, new ≠ old. Button disabled while saving; form clears on success.
+- No database or financial logic changes.
+
 ## 2026-12-06 — App Lock (PIN + Face ID / Fingerprint)
 
 **Change:** Optional per-device app lock, set up in Settings → App Lock (This Device). Off by default; a one-time banner offers it on phones / the installed app.
