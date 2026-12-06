@@ -563,6 +563,22 @@ Stake holds several people's money. Each person's **position** (their money insi
 
 ---
 
+## BOOKS START (Migration 029)
+
+One-time opening reset. While `profiles.books_start` is NULL nothing changes (no locks, no hiding).
+
+- `profiles.books_start date` — first day of the official books. Set only by `apply_opening_reset`, cleared only by `undo_opening_reset`.
+- `pool_openings.as_of date` — the date the pool opening applies from (books start after the reset).
+- **TABLE `opening_resets`** (id, user_id, books_start, net_worth_before, net_worth_after, undo_state jsonb, note, created_at, undone_at). Changed only through the reset / undo functions.
+- **TABLE `opening_reset_lines`** (reset_id, entity `account`|`card`|`loan`|`pool_position`, entity_id, pool_account_id, label, old/new_value (loans signed: + Dr / − Cr), old/new_extra (card EMI liability), old_state jsonb, changed). Audit record.
+- **Rule changes:** `loans_derive_balance` sums only entries dated on/after the loan's `opening_date` (the old "opening after entries" error is removed); `loan_ledger` shows only those entries; `pool_positions` counts tagged entries on/after `books_start` only.
+- **Closed-period guard** `guard_books_start()` (trigger `books_start_guard`) on transactions, loan_entries, cc_statements, balance_updates, bets, trades (sell_date), crypto_trades, investment_lots, investment_sales, account_reconciliations: no insert/update/delete of a row dated before books start. Loans: opening date can't be before books start; openings set by the reset are locked; a person/account with pre-start history can't be deleted.
+- **FUNCTION `apply_opening_reset(p_books_start, p_lines jsonb, p_note)`** — SECURITY INVOKER, all-or-nothing. Lines `{entity, id, value, extra?, pool_account_id?}`; unlisted items carry forward. Refuses if books already started or any record is dated on/after the start date. Sets balances / card figures, rebases **every** person to opening = typed (or current) figure at books start (closed → 0), writes pool openings (refuses if others' money > pool balance), sets `books_start`, asserts Net Worth after = expected, writes the audit.
+- **FUNCTION `undo_opening_reset(p_reset_id)`** — only while nothing is dated on/after books start; restores every figure from the audit, clears `books_start`, checks Net Worth = before.
+- **App:** every list/report reads `>= books_start` (transactions, reports, CSV, dashboard, reconciliation, Stake history, statements); date pickers have `min = books_start`; the Stake "Opening Allocation" tab is hidden after the reset. Settings → Books Start / Opening Balances runs the reset (Save unlocks only after a backup in the same session) and shows the changed lines + Undo afterwards.
+
+---
+
 ## TABLE: account_reconciliations
 
 **Purpose:** Manual reconciliation events. Comparison record only — never modifies financial data.
@@ -675,7 +691,10 @@ Note: labelled "Accounts Total" in UI. Matches Master Spec definition of Liquidi
 | emi_schedule | ✅ (since 2026-08-13 per changelog) |
 | account_reconciliations | ✅ (since 2026-08-13 per changelog) |
 
-Coverage: 17/17 tables after M024 (was ❌ for the last 7 rows as of 2026-08-12).
+| cc_statements, balance_updates, pool_openings | ✅ (M025–M028) |
+| opening_resets, opening_reset_lines | ✅ (M029) |
+
+Coverage: 22/22 tables after M029 (17/17 after M024 (was ❌ for the last 7 rows as of 2026-08-12)).
 
 ---
 
