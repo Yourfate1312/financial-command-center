@@ -1,5 +1,24 @@
 # FCC CHANGELOG
 
+## 2026-12-06 — App Lock (PIN + Face ID / Fingerprint)
+
+**Change:** Optional per-device app lock, set up in Settings → App Lock (This Device). Off by default; a one-time banner offers it on phones / the installed app.
+
+**Behaviour:**
+- Locks on every fresh open and after time in the background (Immediately / 1 / 5 / 15 min; default 1 min). "Lock" button in the header and "Lock Now" in Settings.
+- Unlock with a 4–6 digit PIN, or Face ID / fingerprint (WebAuthn platform authenticator, user-verification flag checked). PIN is always the fallback.
+- **No data is loaded until unlocked** — on a locked start, `enterApp()` (all Supabase queries) only runs after the PIN / biometric check.
+- 5 wrong PINs → signed out and the lock reset; password sign-in required. "Forgot PIN" does the same.
+- Change PIN / turn off require the current PIN. Signing in with the password skips the PIN (password is the stronger factor); a lock saved for a different account on the device is discarded.
+
+**Storage (localStorage, this device only):** user id, salted PBKDF2-SHA256 hash of the PIN (210,000 iterations; the PIN itself is never stored or sent), PIN length, timeout, failed-attempt count, WebAuthn credential id. Nothing is sent to Supabase.
+
+**Security note:** this is a device convenience lock against someone picking up an unlocked phone. It is not server-side security — Supabase login + RLS remain the real protection, and anyone with full access to the device's browser storage could bypass a client-side lock.
+
+**Financial logic / database:** none changed.
+
+**Tests (headless Chromium, Pixel 7 emulation, Chrome virtual WebAuthn authenticator), 18 scenarios, all pass:** setup validation (too-short PIN rejected), PIN stored only as hash, biometric registration + auto-unlock, biometric not verified → PIN fallback, locked start loads no data, wrong PIN counter, correct PIN, auto-lock after 2 min background, no lock after 10 s, Lock Now, change PIN (wrong current rejected), 5 wrong PINs → signed out + reset, password sign-in skips PIN, keyboard PIN entry, turn off, forgot PIN, desktop unaffected when lock off. Bug found and fixed during testing: Change PIN / Turn off read the wrong field id.
+
 ## 2026-12-06 — Phone App (Installable PWA) + Mobile Layout
 
 **Change:** FCC can be installed on a phone's home screen and used like an app, with a phone-friendly layout.
