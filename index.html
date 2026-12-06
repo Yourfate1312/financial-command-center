@@ -403,6 +403,22 @@
     padding: 30px 0;
   }
 
+  /* ---------- Debtors & Creditors ledger (Migration 024) ---------- */
+  .ledger-panel { background: var(--panel); border: 1px solid var(--border); border-top: none; padding: 16px 16px 18px; margin-bottom: 10px; }
+  .ledger-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 14px; }
+  .ledger-table th { text-align: left; color: var(--text-dim); font-weight: 600; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; padding: 6px 8px; border-bottom: 1px solid var(--border); }
+  .ledger-table td { padding: 7px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  .ledger-table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ledger-table tr.opening td, .ledger-table tr.closing td { color: var(--text-dim); font-style: italic; }
+  .ledger-table tr.closing td { font-style: normal; font-weight: 700; color: var(--text); border-bottom: none; }
+  .ledger-table .via { color: var(--text-dim); font-size: 11px; }
+  .ledger-table .txn-row-actions button { padding: 3px 8px; font-size: 10px; }
+  .drcr { font-size: 10px; font-weight: 700; margin-left: 4px; }
+  .drcr.dr { color: var(--green); }
+  .drcr.cr { color: var(--red); }
+  .ledger-hint { color: var(--text-dim); font-size: 11px; margin: -6px 0 12px; }
+  @media (max-width: 720px) { .ledger-table .via-col { display: none; } }
+
   @media (max-width: 720px) {
     .layout { flex-direction: column; }
     .sidebar { width: 100%; min-height: auto; border-right: none; border-bottom: 1px solid var(--border); }
@@ -736,12 +752,12 @@
           </div>
         </div>
 
-        <div class="section-title">Add Debtor / Creditor</div>
+        <div class="section-title" id="loan-form-title">Add Debtor / Creditor</div>
         <form id="loan-form" class="txn-form">
           <input type="hidden" id="loan-id" value="">
           <div class="txn-form-grid">
             <div class="field">
-              <label>Type</label>
+              <label>Opening As</label>
               <div class="type-toggle">
                 <button type="button" class="type-btn active" data-loantype="debtor" id="type-debtor-btn">Debtor</button>
                 <button type="button" class="type-btn" data-loantype="creditor" id="type-creditor-btn">Creditor</button>
@@ -752,8 +768,12 @@
               <input type="text" id="loan-name" placeholder="e.g. Rahul" required>
             </div>
             <div class="field">
-              <label for="loan-balance">Outstanding Balance (₹)</label>
+              <label for="loan-balance">Opening Balance (₹)</label>
               <input type="number" id="loan-balance" min="0" step="0.01" required>
+            </div>
+            <div class="field">
+              <label for="loan-opening-date">Opening Date</label>
+              <input type="date" id="loan-opening-date" required>
             </div>
             <div class="field">
               <label for="loan-notes">Notes (optional)</label>
@@ -765,6 +785,7 @@
             <button type="button" class="btn-ghost" id="loan-cancel-edit-btn" style="display:none;">Cancel Edit</button>
           </div>
           <div class="login-error" id="loan-error"></div>
+          <div class="ledger-hint" style="margin:10px 0 0;">Balance = opening balance + DR − CR entries. A debtor whose balance goes below ₹0 automatically becomes a creditor (and vice versa).</div>
         </form>
 
         <div class="section-title">Debtors (Owe You)</div>
@@ -772,6 +793,9 @@
 
         <div class="section-title">Creditors (You Owe)</div>
         <div id="creditors-list"><div class="loading-state">Loading…</div></div>
+
+        <div class="section-title">Settled</div>
+        <div id="settled-loans-list"><div class="loading-state">Loading…</div></div>
       </div>
 
       <div id="page-gambling" class="page" style="display:none;">
@@ -1596,7 +1620,7 @@
         <div id="backup-progress" style="display:none; margin-top:10px; font-size:11px; color:var(--text-dim);"></div>
         <div id="backup-result" style="display:none; margin-top:10px;"></div>
         <p style="font-size:11px; color:var(--text-dim); margin-top:14px;">
-          Exports all 16 tables as a single JSON file downloaded to your device. The file is your only backup — store it in Google Drive, email it to yourself, or keep it in a safe folder. Financial data only; no passwords or API keys are included.<br><br>
+          Exports all 17 tables as a single JSON file downloaded to your device. The file is your only backup — store it in Google Drive, email it to yourself, or keep it in a safe folder. Financial data only; no passwords or API keys are included.<br><br>
           <strong style="color:var(--amber);">Note on Documents table:</strong> Documents only stores names and links (e.g. Google Drive URLs). The actual files referenced are NOT downloaded — those remain wherever you stored them externally.<br><br>
           <strong style="color:var(--amber);">Note on Authentication:</strong> Your login password is managed by Supabase Auth and is NOT included in this backup. If you lose access, you must recreate your account — your financial data can then be re-imported.
         </p>
@@ -1884,10 +1908,31 @@
     loanIdField.value = '';
     loanForm.reset();
     setLoanType('debtor');
+    document.getElementById('loan-opening-date').value = todayISO();
+    document.getElementById('loan-form-title').textContent = 'Add Debtor / Creditor';
     loanSubmitBtn.textContent = 'Add';
     loanCancelEditBtn.style.display = 'none';
     loanError.style.display = 'none';
   }
+
+  // ---- Ledger helpers (Migration 024) ----
+  // loans.type / loans.balance are DERIVED in the database:
+  //   net = opening (Dr +, Cr −) + Σ DR − Σ CR ; net > 0 → debtor, net < 0 → creditor
+  // An entry with account_id is double entry: the DB creates the linked
+  // loan_out (DR) / loan_in (CR) transaction in the same DB transaction.
+  const todayISO = () => {
+    const d = new Date();
+    return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  };
+  const fmtINR2 = (n) => '₹' + Number(n).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const escHTML = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const drcrTag = (net) => net > 0 ? '<span class="drcr dr">Dr</span>' : (net < 0 ? '<span class="drcr cr">Cr</span>' : '');
+  const loanNet = (l) => l.type === 'debtor' ? Number(l.balance) : -Number(l.balance);
+  const openingNet = (l) => l.opening_type === 'debtor' ? Number(l.opening_balance) : -Number(l.opening_balance);
+
+  const loanState = { loans: [], entriesByLoan: {}, viaAccounts: [], openLedgers: new Set(), entrySide: {}, editingEntry: {} };
+
+  document.getElementById('loan-opening-date').value = todayISO();
 
   loanForm.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -1895,19 +1940,20 @@
 
     const { data: { user } } = await sb.auth.getUser();
     const payload = {
-      user_id: user.id,
-      type: currentLoanType,
-      counterparty: document.getElementById('loan-name').value,
-      balance: parseFloat(document.getElementById('loan-balance').value),
+      counterparty: document.getElementById('loan-name').value.trim(),
+      opening_type: currentLoanType,
+      opening_balance: parseFloat(document.getElementById('loan-balance').value),
+      opening_date: document.getElementById('loan-opening-date').value,
       notes: document.getElementById('loan-notes').value || null
     };
 
     const editId = loanIdField.value;
     let error;
     if (editId) {
+      // type and balance are never sent on edit — the database derives them
       ({ error } = await sb.from('loans').update(payload).eq('id', editId));
     } else {
-      ({ error } = await sb.from('loans').insert(payload));
+      ({ error } = await sb.from('loans').insert({ ...payload, user_id: user.id, type: currentLoanType }));
     }
 
     if (error) {
@@ -1922,30 +1968,37 @@
   });
 
   async function loadLoans() {
-    const { data: loans, error } = await sb
-      .from('loans')
-      .select('*')
-      .eq('is_closed', false)
-      .order('created_at', { ascending: false });
+    const [loansRes, ledgerRes, acctRes] = await Promise.all([
+      sb.from('loans').select('*').order('created_at', { ascending: false }),
+      sb.from('loan_ledger').select('*').order('entry_date').order('created_at').order('id'),
+      sb.from('accounts').select('id, name, type').in('type', ['bank', 'cash', 'credit_card']).order('name')
+    ]);
 
     const debtorsEl = document.getElementById('debtors-list');
     const creditorsEl = document.getElementById('creditors-list');
+    const settledEl = document.getElementById('settled-loans-list');
 
-    if (error) {
-      debtorsEl.innerHTML = `<div class="empty-state">Error: ${error.message}</div>`;
+    const firstErr = loansRes.error || ledgerRes.error || acctRes.error;
+    if (firstErr) {
+      debtorsEl.innerHTML = `<div class="empty-state">Error: ${escHTML(firstErr.message)}</div>`;
+      creditorsEl.innerHTML = '';
+      settledEl.innerHTML = '';
       return;
     }
 
-    const debtors = (loans || []).filter(l => l.type === 'debtor');
-    const creditors = (loans || []).filter(l => l.type === 'creditor');
+    loanState.loans = loansRes.data || [];
+    loanState.viaAccounts = acctRes.data || [];
+    loanState.entriesByLoan = {};
+    (ledgerRes.data || []).forEach(en => { (loanState.entriesByLoan[en.loan_id] ||= []).push(en); });
 
-    debtorsEl.innerHTML = debtors.length
-      ? debtors.map(renderLoanRow).join('')
-      : `<div class="empty-state">No debtors yet.</div>`;
+    const open = loanState.loans.filter(l => !l.is_closed);
+    const debtors = open.filter(l => l.type === 'debtor');
+    const creditors = open.filter(l => l.type === 'creditor');
+    const settled = loanState.loans.filter(l => l.is_closed);
 
-    creditorsEl.innerHTML = creditors.length
-      ? creditors.map(renderLoanRow).join('')
-      : `<div class="empty-state">No creditors yet.</div>`;
+    debtorsEl.innerHTML = debtors.length ? debtors.map(renderLoanRow).join('') : `<div class="empty-state">No debtors yet.</div>`;
+    creditorsEl.innerHTML = creditors.length ? creditors.map(renderLoanRow).join('') : `<div class="empty-state">No creditors yet.</div>`;
+    settledEl.innerHTML = settled.length ? settled.map(renderLoanRow).join('') : `<div class="empty-state">No settled records.</div>`;
 
     const debtorsTotal = debtors.reduce((s, l) => s + Number(l.balance), 0);
     const creditorsTotal = creditors.reduce((s, l) => s + Number(l.balance), 0);
@@ -1954,47 +2007,250 @@
   }
 
   function renderLoanRow(l) {
+    const entries = loanState.entriesByLoan[l.id] || [];
+    const isOpen = loanState.openLedgers.has(l.id);
+    const amountClass = l.is_closed ? '' : (l.type === 'debtor' ? 'income' : 'expense');
+    const flipped = l.type !== l.opening_type && Number(l.balance) !== 0;
+    const sub = `Opening ${fmtINR2(l.opening_balance)}${drcrTag(openingNet(l))} on ${l.opening_date} · ${entries.length} entr${entries.length === 1 ? 'y' : 'ies'}${flipped ? ` · <span style="color:var(--amber);">now ${l.type}</span>` : ''}`;
+    const actions = l.is_closed
+      ? `<button type="button" onclick="toggleLedger('${l.id}')">${isOpen ? 'Hide' : 'Ledger'}</button>
+         <button type="button" onclick="reopenLoan('${l.id}')">Reopen</button>
+         <button type="button" class="delete" onclick="deleteLoan('${l.id}')">Delete</button>`
+      : `<button type="button" onclick="toggleLedger('${l.id}')">${isOpen ? 'Hide' : 'Ledger'}</button>
+         <button type="button" onclick="editLoan('${l.id}')">Edit</button>
+         <button type="button" onclick="settleLoan('${l.id}')">Settle</button>
+         <button type="button" class="delete" onclick="deleteLoan('${l.id}')">Delete</button>`;
     return `
-      <div class="txn-row" style="grid-template-columns: 1fr 140px auto;">
+      <div class="txn-row" style="grid-template-columns: 1fr 150px auto;">
         <div>
-          <span class="txn-cat">${l.counterparty}</span>
-          ${l.notes ? `<span class="txn-note">${l.notes}</span>` : ''}
+          <span class="txn-cat">${escHTML(l.counterparty)}</span>
+          <span class="txn-note">${sub}</span>
+          ${l.notes ? `<span class="txn-note">${escHTML(l.notes)}</span>` : ''}
         </div>
-        <div class="txn-amount ${l.type === 'debtor' ? 'income' : 'expense'}">${fmtINR(l.balance)}</div>
-        <div class="txn-row-actions">
-          <button type="button" onclick="editLoan('${l.id}','${l.type}','${l.counterparty.replace(/'/g, "\\'")}',${l.balance},${l.notes ? `'${l.notes.replace(/'/g, "\\'")}'` : 'null'})">Edit</button>
-          <button type="button" onclick="settleLoan('${l.id}')">Settle</button>
-          <button type="button" class="delete" onclick="deleteLoan('${l.id}')">Delete</button>
-        </div>
+        <div class="txn-amount ${amountClass}">${fmtINR2(l.balance)}${drcrTag(loanNet(l))}</div>
+        <div class="txn-row-actions">${actions}</div>
       </div>
+      ${isOpen ? renderLedgerPanel(l, entries) : ''}
     `;
   }
 
-  window.editLoan = function (id, type, name, balance, notes) {
-    setLoanType(type);
+  function renderLedgerPanel(l, entries) {
+    const rows = entries.map(en => `
+      <tr>
+        <td>${en.entry_date}</td>
+        <td>${escHTML(en.description)}</td>
+        <td class="via via-col">${en.account_name ? escHTML(en.account_name) : 'Balance only'}</td>
+        <td class="num">${en.debit != null ? fmtINR2(en.debit) : ''}</td>
+        <td class="num">${en.credit != null ? fmtINR2(en.credit) : ''}</td>
+        <td class="num">${fmtINR2(en.running_balance)}${drcrTag(Number(en.running_net))}</td>
+        <td>${l.is_closed ? '' : `<div class="txn-row-actions">
+          <button type="button" onclick="editLoanEntry('${l.id}','${en.id}')">Edit</button>
+          <button type="button" class="delete" onclick="deleteLoanEntry('${en.id}', ${en.account_id ? 'true' : 'false'})">Delete</button>
+        </div>`}</td>
+      </tr>`).join('');
+
+    const closingNet = loanNet(l);
+    const table = `
+      <table class="ledger-table">
+        <thead><tr><th>Date</th><th>Particulars</th><th class="via-col">Paid / Received Via</th><th class="num">DR</th><th class="num">CR</th><th class="num">Balance</th><th></th></tr></thead>
+        <tbody>
+          <tr class="opening"><td>${l.opening_date}</td><td>Opening balance</td><td class="via-col"></td><td class="num"></td><td class="num"></td><td class="num">${fmtINR2(l.opening_balance)}${drcrTag(openingNet(l))}</td><td></td></tr>
+          ${rows}
+          <tr class="closing"><td></td><td>Closing balance (${closingNet > 0 ? 'Debtor — owes you' : closingNet < 0 ? 'Creditor — you owe' : 'Nil'})</td><td class="via-col"></td><td class="num"></td><td class="num"></td><td class="num">${fmtINR2(l.balance)}${drcrTag(closingNet)}</td><td></td></tr>
+        </tbody>
+      </table>`;
+
+    if (l.is_closed) {
+      return `<div class="ledger-panel">${table}<div class="ledger-hint" style="margin:0;">Settled. Reopen to add or change entries.</div></div>`;
+    }
+
+    const editing = loanState.editingEntry[l.id];
+    const en = editing ? (entries.find(x => x.id === editing) || null) : null;
+    const side = loanState.entrySide[l.id] || (en ? en.side : 'DR');
+    const viaOptions = [`<option value="">— None: balance only (single entry) —</option>`]
+      .concat(loanState.viaAccounts.map(a => `<option value="${a.id}" ${en && en.account_id === a.id ? 'selected' : ''}>${escHTML(a.name)} (${a.type === 'credit_card' ? 'credit card' : a.type})</option>`))
+      .join('');
+
+    return `
+      <div class="ledger-panel">
+        ${table}
+        <div class="section-title" style="margin-top:0;">${en ? 'Edit Entry' : 'Add Entry'}</div>
+        <div class="txn-form" style="padding:14px;">
+          <div class="txn-form-grid">
+            <div class="field" style="margin-bottom:0;">
+              <label>Side</label>
+              <div class="type-toggle">
+                <button type="button" class="type-btn ${side === 'DR' ? 'active' : ''}" onclick="setEntrySide('${l.id}','DR')">DR</button>
+                <button type="button" class="type-btn ${side === 'CR' ? 'active' : ''}" onclick="setEntrySide('${l.id}','CR')">CR</button>
+              </div>
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label for="le-date-${l.id}">Date</label>
+              <input type="date" id="le-date-${l.id}" min="${l.opening_date}" value="${en ? en.entry_date : todayISO()}">
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label for="le-amount-${l.id}">Amount (₹)</label>
+              <input type="number" id="le-amount-${l.id}" min="0.01" step="0.01" value="${en ? en.amount : ''}">
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label for="le-desc-${l.id}">Description</label>
+              <input type="text" id="le-desc-${l.id}" placeholder="e.g. UPI repayment" value="${en ? escHTML(en.description) : ''}">
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label for="le-via-${l.id}">Paid / Received Via</label>
+              <select id="le-via-${l.id}">${viaOptions}</select>
+            </div>
+          </div>
+          <div class="ledger-hint" style="margin:0 0 12px;">${side === 'DR'
+            ? 'DR = money OUT / they owe you more — e.g. you lent to them, you repaid them, interest you charge them.'
+            : 'CR = money IN / you owe them more — e.g. they repaid you, you borrowed from them, interest charged to you.'}
+            With an account selected, that account moves too (no Net Worth change). With "None", only this balance changes.</div>
+          <div class="txn-form-actions">
+            <button type="button" class="btn-primary" style="width:auto; padding:9px 22px;" onclick="saveLoanEntry('${l.id}')">${en ? 'Save Entry' : 'Add Entry'}</button>
+            ${en ? `<button type="button" class="btn-ghost" onclick="cancelLoanEntryEdit('${l.id}')">Cancel Edit</button>` : ''}
+          </div>
+          <div class="login-error" id="le-error-${l.id}"></div>
+        </div>
+      </div>`;
+  }
+
+  function rerenderLoans() {
+    // re-render from state without refetching (keeps typed values only on full reload paths)
+    const open = loanState.loans.filter(l => !l.is_closed);
+    document.getElementById('debtors-list').innerHTML = open.filter(l => l.type === 'debtor').map(renderLoanRow).join('') || `<div class="empty-state">No debtors yet.</div>`;
+    document.getElementById('creditors-list').innerHTML = open.filter(l => l.type === 'creditor').map(renderLoanRow).join('') || `<div class="empty-state">No creditors yet.</div>`;
+    document.getElementById('settled-loans-list').innerHTML = loanState.loans.filter(l => l.is_closed).map(renderLoanRow).join('') || `<div class="empty-state">No settled records.</div>`;
+  }
+
+  window.toggleLedger = function (loanId) {
+    if (loanState.openLedgers.has(loanId)) loanState.openLedgers.delete(loanId);
+    else loanState.openLedgers.add(loanId);
+    rerenderLoans();
+  };
+
+  window.setEntrySide = function (loanId, side) {
+    // keep whatever the user has typed while switching DR/CR
+    const keep = ['date', 'amount', 'desc', 'via'].map(k => [k, document.getElementById(`le-${k}-${loanId}`)?.value]);
+    loanState.entrySide[loanId] = side;
+    rerenderLoans();
+    keep.forEach(([k, v]) => { const el = document.getElementById(`le-${k}-${loanId}`); if (el && v != null) el.value = v; });
+  };
+
+  window.editLoanEntry = function (loanId, entryId) {
+    const en = (loanState.entriesByLoan[loanId] || []).find(x => x.id === entryId);
+    if (!en) return;
+    loanState.editingEntry[loanId] = entryId;
+    loanState.entrySide[loanId] = en.side;
+    rerenderLoans();
+    document.getElementById(`le-amount-${loanId}`)?.focus();
+  };
+
+  window.cancelLoanEntryEdit = function (loanId) {
+    delete loanState.editingEntry[loanId];
+    delete loanState.entrySide[loanId];
+    rerenderLoans();
+  };
+
+  window.saveLoanEntry = async function (loanId) {
+    const errEl = document.getElementById(`le-error-${loanId}`);
+    errEl.style.display = 'none';
+    const amount = parseFloat(document.getElementById(`le-amount-${loanId}`).value);
+    const description = document.getElementById(`le-desc-${loanId}`).value.trim();
+    const entry_date = document.getElementById(`le-date-${loanId}`).value;
+    const account_id = document.getElementById(`le-via-${loanId}`).value || null;
+    const side = loanState.entrySide[loanId] || 'DR';
+    if (!(amount > 0) || !description || !entry_date) {
+      errEl.textContent = 'Enter a date, an amount above ₹0 and a description.';
+      errEl.style.display = 'block';
+      return;
+    }
+
+    const payload = { entry_date, side, amount, description, account_id };
+    const editId = loanState.editingEntry[loanId];
+    let error;
+    if (editId) {
+      ({ error } = await sb.from('loan_entries').update(payload).eq('id', editId));
+    } else {
+      const { data: { user } } = await sb.auth.getUser();
+      ({ error } = await sb.from('loan_entries').insert({ ...payload, user_id: user.id, loan_id: loanId }));
+    }
+    if (error) {
+      errEl.textContent = error.message;
+      errEl.style.display = 'block';
+      return;
+    }
+    delete loanState.editingEntry[loanId];
+    delete loanState.entrySide[loanId];
+    await refreshAfterLoanChange();
+  };
+
+  window.deleteLoanEntry = async function (entryId, isDouble) {
+    const msg = isDouble
+      ? 'Delete this entry? Its linked bank/cash/card movement will also be reversed.'
+      : 'Delete this entry? Only this balance will change.';
+    if (!confirm(msg)) return;
+    const { error } = await sb.from('loan_entries').delete().eq('id', entryId);
+    if (error) { alert('Error: ' + error.message); return; }
+    Object.keys(loanState.editingEntry).forEach(k => { if (loanState.editingEntry[k] === entryId) delete loanState.editingEntry[k]; });
+    await refreshAfterLoanChange();
+  };
+
+  async function refreshAfterLoanChange() {
+    // double entries move account balances and create transactions
+    await loadLoans();
+    await loadAccounts();
+    await loadTransactions();
+  }
+
+  window.editLoan = function (id) {
+    const l = loanState.loans.find(x => x.id === id);
+    if (!l) return;
+    setLoanType(l.opening_type);
     loanIdField.value = id;
-    document.getElementById('loan-name').value = name;
-    document.getElementById('loan-balance').value = balance;
-    document.getElementById('loan-notes').value = notes || '';
+    document.getElementById('loan-name').value = l.counterparty;
+    document.getElementById('loan-balance').value = l.opening_balance;
+    document.getElementById('loan-opening-date').value = l.opening_date;
+    document.getElementById('loan-notes').value = l.notes || '';
+    document.getElementById('loan-form-title').textContent = `Edit ${l.counterparty} — opening position`;
     loanSubmitBtn.textContent = 'Save Changes';
     loanCancelEditBtn.style.display = 'inline-block';
     window.scrollTo({ top: loanForm.offsetTop - 80, behavior: 'smooth' });
   };
 
   window.settleLoan = async function (id) {
-    if (!confirm('Mark this as fully settled? It will be removed from Net Worth but kept in history.')) return;
+    const l = loanState.loans.find(x => x.id === id);
+    if (l && Number(l.balance) !== 0) {
+      alert(`Settle only works at ₹0. Current balance is ${fmtINR2(l.balance)} ${l.type === 'debtor' ? 'Dr (they owe you)' : 'Cr (you owe them)'}.\n\nOpen the Ledger and post the final ${l.type === 'debtor' ? 'CR (received)' : 'DR (paid)'} entry first.`);
+      return;
+    }
+    if (!confirm('Mark this as settled? It moves to the Settled list and is locked until reopened.')) return;
     const { error } = await sb.from('loans').update({ is_closed: true }).eq('id', id);
     if (error) { alert('Error: ' + error.message); return; }
     await loadLoans();
     await loadAccounts();
   };
 
-  window.deleteLoan = async function (id) {
-    if (!confirm('Delete this record permanently?')) return;
-    const { error } = await sb.from('loans').delete().eq('id', id);
+  window.reopenLoan = async function (id) {
+    const l = loanState.loans.find(x => x.id === id);
+    const extra = l && Number(l.balance) !== 0 ? `\n\nIts balance of ${fmtINR2(l.balance)} will count in Net Worth again.` : '';
+    if (!confirm('Reopen this record?' + extra)) return;
+    const { error } = await sb.from('loans').update({ is_closed: false }).eq('id', id);
     if (error) { alert('Error: ' + error.message); return; }
     await loadLoans();
     await loadAccounts();
+  };
+
+  window.deleteLoan = async function (id) {
+    const entries = loanState.entriesByLoan[id] || [];
+    const linked = entries.filter(en => en.account_id).length;
+    const msg = linked
+      ? `Delete this record permanently? Its ${entries.length} ledger entr${entries.length === 1 ? 'y' : 'ies'} will be deleted and ${linked} linked bank/cash/card movement${linked === 1 ? '' : 's'} reversed.`
+      : 'Delete this record permanently?' + (entries.length ? ` Its ${entries.length} ledger entr${entries.length === 1 ? 'y' : 'ies'} will be deleted too.` : '');
+    if (!confirm(msg)) return;
+    const { error } = await sb.from('loans').delete().eq('id', id);
+    if (error) { alert('Error: ' + error.message); return; }
+    loanState.openLedgers.delete(id);
+    await refreshAfterLoanChange();
   };
 
   // ---------- GAMBLING / BETS ----------
@@ -3858,7 +4114,7 @@
 
     const TABLES = [
       'profiles', 'accounts', 'transactions', 'bets', 'trades', 'crypto_trades',
-      'investments', 'investment_lots', 'investment_sales', 'loans',
+      'investments', 'investment_lots', 'investment_sales', 'loans', 'loan_entries',
       'emi_plans', 'emi_schedule', 'rewards', 'goals', 'documents', 'account_reconciliations'
     ];
 
@@ -3866,13 +4122,14 @@
     const backup = {
       metadata: {
         backup_version: '2.0',
-        schema_version: 'migration_023',
+        schema_version: 'migration_024',
         exported_at: exportedAt,
         table_count: TABLES.length,
         notes: [
           'documents table contains metadata/links only — actual files are NOT backed up',
           'auth.users credentials are NOT included — login must be recreated separately',
-          'Restore in dependency order: profiles → accounts → investments → investment_lots → investment_sales → transactions → loans → bets → trades → crypto_trades → emi_plans → emi_schedule → rewards → goals → documents → account_reconciliations'
+          'Restore in dependency order: profiles → accounts → investments → investment_lots → investment_sales → transactions → loans → loan_entries → bets → trades → crypto_trades → emi_plans → emi_schedule → rewards → goals → documents → account_reconciliations',
+          'loans.balance/type and loan-linked transactions are trigger-managed: restore with SET session_replication_role = replica so restored rows are inserted as-is (otherwise loan_entries would create duplicate bank transactions)'
         ]
       }
     };
@@ -3929,7 +4186,7 @@
     backup.metadata.per_table = Object.fromEntries(TABLES.map(t => [t, (backup[t]||[]).length]));
 
     // Validate critical tables explicitly
-    const criticalCheck = ['investment_lots', 'investment_sales', 'emi_plans', 'emi_schedule', 'transactions', 'accounts'];
+    const criticalCheck = ['investment_lots', 'investment_sales', 'emi_plans', 'emi_schedule', 'transactions', 'accounts', 'loans', 'loan_entries'];
     const criticalReport = criticalCheck.map(t => `${t}: ${(backup[t]||[]).length} rows`).join(' | ');
 
     // Download
@@ -3988,6 +4245,12 @@
       delta += -amt;
     } else if (txn.type === 'emi_principal' && isFrom) {
       delta += -amt;
+    } else if (txn.type === 'loan_out' && isFrom) {
+      // Migration 024: money out to a debtor/creditor (like expense direction, not an expense)
+      delta += isCC ? amt : -amt;
+    } else if (txn.type === 'loan_in' && isFrom) {
+      // Migration 024: money in from a debtor/creditor (like income direction, not income)
+      delta += isCC ? -amt : amt;
     }
     return delta;
   }
@@ -4383,7 +4646,8 @@
           const isTransfer = t.type === 'transfer';
           const isInvestment = t.type === 'investment_buy' || t.type === 'investment_sell';
           const isEmi = t.type === 'emi_conversion' || t.type === 'emi_principal';
-          const isNeutral = isTransfer || isInvestment || isEmi;
+          const isLoan = t.type === 'loan_in' || t.type === 'loan_out';
+          const isNeutral = isTransfer || isInvestment || isEmi || isLoan;
           const amountClass = isNeutral ? '' : t.type;
           const amountPrefix = isNeutral ? '' : (t.type === 'income' ? '+' : '−');
           const accountLabel = isTransfer
@@ -4612,14 +4876,15 @@
       const isTransfer = t.type === 'transfer';
       const isInvestment = t.type === 'investment_buy' || t.type === 'investment_sell';
       const isEmi = t.type === 'emi_conversion' || t.type === 'emi_principal';
-      const isNeutral = isTransfer || isInvestment || isEmi;
+      const isLoan = t.type === 'loan_in' || t.type === 'loan_out';
+      const isNeutral = isTransfer || isInvestment || isEmi || isLoan;
       const amountClass = isNeutral ? '' : t.type;
       const amountPrefix = isNeutral ? '' : (t.type === 'income' ? '+' : '−');
       const accountLabel = isTransfer
         ? `${t.accounts?.name || '—'} → ${t.to_account?.name || '—'}`
         : (t.accounts?.name || '—');
       const catLabel = isTransfer ? 'Transfer' : (t.category || '');
-      const manageNote = isInvestment ? 'Investments' : (isEmi ? 'EMI' : null);
+      const manageNote = isInvestment ? 'Investments' : (isEmi ? 'EMI' : (isLoan ? 'Debtors & Creditors' : null));
       return `
       <div class="txn-row">
         <div class="txn-date">${t.txn_date}</div>
@@ -4630,7 +4895,7 @@
         <div class="txn-account">${accountLabel}</div>
         <div class="txn-amount ${amountClass}" style="${isNeutral ? 'color:var(--text-dim);' : ''}">${amountPrefix}${fmtINR(t.amount)}</div>
         <div class="txn-row-actions">
-          ${(isInvestment || isEmi) ? '' : `<button type="button" onclick='editTxn(${JSON.stringify(t)})'>Edit</button>`}
+          ${(isInvestment || isEmi || isLoan) ? '' : `<button type="button" onclick='editTxn(${JSON.stringify(t)})'>Edit</button>`}
           <button type="button" class="delete" onclick="deleteTxn('${t.id}')">Delete</button>
         </div>
       </div>
@@ -4666,6 +4931,9 @@
       await sb.from('investment_sales').delete().eq('transaction_id', id);
     } else if (txnRow && (txnRow.type === 'emi_conversion' || txnRow.type === 'emi_principal')) {
       alert('This transaction belongs to an EMI plan and can\'t be deleted from here — it would leave the EMI schedule out of sync. Go to the EMI page and use "Delete Plan" instead, which cleans up everything together.');
+      return;
+    } else if (txnRow && (txnRow.type === 'loan_in' || txnRow.type === 'loan_out')) {
+      alert('This movement belongs to a Debtors & Creditors ledger entry. Go to Debtors & Creditors → Ledger and edit or delete the entry there — the bank movement follows automatically.');
       return;
     } else {
       if (!confirm('Delete this transaction? The linked account balance will be reversed automatically.')) return;
