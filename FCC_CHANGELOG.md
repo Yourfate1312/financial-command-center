@@ -1,5 +1,12 @@
 # FCC CHANGELOG
 
+## 2026-12-06 — Dedicated Stake page: pool sub-ledger (Migration 028)
+- New **Stake** page (menu, under Gambling). Gambling page now covers Poker / bets only (pool accounts excluded from its capital figures).
+- Shows Stake balance, others' money, **your position** (Stake balance − others) and your Stake P&L; ownership table per person with % share; red warning if others' money exceeds the balance.
+- Record tabs: Win / Loss update (moved from Gambling page), **Pay-in** (they pay you → you deposit: Stake +, their CR), **Pay-out** (you pay them from bank, money stays in Stake: their DR via bank, Stake unchanged), **Opening Allocation** (one-time split of the existing balance; nothing posted).
+- Stake entries in D&C are tagged so mixed ledgers (Stake + other dealings) keep the Stake part separate.
+- Migration `028_stake_pool.sql` (re-runnable). Backup now 20 tables (`migration_028`). Dashboard Gambling Capital counts only your Stake position.
+
 ## 2026-12-06 — Migration 027 applied in production
 - Verified by user query: Stake account is type `gambling`, update_frequency `realtime`. No balance changed.
 

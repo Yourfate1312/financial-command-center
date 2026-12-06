@@ -414,6 +414,9 @@
 
   /* ---------- Debtors & Creditors ledger (Migration 024) ---------- */
   .txn-row.loan-row { grid-template-columns: 1fr 150px auto; }
+  .stake-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .stake-tabs .btn-ghost { width: auto; padding: 8px 14px; }
+  .stake-tabs .btn-ghost.active { border-color: var(--amber); color: var(--amber); }
   .ledger-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
   .ledger-panel { background: var(--panel); border: 1px solid var(--border); border-top: none; padding: 16px 16px 18px; margin-bottom: 10px; }
   .ledger-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 14px; }
@@ -593,6 +596,7 @@
       <div class="nav-item" data-page="transactions">Transactions</div>
       <div class="nav-item" data-page="loans">Debtors &amp; Creditors</div>
       <div class="nav-item" data-page="gambling">Gambling</div>
+      <div class="nav-item" data-page="stake">Stake</div>
       <div class="nav-item" data-page="snooker">Snooker</div>
       <div class="nav-item" data-page="trading">Trading</div>
       <div class="nav-item" data-page="crypto">Crypto</div>
@@ -957,40 +961,6 @@
           Use the <strong style="color:var(--amber);">Transfer</strong> option on the Transactions page to fund or withdraw from the Gambling Capital account. Funding is NOT a personal expense — it is capital allocation, same as Trading/Crypto.
         </p>
 
-        <div class="section-title">Shared Account Update (Stake)</div>
-        <form id="su-form" class="txn-form">
-          <div class="txn-form-grid">
-            <div class="field">
-              <label for="su-account">Account</label>
-              <select id="su-account"></select>
-            </div>
-            <div class="field">
-              <label for="su-new-balance">New Total Balance (₹)</label>
-              <input type="number" id="su-new-balance" step="0.01" min="0" required>
-            </div>
-            <div class="field">
-              <label for="su-date">Date</label>
-              <input type="date" id="su-date" required>
-            </div>
-            <div class="field">
-              <label for="su-note">Note (optional)</label>
-              <input type="text" id="su-note" maxlength="120" placeholder="e.g. IPL night">
-            </div>
-          </div>
-          <div class="ledger-hint" id="su-current" style="margin:0 0 10px;"></div>
-          <div class="label" style="font-size:10px; letter-spacing:0.08em; text-transform:uppercase; color:var(--text-dim); margin-bottom:6px;">Other people's share (posted to Debtors &amp; Creditors, no bank movement)</div>
-          <div id="su-splits"></div>
-          <button type="button" id="su-add-split" class="btn-ghost" style="width:auto; padding:8px 16px; margin:4px 0 12px;">+ Add person</button>
-          <div class="summary-row" style="margin-bottom:12px;">
-            <div class="summary-cell"><div class="label">Total Change</div><div class="value" id="su-change">—</div></div>
-            <div class="summary-cell"><div class="label">Others' Share</div><div class="value" id="su-others">—</div></div>
-            <div class="summary-cell"><div class="label">Your Share (P&amp;L)</div><div class="value" id="su-own">—</div></div>
-          </div>
-          <button type="submit" class="btn-primary" id="su-submit" style="width:auto; padding:11px 28px;">Save Update</button>
-          <div class="login-error" id="su-error"></div>
-        </form>
-        <div class="section-title">Shared Account History</div>
-        <div id="su-history"><div class="loading-state">Loading…</div></div>
 
         <div class="section-title">Performance</div>
         <div class="summary-row">
@@ -1143,6 +1113,125 @@
 
         <div class="section-title">Bet History</div>
         <div id="bet-list"><div class="loading-state">Loading bets…</div></div>
+      </div>
+
+      <div id="page-stake" class="page" style="display:none;">
+        <div class="summary-row">
+          <div class="summary-cell">
+            <div class="label">Stake Balance</div>
+            <div class="value" id="stake-balance">—</div>
+            <div class="sub">Total on the site (everyone's money)</div>
+          </div>
+          <div class="summary-cell">
+            <div class="label">Others' Money</div>
+            <div class="value" id="stake-others">—</div>
+            <div class="sub">Sum of other people's positions</div>
+          </div>
+          <div class="summary-cell">
+            <div class="label">Your Position</div>
+            <div class="value amber" id="stake-own">—</div>
+            <div class="sub">Stake balance − others' money</div>
+          </div>
+          <div class="summary-cell">
+            <div class="label">Your Stake P&amp;L</div>
+            <div class="value" id="stake-pl">—</div>
+            <div class="sub">Your share of wins / losses</div>
+          </div>
+        </div>
+        <div id="stake-warning"></div>
+
+        <div class="section-title">Who Owns The Stake Balance</div>
+        <div id="stake-positions"><div class="loading-state">Loading…</div></div>
+
+        <div class="section-title">Record</div>
+        <div class="stake-tabs" id="stake-tabs">
+          <button type="button" class="btn-ghost active" data-stab="result">Win / Loss Update</button>
+          <button type="button" class="btn-ghost" data-stab="pay_in">Pay-in</button>
+          <button type="button" class="btn-ghost" data-stab="pay_out">Pay-out</button>
+          <button type="button" class="btn-ghost" data-stab="opening">Opening Allocation</button>
+        </div>
+
+        <div class="stake-panel" data-spanel="result">
+        <form id="su-form" class="txn-form">
+          <div class="txn-form-grid">
+            <div class="field" id="su-account-field">
+              <label for="su-account">Account</label>
+              <select id="su-account"></select>
+            </div>
+            <div class="field">
+              <label for="su-new-balance">New Total Balance (₹)</label>
+              <input type="number" id="su-new-balance" step="0.01" min="0" required>
+            </div>
+            <div class="field">
+              <label for="su-date">Date</label>
+              <input type="date" id="su-date" required>
+            </div>
+            <div class="field">
+              <label for="su-note">Note (optional)</label>
+              <input type="text" id="su-note" maxlength="120" placeholder="e.g. IPL night">
+            </div>
+          </div>
+          <div class="ledger-hint" id="su-current" style="margin:0 0 10px;"></div>
+          <div class="label" style="font-size:10px; letter-spacing:0.08em; text-transform:uppercase; color:var(--text-dim); margin-bottom:6px;">Other people's share (posted to Debtors &amp; Creditors, no bank movement)</div>
+          <div id="su-splits"></div>
+          <button type="button" id="su-add-split" class="btn-ghost" style="width:auto; padding:8px 16px; margin:4px 0 12px;">+ Add person</button>
+          <div class="summary-row" style="margin-bottom:12px;">
+            <div class="summary-cell"><div class="label">Total Change</div><div class="value" id="su-change">—</div></div>
+            <div class="summary-cell"><div class="label">Others' Share</div><div class="value" id="su-others">—</div></div>
+            <div class="summary-cell"><div class="label">Your Share (P&amp;L)</div><div class="value" id="su-own">—</div></div>
+          </div>
+          <button type="submit" class="btn-primary" id="su-submit" style="width:auto; padding:11px 28px;">Save Update</button>
+          <div class="login-error" id="su-error"></div>
+        </form>
+        </div>
+
+        <div class="stake-panel" data-spanel="move" style="display:none;">
+          <form id="sp-form" class="txn-form">
+            <div class="ledger-hint" id="sp-explain" style="margin:0 0 12px;"></div>
+            <div class="txn-form-grid">
+              <div class="field">
+                <label for="sp-person">Person</label>
+                <select id="sp-person"></select>
+              </div>
+              <div class="field" id="sp-newname-field" style="display:none;">
+                <label for="sp-newname">New Name</label>
+                <input type="text" id="sp-newname" maxlength="80">
+              </div>
+              <div class="field">
+                <label for="sp-amount">Amount (₹)</label>
+                <input type="number" id="sp-amount" step="0.01" min="0.01" required>
+              </div>
+              <div class="field">
+                <label for="sp-date">Date</label>
+                <input type="date" id="sp-date" required>
+              </div>
+              <div class="field" id="sp-bank-field">
+                <label for="sp-bank">Paid From</label>
+                <select id="sp-bank"></select>
+              </div>
+              <div class="field">
+                <label for="sp-note">Note (optional)</label>
+                <input type="text" id="sp-note" maxlength="120">
+              </div>
+            </div>
+            <button type="submit" class="btn-primary" id="sp-submit" style="width:auto; padding:11px 28px;">Save</button>
+            <div class="login-error" id="sp-error"></div>
+          </form>
+        </div>
+
+        <div class="stake-panel" data-spanel="opening" style="display:none;">
+          <div class="txn-form">
+            <div class="ledger-hint" style="margin:0 0 12px;">One time: how much of the Stake balance belongs to each person as of the start. Nothing is posted — these amounts are already inside their Debtors &amp; Creditors balances. Whatever is not allocated is yours.</div>
+            <div id="so-rows"></div>
+            <button type="button" id="so-add" class="btn-ghost" style="width:auto; padding:8px 16px; margin:4px 0 12px;">+ Add person</button>
+            <div class="ledger-hint" id="so-summary" style="margin:0 0 12px;"></div>
+            <button type="button" class="btn-primary" id="so-save" style="width:auto; padding:11px 28px;">Save Opening Allocation</button>
+            <div class="login-error" id="so-error"></div>
+          </div>
+        </div>
+
+        <div class="section-title">Stake History</div>
+        <div id="su-history"><div class="loading-state">Loading…</div></div>
       </div>
 
       <div id="page-snooker" class="page" style="display:none;">
@@ -1824,7 +1913,7 @@
         <div id="backup-progress" style="display:none; margin-top:10px; font-size:11px; color:var(--text-dim);"></div>
         <div id="backup-result" style="display:none; margin-top:10px;"></div>
         <p style="font-size:11px; color:var(--text-dim); margin-top:14px;">
-          Exports all 19 tables as a single JSON file downloaded to your device. The file is your only backup — store it in Google Drive, email it to yourself, or keep it in a safe folder. Financial data only; no passwords or API keys are included.<br><br>
+          Exports all 20 tables as a single JSON file downloaded to your device. The file is your only backup — store it in Google Drive, email it to yourself, or keep it in a safe folder. Financial data only; no passwords or API keys are included.<br><br>
           <strong style="color:var(--amber);">Note on Documents table:</strong> Documents only stores names and links (e.g. Google Drive URLs). The actual files referenced are NOT downloaded — those remain wherever you stored them externally.<br><br>
           <strong style="color:var(--amber);">Note on Authentication:</strong> Your login password is managed by Supabase Auth and is NOT included in this backup. If you lose access, you must recreate your account — your financial data can then be re-imported.
         </p>
@@ -3096,11 +3185,14 @@
 
   async function loadSharedAccountUpdate() {
     const [{ data: accs }, { data: loans }, { data: hist }] = await Promise.all([
-      sb.from('accounts').select('id, name, type, balance').neq('type', 'credit_card').order('name'),
+      sb.from('accounts').select('*').eq('type', 'gambling').order('name'),
       sb.from('loans').select('id, counterparty, type, balance').eq('is_closed', false).order('counterparty'),
       sb.from('balance_updates').select('*').order('update_date', { ascending: false }).order('created_at', { ascending: false })
     ]);
-    suState.accounts = accs || []; suState.loans = loans || [];
+    // Pool accounts (Migration 028 is_pool); before 028, fall back to the name
+    suState.accounts = (accs || []).filter(a => ('is_pool' in a) ? a.is_pool : /stake/i.test(a.name));
+    suState.loans = loans || [];
+    document.getElementById('su-account-field').style.display = suState.accounts.length > 1 ? '' : 'none';
     const sel = document.getElementById('su-account');
     const keep = sel.value;
     sel.innerHTML = suState.accounts.map(a => `<option value="${a.id}">${escHTML(a.name)}</option>`).join('');
@@ -3110,16 +3202,18 @@
     suRenderSplits();
 
     const nameOf = {}; suState.accounts.forEach(a => { nameOf[a.id] = a.name; });
-    const h = hist || [];
+    const poolIds = new Set(suState.accounts.map(a => a.id));
+    const h = (hist || []).filter(u => poolIds.has(u.account_id));
+    await renderStakePool(h);
     document.getElementById('su-history').innerHTML = h.length === 0
       ? `<div class="empty-state">No updates yet.</div>`
       : `<div class="ledger-scroll"><table class="ledger-table" style="min-width:720px;">
-          <thead><tr><th>Date</th><th>Account</th><th class="num">Old → New</th><th class="num">Change</th><th>Others</th><th class="num">Your Share</th></tr></thead>
+          <thead><tr><th>Date</th><th>Type</th><th class="num">Old → New</th><th class="num">Change</th><th>People</th><th class="num">Your P&amp;L</th></tr></thead>
           <tbody>${h.map(u => `<tr>
-            <td>${fmtDayMon(u.update_date)}</td><td>${escHTML(nameOf[u.account_id] || '')}${u.note ? `<div class="ledger-hint" style="margin:2px 0 0;">${escHTML(u.note)}</div>` : ''}</td>
+            <td>${fmtDayMon(u.update_date)}</td><td>${({ result: 'Win / Loss', pay_in: 'Pay-in', pay_out: 'Pay-out' })[u.kind || 'result']}${suState.accounts.length > 1 ? ' · ' + escHTML(nameOf[u.account_id] || '') : ''}${u.note ? `<div class="ledger-hint" style="margin:2px 0 0;">${escHTML(u.note)}</div>` : ''}</td>
             <td class="num">${fmtINR2(u.old_balance)} → ${fmtINR2(u.new_balance)}</td>
             <td class="num">${suFmtSigned(Number(u.change))}</td>
-            <td>${(u.splits || []).map(sp => `${escHTML(sp.counterparty)} ${sp.result === 'won' ? 'won' : 'lost'} ${fmtINR2(sp.amount)}`).join('<br>') || '—'}</td>
+            <td>${(u.splits || []).map(sp => `${escHTML(sp.counterparty)} ${({ won: 'won', lost: 'lost', pay_in: 'paid in', pay_out: 'paid out' })[sp.result] || sp.result} ${fmtINR2(sp.amount)}`).join('<br>') || '—'}</td>
             <td class="num" style="color:${Number(u.own_share) > 0 ? 'var(--green)' : Number(u.own_share) < 0 ? 'var(--red)' : ''};">${suFmtSigned(Number(u.own_share))}</td>
           </tr>`).join('')}</tbody></table></div>`;
   }
@@ -3165,6 +3259,182 @@
     document.getElementById('su-new-balance').value = ''; document.getElementById('su-note').value = '';
     await loadSharedAccountUpdate();
     await loadAccounts(); await loadLoans(); await loadDashboard();
+  });
+
+
+  // ---------- STAKE POOL (Migration 028) ----------
+  const spState = { tab: 'result', positions: [], openings: [], banks: [], openRows: [] };
+
+  function stakePoolAccount() {
+    return suState.accounts.find(a => a.id === document.getElementById('su-account').value) || suState.accounts[0] || null;
+  }
+
+  async function renderStakePool(hist) {
+    const acc = stakePoolAccount();
+    const [{ data: pos, error: posErr }, { data: opens }, { data: banks }] = await Promise.all([
+      sb.from('pool_positions').select('*'),
+      sb.from('pool_openings').select('*'),
+      sb.from('accounts').select('id, name, type').in('type', ['bank', 'cash', 'credit_card']).order('name')
+    ]);
+    spState.positions = acc ? (pos || []).filter(p => p.account_id === acc.id) : [];
+    spState.openings = acc ? (opens || []).filter(o => o.account_id === acc.id) : [];
+    spState.banks = banks || [];
+    const posEl = document.getElementById('stake-positions');
+    if (!acc) {
+      posEl.innerHTML = `<div class="empty-state">No Stake account found. It needs to be a Gambling Capital account named "Stake".</div>`;
+      return;
+    }
+    const bal = Number(acc.balance);
+    const others = spState.positions.reduce((s, p) => s + Number(p.position), 0);
+    const own = bal - others;
+    const myPL = (hist || []).filter(u => (u.kind || 'result') === 'result').reduce((s, u) => s + Number(u.own_share), 0);
+    document.getElementById('stake-balance').textContent = fmtINR2(bal);
+    document.getElementById('stake-others').textContent = fmtINR2(others);
+    const ownEl = document.getElementById('stake-own');
+    ownEl.textContent = fmtINR2(own); ownEl.style.color = own < 0 ? 'var(--red)' : '';
+    const plEl = document.getElementById('stake-pl');
+    plEl.textContent = suFmtSigned(myPL); plEl.style.color = myPL > 0 ? 'var(--green)' : myPL < 0 ? 'var(--red)' : '';
+    document.getElementById('stake-warning').innerHTML = posErr
+      ? `<div class="ledger-hint" style="border-left:3px solid var(--amber); padding-left:10px;">Run Migration 028 in Supabase to enable positions, pay-ins, pay-outs and the opening allocation.</div>`
+      : own < 0
+        ? `<div class="ledger-hint" style="border-left:3px solid var(--red); padding-left:10px; color:var(--red);">Other people's money (${fmtINR2(others)}) is more than the Stake balance (${fmtINR2(bal)}). Check the balance, positions or a missing entry.</div>`
+        : '';
+
+    const rows = spState.positions.slice().sort((x, y) => Number(y.position) - Number(x.position));
+    posEl.innerHTML = `<div class="ledger-scroll"><table class="ledger-table" style="min-width:520px;">
+      <thead><tr><th>Person</th><th class="num">Opening</th><th class="num">Since Opening</th><th class="num">Position</th><th class="num">Share</th></tr></thead>
+      <tbody>
+        ${rows.map(p => `<tr><td>${escHTML(p.counterparty)}</td>
+          <td class="num">${fmtINR2(p.opening)}</td><td class="num">${suFmtSigned(Number(p.moved))}</td>
+          <td class="num">${fmtINR2(p.position)}</td><td class="num">${bal > 0 ? (Number(p.position) / bal * 100).toFixed(1) + '%' : '—'}</td></tr>`).join('')}
+        <tr class="closing"><td>You (balancing figure)</td><td class="num"></td><td class="num"></td>
+          <td class="num" style="color:${own < 0 ? 'var(--red)' : ''};">${fmtINR2(own)}</td><td class="num">${bal > 0 ? (own / bal * 100).toFixed(1) + '%' : '—'}</td></tr>
+        <tr class="closing"><td>Stake balance</td><td class="num"></td><td class="num"></td><td class="num">${fmtINR2(bal)}</td><td class="num">100%</td></tr>
+      </tbody></table></div>`;
+
+    spFillSelects();
+    soRender(true);
+  }
+
+  // Tabs
+  document.querySelectorAll('#stake-tabs [data-stab]').forEach(btn => btn.addEventListener('click', () => {
+    spState.tab = btn.dataset.stab;
+    document.querySelectorAll('#stake-tabs [data-stab]').forEach(b => b.classList.toggle('active', b === btn));
+    const panel = spState.tab === 'pay_in' || spState.tab === 'pay_out' ? 'move' : spState.tab;
+    document.querySelectorAll('.stake-panel').forEach(p => { p.style.display = p.dataset.spanel === panel ? '' : 'none'; });
+    spFillSelects();
+  }));
+
+  function spFillSelects() {
+    const isOut = spState.tab === 'pay_out';
+    const posOf = {}; spState.positions.forEach(p => { posOf[p.loan_id] = Number(p.position); });
+    const sel = document.getElementById('sp-person'); const keep = sel.value;
+    sel.innerHTML = `<option value="">— Pick person —</option>` +
+      suState.loans.map(l => `<option value="${l.id}">${escHTML(l.counterparty)}${posOf[l.id] !== undefined ? ' · in Stake ' + fmtINR(posOf[l.id]) : ''}</option>`).join('') +
+      (isOut ? '' : `<option value="__new">+ New person…</option>`);
+    if ([...sel.options].some(o => o.value === keep)) sel.value = keep;
+    document.getElementById('sp-newname-field').style.display = sel.value === '__new' ? '' : 'none';
+    const bank = document.getElementById('sp-bank'); const keepB = bank.value;
+    bank.innerHTML = spState.banks.map(b => `<option value="${b.id}">${escHTML(b.name)}</option>`).join('');
+    if ([...bank.options].some(o => o.value === keepB)) bank.value = keepB;
+    document.getElementById('sp-bank-field').style.display = isOut ? '' : 'none';
+    if (!document.getElementById('sp-date').value) document.getElementById('sp-date').value = ymd(new Date());
+    document.getElementById('sp-explain').textContent = isOut
+      ? 'Pay-out: you pay them from your bank and their money stays in Stake (it becomes yours). Their ledger gets a DR via your bank; Stake balance does not change; not P&L.'
+      : 'Pay-in: they paid you and you deposited it into Stake. Stake balance goes up; their ledger gets a CR (you hold their money); no net bank effect.';
+    document.getElementById('sp-submit').textContent = isOut ? 'Save Pay-out' : 'Save Pay-in';
+  }
+  document.getElementById('sp-person').addEventListener('change', (e) => {
+    document.getElementById('sp-newname-field').style.display = e.target.value === '__new' ? '' : 'none';
+  });
+
+  document.getElementById('sp-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const errEl = document.getElementById('sp-error'); const btn = document.getElementById('sp-submit');
+    errEl.style.display = 'none';
+    const fail = (m) => { errEl.textContent = m; errEl.style.display = 'block'; };
+    const acc = stakePoolAccount(); if (!acc) return fail('No Stake account found.');
+    const kind = spState.tab === 'pay_out' ? 'pay_out' : 'pay_in';
+    const person = document.getElementById('sp-person').value;
+    const newName = document.getElementById('sp-newname').value.trim();
+    const amount = Number(document.getElementById('sp-amount').value);
+    const date = document.getElementById('sp-date').value;
+    const bankId = document.getElementById('sp-bank').value;
+    if (!person) return fail('Pick a person.');
+    if (person === '__new' && !newName) return fail('Type the new person\'s name.');
+    if (!(amount > 0)) return fail('Amount must be more than ₹0.');
+    if (!date) return fail('Pick a date.');
+    if (kind === 'pay_out' && !bankId) return fail('Pick the account you paid from.');
+    const who = person === '__new' ? newName : (suState.loans.find(l => l.id === person) || {}).counterparty;
+    const pos = spState.positions.find(p => p.loan_id === person);
+    if (kind === 'pay_out' && (!pos || Number(pos.position) < amount)
+        && !confirm(`${who}'s money in Stake is ${fmtINR2(pos ? pos.position : 0)} — less than this pay-out of ${fmtINR2(amount)}. Continue anyway?`)) return;
+    const msg = kind === 'pay_in'
+      ? `Pay-in: ${who} → Stake ${fmtINR2(amount)}\nStake balance ${fmtINR2(acc.balance)} → ${fmtINR2(Number(acc.balance) + amount)}\n${who}'s ledger: CR ${fmtINR2(amount)}\n\nSave?`
+      : `Pay-out: you pay ${who} ${fmtINR2(amount)} from ${(spState.banks.find(b => b.id === bankId) || {}).name}\nStake balance unchanged; ${who}'s money in Stake becomes yours\n${who}'s ledger: DR ${fmtINR2(amount)}\n\nSave?`;
+    if (!confirm(msg)) return;
+    btn.disabled = true;
+    const { error } = await sb.rpc('pool_movement', {
+      p_account_id: acc.id, p_kind: kind, p_loan_id: person === '__new' ? null : person,
+      p_counterparty: person === '__new' ? newName : null, p_amount: amount, p_date: date,
+      p_bank_account_id: kind === 'pay_out' ? bankId : null, p_note: document.getElementById('sp-note').value || null
+    });
+    btn.disabled = false;
+    if (error) return fail(/pool_movement/.test(error.message) ? 'Run Migration 028 in Supabase first.' : error.message);
+    document.getElementById('sp-amount').value = ''; document.getElementById('sp-note').value = ''; document.getElementById('sp-newname').value = '';
+    await loadSharedAccountUpdate();
+    await loadAccounts(); await loadLoans(); await loadTransactions(); await loadDashboard();
+  });
+
+  // Opening allocation
+  function soRender(fromDb) {
+    if (fromDb) spState.openRows = spState.openings.map(o => ({ id: o.id, loan_id: o.loan_id, amount: String(o.amount) }));
+    const opts = (sel) => `<option value="">— Pick person —</option>` +
+      suState.loans.map(l => `<option value="${l.id}" ${sel === l.id ? 'selected' : ''}>${escHTML(l.counterparty)} (${l.type === 'debtor' ? 'owes you' : 'you owe'} ${fmtINR(l.balance)})</option>`).join('');
+    document.getElementById('so-rows').innerHTML = spState.openRows.map((r, i) => `
+      <div class="txn-form-grid" style="margin-bottom:8px; align-items:end;">
+        <div class="field"><label>Person</label><select onchange="soSet(${i}, 'loan_id', this.value)">${opts(r.loan_id)}</select></div>
+        <div class="field"><label>Their money in Stake (₹)</label><input type="number" step="0.01" value="${r.amount}" oninput="soSet(${i}, 'amount', this.value, true)"></div>
+        <div class="field"><button type="button" class="btn-ghost" style="width:auto; padding:8px 14px;" onclick="soRemove(${i})">Remove</button></div>
+      </div>`).join('') || `<div class="empty-state" style="margin-bottom:8px;">No opening allocation yet.</div>`;
+    soSummary();
+  }
+  function soSummary() {
+    const acc = stakePoolAccount(); const bal = acc ? Number(acc.balance) : 0;
+    const movedSince = spState.positions.reduce((s, p) => s + Number(p.moved), 0);
+    const total = spState.openRows.reduce((s, r) => s + (Number(r.amount) || 0), 0);
+    const yours = bal - movedSince - total;
+    document.getElementById('so-summary').innerHTML = `Allocated to others: <strong>${fmtINR2(total)}</strong> · Yours (balancing): <strong style="color:${yours < 0 ? 'var(--red)' : 'inherit'};">${fmtINR2(yours)}</strong>${movedSince ? ` · (after ${suFmtSigned(movedSince)} of later entries)` : ''}`;
+  }
+  window.soSet = (i, k, v, quiet) => { spState.openRows[i][k] = v; quiet ? soSummary() : soRender(); };
+  window.soRemove = (i) => { spState.openRows.splice(i, 1); soRender(); };
+  document.getElementById('so-add').addEventListener('click', () => { spState.openRows.push({ loan_id: '', amount: '' }); soRender(); });
+
+  document.getElementById('so-save').addEventListener('click', async () => {
+    const errEl = document.getElementById('so-error'); errEl.style.display = 'none';
+    const fail = (m) => { errEl.textContent = m; errEl.style.display = 'block'; };
+    const acc = stakePoolAccount(); if (!acc) return fail('No Stake account found.');
+    const seen = new Set();
+    for (const r of spState.openRows) {
+      if (!r.loan_id) return fail('Pick a person on every line (or remove the line).');
+      if (seen.has(r.loan_id)) return fail('Each person can appear only once.');
+      if (r.amount === '' || isNaN(Number(r.amount))) return fail('Enter an amount on every line.');
+      seen.add(r.loan_id);
+    }
+    if (!confirm('Save the opening allocation? Nothing is posted to Debtors & Creditors — it only marks how much of the Stake balance is theirs.')) return;
+    const { data: { user } } = await sb.auth.getUser();
+    const removed = spState.openings.filter(o => !seen.has(o.loan_id));
+    for (const o of removed) {
+      const { error } = await sb.from('pool_openings').delete().eq('id', o.id);
+      if (error) return fail(error.message);
+    }
+    if (spState.openRows.length) {
+      const { error } = await sb.from('pool_openings').upsert(
+        spState.openRows.map(r => ({ user_id: user.id, account_id: acc.id, loan_id: r.loan_id, amount: Number(r.amount) })),
+        { onConflict: 'account_id,loan_id' });
+      if (error) return fail(/pool_openings/.test(error.message) ? 'Run Migration 028 in Supabase first.' : error.message);
+    }
+    await loadSharedAccountUpdate(); await loadDashboard();
   });
 
   async function loadBets() {
@@ -3391,7 +3661,9 @@
   // and never touches trade P&L logic above. Purely additive.
 
   async function loadCapitalFlow(accountType, prefix) {
-    const { data: accounts } = await sb.from('accounts').select('id, balance').eq('type', accountType);
+    const { data: accountsAll } = await sb.from('accounts').select('*').eq('type', accountType);
+    // Stake pool has its own page (Migration 028)
+    const accounts = (accountsAll || []).filter(a => !a.is_pool);
     const accountIds = (accounts || []).map(a => a.id);
     const currentBalance = (accounts || []).reduce((s, a) => s + Number(a.balance), 0);
 
@@ -4934,20 +5206,20 @@
       'profiles', 'accounts', 'transactions', 'bets', 'trades', 'crypto_trades',
       'investments', 'investment_lots', 'investment_sales', 'loans', 'loan_entries',
       'emi_plans', 'emi_schedule', 'rewards', 'goals', 'documents', 'account_reconciliations',
-      'cc_statements', 'balance_updates'
+      'cc_statements', 'balance_updates', 'pool_openings'
     ];
 
     const exportedAt = new Date().toISOString();
     const backup = {
       metadata: {
         backup_version: '2.0',
-        schema_version: 'migration_027',
+        schema_version: 'migration_028',
         exported_at: exportedAt,
         table_count: TABLES.length,
         notes: [
           'documents table contains metadata/links only — actual files are NOT backed up',
           'auth.users credentials are NOT included — login must be recreated separately',
-          'Restore in dependency order: profiles → accounts → investments → investment_lots → investment_sales → transactions → loans → loan_entries → bets → trades → crypto_trades → emi_plans → emi_schedule → rewards → goals → documents → account_reconciliations → cc_statements → balance_updates (history only — insert as-is, do NOT re-run apply_balance_update)',
+          'Restore in dependency order: profiles → accounts → investments → investment_lots → investment_sales → transactions → loans → loan_entries → bets → trades → crypto_trades → emi_plans → emi_schedule → rewards → goals → documents → account_reconciliations → cc_statements → balance_updates → pool_openings (history only — insert as-is, do NOT re-run apply_balance_update)',
           'cc_statements: restore with SET session_replication_role = replica (its trigger would otherwise overwrite card balances with older statements)',
           'loans.balance/type and loan-linked transactions are trigger-managed: restore with SET session_replication_role = replica so restored rows are inserted as-is (otherwise loan_entries would create duplicate bank transactions)'
         ]
@@ -5233,7 +5505,8 @@
       { data: cryptoTrades },
       { data: emiPlansAll },
       { data: ccStatementsAll },
-      { data: balanceUpdatesAll }
+      { data: balanceUpdatesAll },
+      { data: poolPositionsAll }
     ] = await Promise.all([
       sb.from('accounts').select('*'),
       sb.from('loans').select('type, balance').eq('is_closed', false),
@@ -5247,7 +5520,8 @@
       sb.from('crypto_trades').select('*'),
       sb.from('emi_plans').select('id, credit_card_account_id'),
       sb.from('cc_statements').select('account_id, statement_date'),
-      sb.from('balance_updates').select('account_id, own_share')
+      sb.from('balance_updates').select('account_id, own_share, kind'),
+      sb.from('pool_positions').select('account_id, position')
     ]);
 
     const accounts = allAccounts || [];
@@ -5320,6 +5594,10 @@
     const [capTrading, capCrypto, capGambling, capSnooker] = await Promise.all([
       getCapitalFlow('trading'), getCapitalFlow('crypto'), getCapitalFlow('gambling'), getCapitalFlow('snooker')
     ]);
+    // Stake pool: only YOUR position is your gambling capital (others' money sits in D&C)
+    const othersInPools = accounts.filter(a => a.is_pool)
+      .reduce((s, a) => s + (poolPositionsAll || []).filter(p => p.account_id === a.id).reduce((t, p) => t + Number(p.position), 0), 0);
+    capGambling.balance -= othersInPools;
 
     // ── LAYER 3: ACTIVITY P&L ────────────────────────────────────────────────
     const tradePLTotal = (trades || []).reduce((s, t) => s + tradePL(t), 0);
@@ -5330,7 +5608,7 @@
     const betsGamblingPL = otherBets.reduce((s, b) => s + betPayout(b), 0) - otherBets.reduce((s, b) => s + Number(b.stake), 0);
     // Your share of shared gambling-account updates (Migration 027); others' share sits in Debtors & Creditors
     const gamblingAccIds = new Set(accounts.filter(a => a.type === 'gambling').map(a => a.id));
-    const stakeOwnPL = (balanceUpdatesAll || []).filter(u => gamblingAccIds.has(u.account_id)).reduce((s, u) => s + Number(u.own_share), 0);
+    const stakeOwnPL = (balanceUpdatesAll || []).filter(u => gamblingAccIds.has(u.account_id) && (u.kind || 'result') === 'result').reduce((s, u) => s + Number(u.own_share), 0);
     const gamblingPL = betsGamblingPL + stakeOwnPL;
     const snookerPL = snookerBets.reduce((s, b) => s + betPayout(b), 0) - snookerBets.reduce((s, b) => s + Number(b.stake), 0);
     const invPL = (allSalesData || []).reduce((s, sale) => s + Number(sale.realized_pl), 0);
