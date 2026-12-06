@@ -47,10 +47,23 @@ body[data-view] .dash{display:none}body:not([data-view]) .view{display:none}
 .sres button{display:flex;justify-content:space-between;width:100%;border:0;background:none;padding:10px 12px;text-align:left;cursor:pointer;gap:10px}
 .sres button:hover,.sres button.on{background:var(--panel)}
 .asof{font-size:12.5px;color:var(--mute);white-space:nowrap}
+.rbtn{margin-left:auto;border:1px solid var(--line);background:var(--panel);border-radius:9px;height:38px;padding:0 12px;cursor:pointer;font-weight:600;font-size:13.5px;white-space:nowrap}
+.rbtn+.srch{margin-left:0}
+.modal{position:fixed;inset:0;z-index:50;display:none;place-items:center;background:#0008;padding:16px}.modal.open{display:grid}
+.mbox{background:var(--bg);border:1px solid var(--line);border-radius:16px;max-width:520px;width:100%;padding:20px;max-height:90vh;overflow:auto}
+.mbox h3{font-size:20px;margin:0 0 6px}.mbox p{color:var(--mute);font-size:14px;margin:6px 0}
+.mbtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;background:var(--acc);color:#fff;border-radius:10px;min-height:44px;padding:0 16px;font-weight:600;cursor:pointer;text-decoration:none;font-size:15px}
+.mbtn.ghost{background:none;color:var(--ink);border:1px solid var(--line)}
+.mrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.mbox input{width:100%;height:42px;border:1px solid var(--line);border-radius:9px;background:var(--panel);padding:0 10px;font-size:16px;margin-top:6px}
+.mstat{margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--panel);font-size:14px;display:none}
+.mbox details{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}.mbox summary{cursor:pointer;font-weight:600}
+.mbox ol{padding-left:18px;color:var(--mute);font-size:13.5px}
 </style>
 <header class="bar"><div class="wrap">
   <a class="brand" href="#top"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="2" opacity=".35"/><circle cx="16" cy="16" r="8" fill="none" stroke="currentColor" stroke-width="2" opacity=".6"/><path d="M16 16 L27 8" stroke="var(--acc)" stroke-width="2.5" stroke-linecap="round"/><circle cx="23" cy="11" r="2.6" fill="var(--L)"/></svg>Sector Radar-J</a>
   <nav class="nav"><a href="#rrg">RRG</a><a href="#board">Leaderboard</a><a href="#timeline" data-v>Timeline</a><a href="#stocks" data-v>Top Stocks</a><a href="#watch">Watchlist</a><a href="#method">Method</a></nav>
+  <button class="rbtn" id="rbtn" aria-haspopup="dialog" title="Refresh market data">↻ <span id="rasof">Refresh</span></button>
   <div class="srch"><input id="q" type="search" placeholder="Search sector or stock  ( / )" aria-label="Search sectors or stocks" autocomplete="off"><div class="sres" id="sres" role="listbox"></div></div>
 </div></header>
 
@@ -89,7 +102,7 @@ body[data-view] .dash{display:none}body:not([data-view]) .view{display:none}
 input[type=range]{width:100%;accent-color:var(--acc);height:30px}
 .tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12.5px;box-shadow:0 8px 24px #0003;display:none;z-index:5;white-space:nowrap}
 .note{font-size:12.5px;color:var(--mute);margin-top:6px}
-@media(max-width:600px){.bar{position:static}.srch{margin-left:0;width:100%}.srch input{width:100%;max-width:none}.sres{width:100%}}
+@media(max-width:600px){.bar{position:static}.rbtn{margin-left:0}.srch{margin-left:0;width:100%}.srch input{width:100%;max-width:none}.sres{width:100%}}
 @media(max-width:900px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.fig{height:440px}}
 </style>
 <section class="dash band hero" id="rrg"><div class="wrap">
@@ -265,6 +278,20 @@ footer{padding:22px max(4vw,16px);font-size:12.5px;color:var(--mute);border-top:
   <button class="more" id="stmore" hidden>Show all</button>
   <p class="note">Sector = the stock's most specific basket. "RS 1M" = stock's 1-month return minus the Nifty 500's. Not a buy list: it screens price strength only, with no fundamentals or volume.</p>
 </div></section>
+<div class="modal" id="rmodal" role="dialog" aria-modal="true" aria-labelledby="rtitle"><div class="mbox">
+  <h3 id="rtitle">Refresh market data</h3>
+  <p id="rinfo"></p>
+  <p>Refresh runs on GitHub Actions: it pulls end-of-day prices, rebuilds the data and redeploys this site. It takes about 2–3 minutes. It also runs automatically at 6:45 PM IST, Monday to Friday.</p>
+  <div class="mrow" id="rone"></div>
+  <div class="mstat" id="rstat" role="status" aria-live="polite"></div>
+  <details id="rtok"><summary>Set up one-click refresh</summary>
+    <p>Without this, the button opens GitHub, where you press <b>Run workflow</b>. With a token saved in this browser, the refresh starts straight from here.</p>
+    <ol><li>GitHub → Settings → Developer settings → Fine-grained tokens → Generate new token.</li><li>Repository access: <b>Only select repositories</b> → sector-radar-j.</li><li>Permissions → Repository → <b>Actions: Read and write</b>. Nothing else.</li><li>Paste it below. It stays in this browser only and is never sent anywhere except api.github.com.</li></ol>
+    <label for="rtokin" class="mute" style="font-size:13px">Token</label><input id="rtokin" type="password" autocomplete="off" placeholder="github_pat_…">
+    <div class="mrow"><button class="mbtn" id="rsave">Save token</button><button class="mbtn ghost" id="rclear">Remove token</button></div>
+  </details>
+  <div class="mrow" style="justify-content:flex-end"><button class="mbtn ghost" id="rclose">Close</button></div>
+</div></div>
 <footer><div class="wrap" id="foot">Sector Radar-J · personal research dashboard · not investment advice</div></footer>
 <div class="ov" id="ov"></div>
 <aside class="drawer" id="drawer" aria-modal="true" role="dialog" aria-labelledby="dtitle"><div class="dh"><div><div class="kick" id="dkick"></div><h2 id="dtitle"></h2></div><button class="x" id="dx" aria-label="Close">✕</button></div><div class="db" id="dbody"></div></aside>
@@ -492,10 +519,44 @@ function route(){const h=location.hash.slice(1);const v=(h==='timeline'||h==='st
  if(!v)requestAnimationFrame(draw);}
 addEventListener('hashchange',route);
 
-fetch('data.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{D=d;
+const REPO='Yourfate1312/sector-radar-j',WF='refresh.yml',API='https://api.github.com/repos/'+REPO;
+const rmodal=$('#rmodal'),rstat=$('#rstat');let rPoll=null;
+const tok=()=>store.get('srj-gh','');
+function rSay(t){rstat.style.display='block';rstat.textContent=t}
+function rRender(){const t=tok();
+ $('#rinfo').textContent=`Current data: ${dfmt(D.asof)} close.`;
+ $('#rone').innerHTML=t?'<button class="mbtn" id="rgo">↻ Refresh now</button>':`<a class="mbtn" href="https://github.com/${REPO}/actions/workflows/${WF}" target="_blank" rel="noopener">Open GitHub to run refresh ↗</a>`;
+ $('#rtokin').value='';$('#rtok').open=false;
+ if(t)$('#rgo').onclick=rRun;}
+function rOpen(){rRender();rmodal.classList.add('open');setTimeout(()=>(($('#rgo'))||$('#rone a')||$('#rclose')).focus(),30)}
+function rClose(){rmodal.classList.remove('open');$('#rbtn').focus()}
+$('#rbtn').onclick=rOpen;$('#rclose').onclick=rClose;rmodal.addEventListener('click',e=>{if(e.target===rmodal)rClose()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&rmodal.classList.contains('open'))rClose()});
+$('#rsave').onclick=()=>{const v=$('#rtokin').value.trim();if(!/^(github_pat_|ghp_)/.test(v)){rSay('That does not look like a GitHub token (it should start with github_pat_).');return}store.set('srj-gh',v);rRender();rSay('Token saved in this browser. Press Refresh now.')};
+$('#rclear').onclick=()=>{try{localStorage.removeItem('srj-gh')}catch(e){}rRender();rSay('Token removed from this browser.')};
+const gh=(path,opt={})=>fetch(API+path,{...opt,headers:{'Accept':'application/vnd.github+json','Authorization':'Bearer '+tok(),...(opt.headers||{})}});
+async function rRun(){const b=$('#rgo');b.disabled=true;b.textContent='Starting…';const t0=Date.now();
+ try{const r=await gh(`/actions/workflows/${WF}/dispatches`,{method:'POST',body:JSON.stringify({ref:'main'})});
+  if(r.status===401||r.status===403){rSay('GitHub refused the token. Check it has Actions: Read and write on sector-radar-j, or remove it and use the GitHub link.');b.disabled=false;b.textContent='↻ Refresh now';return}
+  if(!r.ok)throw new Error('GitHub answered '+r.status);
+  rSay('Refresh started on GitHub. Fetching prices…');b.textContent='Running…';
+  clearInterval(rPoll);let runId=null;const old=D.asof;
+  rPoll=setInterval(async()=>{try{
+   if(!runId){const j=await (await gh(`/actions/workflows/${WF}/runs?per_page=1&event=workflow_dispatch`)).json();const run=j.workflow_runs&&j.workflow_runs[0];if(run&&Date.parse(run.created_at)>t0-60000)runId=run.id;return}
+   const run=await (await gh(`/actions/runs/${runId}`)).json();
+   if(run.status!=='completed'){rSay(`GitHub job ${run.status.replace('_',' ')}… (${Math.round((Date.now()-t0)/1000)}s)`);return}
+   if(run.conclusion!=='success'){clearInterval(rPoll);rSay('The refresh job failed on GitHub. Open the Actions tab for the log; the site keeps its current data.');b.disabled=false;b.textContent='↻ Refresh now';return}
+   const d=await (await fetch('data.json?t='+Date.now(),{cache:'no-store'})).json();
+   if(d.asof!==old){clearInterval(rPoll);rSay(`Updated to ${dfmt(d.asof)} close. Reloading…`);setTimeout(()=>location.reload(),1200)}
+   else if(Date.now()-t0>240000){clearInterval(rPoll);rSay(`Done. Data is already the latest close (${dfmt(old)}), so nothing changed.`);b.disabled=false;b.textContent='↻ Refresh now'}
+   else rSay('Job finished. Waiting for the site to redeploy…');
+  }catch(e){}},8000);
+ }catch(e){rSay('Could not reach GitHub ('+e.message+'). Try the GitHub link instead.');b.disabled=false;b.textContent='↻ Refresh now'}}
+
+fetch('data.json?t='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{D=d;
  names=Object.fromEntries(Object.entries(D.stocks).map(([k,v])=>[k,v[0]]));
  S=Object.entries(D.sectors).map(([k,v])=>({k,...v}));wkPos=D.weeks.length-1;
- strip();hero();trailCtl();draw();insights();quads();table();watch();search();method();timeline();stocksInit();stocks();route();
+ strip();hero();trailCtl();draw();insights();quads();table();watch();search();method();timeline();stocksInit();stocks();route();$('#rasof').textContent=sfmt(D.asof);
 }).catch(e=>{$('#headline').textContent='Could not load market data';$('#lede').textContent='data.json failed to load ('+e.message+'). Reload the page.';});
 }
 </script>
