@@ -1,5 +1,12 @@
 # FCC CHANGELOG
 
+## 2026-12-06 — Shared account update for Stake (Migration 027)
+- Gambling page → "Shared Account Update (Stake)": type the new TOTAL balance, split the change by person (Won / Lost, amount; existing person or new). Your share = change − others' share, shown live.
+- Save calls `apply_balance_update` (migration `027_shared_balance_updates.sql`): balance + each person's single-entry D&C ledger line (no bank transaction) + history row, all-or-nothing.
+- Stake keeps its full balance; Net Worth moves only by your share. Nothing goes to Transactions / income / expense.
+- Dashboard Gambling P&L now = settled bets + your Stake share (split shown under the tile). Don't also log the same Stake results as bets.
+- Shared Account History table; backup now 19 tables (`migration_027`). Stake set to Update Frequency "realtime".
+
 ## 2026-12-06 — Accounts: FD lien note shown as plain text
 - "⚠ Lien-marked" amber warning on FD cards replaced by neutral grey "Lien-marked · <renewal instruction>". Display only.
 
