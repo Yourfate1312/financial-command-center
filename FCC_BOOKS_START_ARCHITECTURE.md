@@ -2,7 +2,7 @@
 
 Status: **APPROVED and BUILT (Migration 029 + Settings screen). Migration to be run in Supabase before 10 Dec 2026.**
 
-Implementation notes: "Move Books Start" (§2.5, §7) is not built — use Undo while the new period is empty; afterwards record late items on/after the start date with a note. The reset refuses to run if any record is already dated on/after the chosen start date.
+Implementation notes: "Move Books Start" (§2.5, §7) is not built — the opening is final in the app (Undo removed at user's request; `undo_opening_reset` remains for SQL-editor emergency use only); record late items on/after the start date with a note. The reset refuses to run if any record is already dated on/after the chosen start date.
 Target migration: **029**. Go-live: **10 Dec 2026**.
 
 ---
