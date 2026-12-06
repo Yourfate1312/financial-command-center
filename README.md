@@ -8,3 +8,6 @@ Sector rotation and Relative Rotation Graph (RRG) dashboard for 42 NSE sector ba
 Method: weekly RS = sector / Nifty 500; RS-Ratio from EMA10/EMA30 of RS, RS-Momentum = 4-week change, each scaled by its own 2-year RMS and centred on 100. Rotation score = 10 × (0.6·zR + 0.4·zM), capped at ±30. Full details are on the site under "Method".
 
 Personal research tool. Not investment advice; not SEBI-registered research.
+
+## Refreshing data
+`pipeline/refresh-browser.js` rebuilds `data.json` from Yahoo Finance end-of-day prices for the stocks in `pipeline/universe.json`. Run it in a browser tab on query1.finance.yahoo.com, save the output as `data.json`, commit and push; GitHub Pages redeploys within a minute.
