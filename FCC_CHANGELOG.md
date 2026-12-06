@@ -1,5 +1,8 @@
 # FCC CHANGELOG
 
+## 2026-12-06 — Migration 027 applied in production
+- Verified by user query: Stake account is type `gambling`, update_frequency `realtime`. No balance changed.
+
 ## 2026-12-06 — Shared account update for Stake (Migration 027)
 - Gambling page → "Shared Account Update (Stake)": type the new TOTAL balance, split the change by person (Won / Lost, amount; existing person or new). Your share = change − others' share, shown live.
 - Save calls `apply_balance_update` (migration `027_shared_balance_updates.sql`): balance + each person's single-entry D&C ledger line (no bank transaction) + history row, all-or-nothing.
