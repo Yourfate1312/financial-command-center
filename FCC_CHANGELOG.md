@@ -1,5 +1,25 @@
 # FCC CHANGELOG
 
+## 2026-12-06 — Phone App (Installable PWA) + Mobile Layout
+
+**Change:** FCC can be installed on a phone's home screen and used like an app, with a phone-friendly layout.
+
+**Installable app:**
+- `manifest.webmanifest`: name "FCC", standalone display (no browser bar), dark theme, icons; long-press shortcuts "Add transaction" (`/?action=add-txn`) and "Debtors & Creditors" (`/?page=loans`).
+- `icons/`: 192, 512, maskable 512, Apple touch icon 180, favicon 32 (generated; same amber-mark brand as the app).
+- `sw.js`: minimal service worker. Handles only same-origin GETs for the app shell, network-first, so a new deploy shows on next open. **Supabase API, auth and CDN requests are never intercepted or cached; no financial data is stored by the worker.** Offline: the app shell opens but data needs a connection.
+- `index.html` head: manifest, theme-color, Apple web-app tags, icons.
+
+**Phone layout (≤720px only; desktop unchanged):**
+- Sidebar becomes a slide-in drawer (Menu), closing on selection; current page name shown in the header; page jumps to top on change.
+- Bottom tab bar: Home · Txns · **+ Add** (opens Transactions with the cursor in Amount) · Ledger (Debtors & Creditors) · Menu.
+- Inputs at 16px so iOS doesn't zoom; safe-area padding for notched phones.
+- Fixed horizontal overflow: Debtors & Creditors rows (inline grid ignored the phone layout), ledger table and Reconciliation status table now scroll sideways inside their panel.
+
+**Financial logic / database:** none changed. No migrations.
+
+**Tests (headless Chromium, iPhone 13 emulation, served over local HTTP):** service worker registers; manifest served (standalone, 3 icons); drawer opens/closes; tab navigation; quick add focuses Amount; `?page=loans` deep link; offline shell loads; every page measured — no horizontal overflow on any of the 19 pages; desktop shows sidebar and no tab bar; no JS errors.
+
 ## 2026-12-05 — Debtors & Creditors DR/CR Ledger (Migration 024)
 
 **Status:** Code + SQL ready. **Migrations 024a and 024b must be run in Supabase before deploying this index.html** (the new UI reads `loan_ledger`, `loans.opening_*`).
