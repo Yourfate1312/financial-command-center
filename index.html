@@ -699,7 +699,7 @@
           <div class="summary-cell">
             <div class="label">Gambling P&L</div>
             <div class="value" id="dash-gambling-pl">—</div>
-            <div class="sub">Settled bets only</div>
+            <div class="sub" id="dash-gambling-pl-sub">Settled bets + your Stake share</div>
           </div>
           <div class="summary-cell">
             <div class="label">Snooker P&L</div>
@@ -956,6 +956,41 @@
         <p style="font-size:11px; color:var(--text-dim); margin:-4px 0 20px;">
           Use the <strong style="color:var(--amber);">Transfer</strong> option on the Transactions page to fund or withdraw from the Gambling Capital account. Funding is NOT a personal expense — it is capital allocation, same as Trading/Crypto.
         </p>
+
+        <div class="section-title">Shared Account Update (Stake)</div>
+        <form id="su-form" class="txn-form">
+          <div class="txn-form-grid">
+            <div class="field">
+              <label for="su-account">Account</label>
+              <select id="su-account"></select>
+            </div>
+            <div class="field">
+              <label for="su-new-balance">New Total Balance (₹)</label>
+              <input type="number" id="su-new-balance" step="0.01" min="0" required>
+            </div>
+            <div class="field">
+              <label for="su-date">Date</label>
+              <input type="date" id="su-date" required>
+            </div>
+            <div class="field">
+              <label for="su-note">Note (optional)</label>
+              <input type="text" id="su-note" maxlength="120" placeholder="e.g. IPL night">
+            </div>
+          </div>
+          <div class="ledger-hint" id="su-current" style="margin:0 0 10px;"></div>
+          <div class="label" style="font-size:10px; letter-spacing:0.08em; text-transform:uppercase; color:var(--text-dim); margin-bottom:6px;">Other people's share (posted to Debtors &amp; Creditors, no bank movement)</div>
+          <div id="su-splits"></div>
+          <button type="button" id="su-add-split" class="btn-ghost" style="width:auto; padding:8px 16px; margin:4px 0 12px;">+ Add person</button>
+          <div class="summary-row" style="margin-bottom:12px;">
+            <div class="summary-cell"><div class="label">Total Change</div><div class="value" id="su-change">—</div></div>
+            <div class="summary-cell"><div class="label">Others' Share</div><div class="value" id="su-others">—</div></div>
+            <div class="summary-cell"><div class="label">Your Share (P&amp;L)</div><div class="value" id="su-own">—</div></div>
+          </div>
+          <button type="submit" class="btn-primary" id="su-submit" style="width:auto; padding:11px 28px;">Save Update</button>
+          <div class="login-error" id="su-error"></div>
+        </form>
+        <div class="section-title">Shared Account History</div>
+        <div id="su-history"><div class="loading-state">Loading…</div></div>
 
         <div class="section-title">Performance</div>
         <div class="summary-row">
@@ -1789,7 +1824,7 @@
         <div id="backup-progress" style="display:none; margin-top:10px; font-size:11px; color:var(--text-dim);"></div>
         <div id="backup-result" style="display:none; margin-top:10px;"></div>
         <p style="font-size:11px; color:var(--text-dim); margin-top:14px;">
-          Exports all 18 tables as a single JSON file downloaded to your device. The file is your only backup — store it in Google Drive, email it to yourself, or keep it in a safe folder. Financial data only; no passwords or API keys are included.<br><br>
+          Exports all 19 tables as a single JSON file downloaded to your device. The file is your only backup — store it in Google Drive, email it to yourself, or keep it in a safe folder. Financial data only; no passwords or API keys are included.<br><br>
           <strong style="color:var(--amber);">Note on Documents table:</strong> Documents only stores names and links (e.g. Google Drive URLs). The actual files referenced are NOT downloaded — those remain wherever you stored them externally.<br><br>
           <strong style="color:var(--amber);">Note on Authentication:</strong> Your login password is managed by Supabase Auth and is NOT included in this backup. If you lose access, you must recreate your account — your financial data can then be re-imported.
         </p>
@@ -2211,6 +2246,7 @@
     await loadTransactions();
     await loadLoans();
     await loadBets();
+    await loadSharedAccountUpdate();
     await loadTrades();
     await loadCryptoTrades();
     await loadCapitalFlow('trading', 'trade');
@@ -3020,6 +3056,116 @@
       </div>
     `;
   }
+
+  // ---------- SHARED ACCOUNT UPDATE (Stake) — Migration 027 ----------
+  const suState = { accounts: [], loans: [], splits: [] };
+
+  function suSigned(sp) { const a = Number(sp.amount) || 0; return sp.result === 'won' ? a : -a; }
+  function suFmtSigned(n) { return (n > 0 ? '+' : n < 0 ? '−' : '') + fmtINR2(Math.abs(n)); }
+
+  function suRecalc() {
+    const acc = suState.accounts.find(a => a.id === document.getElementById('su-account').value);
+    const cur = acc ? Number(acc.balance) : 0;
+    document.getElementById('su-current').textContent = acc ? `Current balance: ${fmtINR2(cur)}` : 'No account selected.';
+    const nbRaw = document.getElementById('su-new-balance').value;
+    const change = nbRaw === '' ? 0 : Number(nbRaw) - cur;
+    const others = suState.splits.reduce((s, sp) => s + suSigned(sp), 0);
+    const own = change - others;
+    const paint = (id, v) => { const el = document.getElementById(id); el.textContent = suFmtSigned(v); el.style.color = v > 0 ? 'var(--green)' : v < 0 ? 'var(--red)' : ''; };
+    paint('su-change', change); paint('su-others', others); paint('su-own', own);
+  }
+
+  function suRenderSplits() {
+    const opts = (sel) => `<option value="">— Pick person —</option>` +
+      suState.loans.map(l => `<option value="${l.id}" ${sel === l.id ? 'selected' : ''}>${escHTML(l.counterparty)} (${l.type === 'debtor' ? 'owes you' : 'you owe'} ${fmtINR(l.balance)})</option>`).join('') +
+      `<option value="__new" ${sel === '__new' ? 'selected' : ''}>+ New person…</option>`;
+    document.getElementById('su-splits').innerHTML = suState.splits.map((sp, i) => `
+      <div class="txn-form-grid" style="margin-bottom:8px; align-items:end;">
+        <div class="field"><label>Person</label><select onchange="suSet(${i}, 'loan_id', this.value)">${opts(sp.loan_id)}</select></div>
+        ${sp.loan_id === '__new' ? `<div class="field"><label>New name</label><input type="text" value="${escHTML(sp.counterparty || '')}" oninput="suSet(${i}, 'counterparty', this.value, true)"></div>` : ''}
+        <div class="field"><label>Result</label><select onchange="suSet(${i}, 'result', this.value)">
+          <option value="lost" ${sp.result === 'lost' ? 'selected' : ''}>Lost (owes you)</option>
+          <option value="won" ${sp.result === 'won' ? 'selected' : ''}>Won (you owe)</option></select></div>
+        <div class="field"><label>Amount (₹)</label><input type="number" step="0.01" min="0.01" value="${sp.amount ?? ''}" oninput="suSet(${i}, 'amount', this.value, true)"></div>
+        <div class="field"><button type="button" class="btn-ghost" style="width:auto; padding:8px 14px;" onclick="suRemove(${i})">Remove</button></div>
+      </div>`).join('');
+    suRecalc();
+  }
+  window.suSet = (i, k, v, noRerender) => { suState.splits[i][k] = v; noRerender ? suRecalc() : suRenderSplits(); };
+  window.suRemove = (i) => { suState.splits.splice(i, 1); suRenderSplits(); };
+
+  async function loadSharedAccountUpdate() {
+    const [{ data: accs }, { data: loans }, { data: hist }] = await Promise.all([
+      sb.from('accounts').select('id, name, type, balance').neq('type', 'credit_card').order('name'),
+      sb.from('loans').select('id, counterparty, type, balance').eq('is_closed', false).order('counterparty'),
+      sb.from('balance_updates').select('*').order('update_date', { ascending: false }).order('created_at', { ascending: false })
+    ]);
+    suState.accounts = accs || []; suState.loans = loans || [];
+    const sel = document.getElementById('su-account');
+    const keep = sel.value;
+    sel.innerHTML = suState.accounts.map(a => `<option value="${a.id}">${escHTML(a.name)}</option>`).join('');
+    const stake = suState.accounts.find(a => /stake/i.test(a.name));
+    if (suState.accounts.some(a => a.id === keep)) sel.value = keep; else if (stake) sel.value = stake.id;
+    if (!document.getElementById('su-date').value) document.getElementById('su-date').value = ymd(new Date());
+    suRenderSplits();
+
+    const nameOf = {}; suState.accounts.forEach(a => { nameOf[a.id] = a.name; });
+    const h = hist || [];
+    document.getElementById('su-history').innerHTML = h.length === 0
+      ? `<div class="empty-state">No updates yet.</div>`
+      : `<div class="ledger-scroll"><table class="ledger-table" style="min-width:720px;">
+          <thead><tr><th>Date</th><th>Account</th><th class="num">Old → New</th><th class="num">Change</th><th>Others</th><th class="num">Your Share</th></tr></thead>
+          <tbody>${h.map(u => `<tr>
+            <td>${fmtDayMon(u.update_date)}</td><td>${escHTML(nameOf[u.account_id] || '')}${u.note ? `<div class="ledger-hint" style="margin:2px 0 0;">${escHTML(u.note)}</div>` : ''}</td>
+            <td class="num">${fmtINR2(u.old_balance)} → ${fmtINR2(u.new_balance)}</td>
+            <td class="num">${suFmtSigned(Number(u.change))}</td>
+            <td>${(u.splits || []).map(sp => `${escHTML(sp.counterparty)} ${sp.result === 'won' ? 'won' : 'lost'} ${fmtINR2(sp.amount)}`).join('<br>') || '—'}</td>
+            <td class="num" style="color:${Number(u.own_share) > 0 ? 'var(--green)' : Number(u.own_share) < 0 ? 'var(--red)' : ''};">${suFmtSigned(Number(u.own_share))}</td>
+          </tr>`).join('')}</tbody></table></div>`;
+  }
+
+  document.getElementById('su-account').addEventListener('change', suRecalc);
+  document.getElementById('su-new-balance').addEventListener('input', suRecalc);
+  document.getElementById('su-add-split').addEventListener('click', () => { suState.splits.push({ loan_id: '', result: 'lost', amount: '' }); suRenderSplits(); });
+
+  document.getElementById('su-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const errEl = document.getElementById('su-error'); const btn = document.getElementById('su-submit');
+    errEl.style.display = 'none';
+    const fail = (m) => { errEl.textContent = m; errEl.style.display = 'block'; };
+    const acc = suState.accounts.find(a => a.id === document.getElementById('su-account').value);
+    const nbRaw = document.getElementById('su-new-balance').value;
+    const date = document.getElementById('su-date').value;
+    if (!acc) return fail('Pick an account.');
+    if (nbRaw === '' || Number(nbRaw) < 0) return fail('Enter the new total balance (₹0 or more).');
+    if (!date) return fail('Pick a date.');
+    const splits = [];
+    for (const sp of suState.splits) {
+      const amt = Number(sp.amount);
+      if (!sp.loan_id) return fail('Pick a person on every line (or remove the line).');
+      if (sp.loan_id === '__new' && !(sp.counterparty || '').trim()) return fail('Type the new person\'s name.');
+      if (!(amt > 0)) return fail('Each person\'s amount must be more than ₹0.');
+      splits.push(sp.loan_id === '__new'
+        ? { loan_id: null, counterparty: sp.counterparty.trim(), result: sp.result, amount: amt }
+        : { loan_id: sp.loan_id, result: sp.result, amount: amt });
+    }
+    const change = Number(nbRaw) - Number(acc.balance);
+    const others = splits.reduce((s, sp) => s + suSigned(sp), 0);
+    const lines = splits.map(sp => `  ${sp.counterparty || (suState.loans.find(l => l.id === sp.loan_id) || {}).counterparty}: ${sp.result} ${fmtINR2(sp.amount)}`).join('\n');
+    if (!confirm(`${acc.name}: ${fmtINR2(acc.balance)} → ${fmtINR2(Number(nbRaw))} (${suFmtSigned(change)})\n${lines ? lines + '\n' : ''}Your share: ${suFmtSigned(change - others)}\n\nSave?`)) return;
+    btn.disabled = true;
+    const { error } = await sb.rpc('apply_balance_update', {
+      p_account_id: acc.id, p_new_balance: Number(nbRaw), p_date: date,
+      p_splits: splits, p_note: document.getElementById('su-note').value || null
+    });
+    btn.disabled = false;
+    if (error) return fail(/apply_balance_update|schema cache|does not exist/i.test(error.message) && /function/i.test(error.message)
+      ? 'Run Migration 027 in Supabase first.' : error.message);
+    suState.splits = [];
+    document.getElementById('su-new-balance').value = ''; document.getElementById('su-note').value = '';
+    await loadSharedAccountUpdate();
+    await loadAccounts(); await loadLoans(); await loadDashboard();
+  });
 
   async function loadBets() {
     const listEl = document.getElementById('bet-list');
@@ -4788,20 +4934,20 @@
       'profiles', 'accounts', 'transactions', 'bets', 'trades', 'crypto_trades',
       'investments', 'investment_lots', 'investment_sales', 'loans', 'loan_entries',
       'emi_plans', 'emi_schedule', 'rewards', 'goals', 'documents', 'account_reconciliations',
-      'cc_statements'
+      'cc_statements', 'balance_updates'
     ];
 
     const exportedAt = new Date().toISOString();
     const backup = {
       metadata: {
         backup_version: '2.0',
-        schema_version: 'migration_025',
+        schema_version: 'migration_027',
         exported_at: exportedAt,
         table_count: TABLES.length,
         notes: [
           'documents table contains metadata/links only — actual files are NOT backed up',
           'auth.users credentials are NOT included — login must be recreated separately',
-          'Restore in dependency order: profiles → accounts → investments → investment_lots → investment_sales → transactions → loans → loan_entries → bets → trades → crypto_trades → emi_plans → emi_schedule → rewards → goals → documents → account_reconciliations → cc_statements',
+          'Restore in dependency order: profiles → accounts → investments → investment_lots → investment_sales → transactions → loans → loan_entries → bets → trades → crypto_trades → emi_plans → emi_schedule → rewards → goals → documents → account_reconciliations → cc_statements → balance_updates (history only — insert as-is, do NOT re-run apply_balance_update)',
           'cc_statements: restore with SET session_replication_role = replica (its trigger would otherwise overwrite card balances with older statements)',
           'loans.balance/type and loan-linked transactions are trigger-managed: restore with SET session_replication_role = replica so restored rows are inserted as-is (otherwise loan_entries would create duplicate bank transactions)'
         ]
@@ -5086,7 +5232,8 @@
       { data: trades },
       { data: cryptoTrades },
       { data: emiPlansAll },
-      { data: ccStatementsAll }
+      { data: ccStatementsAll },
+      { data: balanceUpdatesAll }
     ] = await Promise.all([
       sb.from('accounts').select('*'),
       sb.from('loans').select('type, balance').eq('is_closed', false),
@@ -5099,7 +5246,8 @@
       sb.from('trades').select('*'),
       sb.from('crypto_trades').select('*'),
       sb.from('emi_plans').select('id, credit_card_account_id'),
-      sb.from('cc_statements').select('account_id, statement_date')
+      sb.from('cc_statements').select('account_id, statement_date'),
+      sb.from('balance_updates').select('account_id, own_share')
     ]);
 
     const accounts = allAccounts || [];
@@ -5179,7 +5327,11 @@
     const settledBets = (bets || []).filter(b => b.outcome !== 'pending');
     const snookerBets = settledBets.filter(b => b.sport === 'Snooker (Bets)');
     const otherBets = settledBets.filter(b => b.sport !== 'Snooker (Bets)');
-    const gamblingPL = otherBets.reduce((s, b) => s + betPayout(b), 0) - otherBets.reduce((s, b) => s + Number(b.stake), 0);
+    const betsGamblingPL = otherBets.reduce((s, b) => s + betPayout(b), 0) - otherBets.reduce((s, b) => s + Number(b.stake), 0);
+    // Your share of shared gambling-account updates (Migration 027); others' share sits in Debtors & Creditors
+    const gamblingAccIds = new Set(accounts.filter(a => a.type === 'gambling').map(a => a.id));
+    const stakeOwnPL = (balanceUpdatesAll || []).filter(u => gamblingAccIds.has(u.account_id)).reduce((s, u) => s + Number(u.own_share), 0);
+    const gamblingPL = betsGamblingPL + stakeOwnPL;
     const snookerPL = snookerBets.reduce((s, b) => s + betPayout(b), 0) - snookerBets.reduce((s, b) => s + Number(b.stake), 0);
     const invPL = (allSalesData || []).reduce((s, sale) => s + Number(sale.realized_pl), 0);
 
@@ -5229,6 +5381,8 @@
     setVal('dash-trading-pl', tradePLTotal, true);
     setVal('dash-crypto-pl', cryptoPLTotal, true);
     setVal('dash-gambling-pl', gamblingPL, true);
+    const gplSub = document.getElementById('dash-gambling-pl-sub');
+    if (gplSub) gplSub.textContent = `Bets ${suFmtSigned(betsGamblingPL)} · Stake share ${suFmtSigned(stakeOwnPL)}`;
     setVal('dash-snooker-pl', snookerPL, true);
     setVal('dash-inv-pl', invPL, true);
 

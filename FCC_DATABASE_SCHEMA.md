@@ -517,6 +517,33 @@ A client UPDATE that changes `balance` (or `type`) without changing `opening_bal
 
 ---
 
+## TABLE: balance_updates (Migration 027)
+
+**Purpose:** History of balance-only updates on a shared account (e.g. Stake, used by several people). The account keeps its TOTAL balance; each other person's win/loss is posted to their Debtors & Creditors ledger as a single entry (no bank movement); the remainder is the user's own share.
+**RLS:** SELECT / INSERT `user_id = auth.uid()`. No UPDATE / DELETE (history is a record; correct with a new update).
+
+| Column | Type | Notes |
+|--------|------|-------|
+| id | uuid | PK |
+| user_id | uuid | NOT NULL, FK → auth.users ON DELETE CASCADE |
+| account_id | uuid | composite FK (account_id, user_id) → accounts(id, user_id) ON DELETE CASCADE |
+| update_date | date | NOT NULL |
+| old_balance / new_balance | numeric(14,2) | |
+| change | numeric(14,2) | CHECK = new − old |
+| others_share | numeric(14,2) | signed: + = others won (you owe), − = others lost (they owe) |
+| own_share | numeric(14,2) | CHECK = change − others_share. User's P&L |
+| splits | jsonb | [{loan_id, counterparty, result won/lost, amount}] |
+| note | text | nullable |
+| created_at | timestamptz | |
+
+**Function `apply_balance_update(p_account_id, p_new_balance, p_date, p_splits jsonb, p_note)`** — SECURITY INVOKER, one transaction:
+locks the account (must be the caller's, not credit_card) → for each split creates the person in `loans` if new (opening ₹0 debtor, opening_date = p_date) and inserts a single-entry `loan_entries` row (lost → DR, won → CR, account_id NULL so no bank transaction) → sets `accounts.balance = p_new_balance` → inserts the `balance_updates` row. Any failure rolls back everything.
+
+**Net Worth effect:** account change + others' ledger entries = own_share only.
+**Dashboard Gambling P&L** = settled bets (non-snooker) + Σ own_share of updates on `gambling`-type accounts.
+
+---
+
 ## TABLE: account_reconciliations
 
 **Purpose:** Manual reconciliation events. Comparison record only — never modifies financial data.
