@@ -1,5 +1,10 @@
 # FCC CHANGELOG
 
+## 2026-12-06 — Credit cards: auto-rolling statement & due dates (Migration 026)
+- New `accounts.due_day` (migration `026_cc_due_day.sql`): Kotak statement 5th → due 23rd (same month); IDFC statement 17th → due 2nd (next month).
+- Next statement date and next payment due date roll forward automatically every month (Credit Cards page + Calendar). Month-end days clamp (e.g. 31st → 28 Feb).
+- Card Settings: "Next Due Date" replaced by "Due Day (1–31)". No balance or Net Worth change.
+
 ## 2026-12-06 — Credit cards: statement-based figures (Migration 025)
 - Each credit card now carries two figures typed from its statement: **Non-EMI card balance** and **Total future EMI liability** (incl. interest + GST).
 - Statement days: Kotak 5th, IDFC 17th (Card Settings → Statement Day). Reminder on Dashboard + Credit Cards page until the latest statement is entered; next statement date on Calendar.

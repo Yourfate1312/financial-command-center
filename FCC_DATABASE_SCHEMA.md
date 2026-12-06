@@ -57,11 +57,12 @@ reward_type: 'shareholder' | 'credit_card' | 'airline_hotel' | 'app'
 | balance | numeric(14,2) | NOT NULL, default 0 | for credit_card: amount owed (positive) = **Non-EMI card balance**. Trigger direction inverted. Set by the latest cc_statements row (M025). |
 | emi_liability | numeric(14,2) | NOT NULL, default 0, ≥ 0 | credit card only (M025): Total future EMI liability incl. interest + GST, typed from the statement |
 | statement_day | smallint | nullable, 1–31 | credit card only (M025): Kotak 5, IDFC 17 |
+| due_day | smallint | nullable, 1–31 | credit card only (M026): Kotak 23, IDFC 2. Due date = first date with this day AFTER the statement date (rolls monthly in app code) |
 | include_in_net_worth | boolean | NOT NULL, default true | false for trading, crypto |
 | update_frequency | update_frequency | NOT NULL, default 'realtime' | 'monthly' for trading, crypto, CC, FD |
 | credit_limit | numeric(12,2) | nullable | credit card only |
 | statement_date | date | nullable | credit card only — superseded by statement_day (M025); no longer used by the UI |
-| due_date | date | nullable | credit card only |
+| due_date | date | nullable | credit card only — superseded by due_day (M026); used only as fallback when statement_day/due_day are not set |
 | maturity_date | date | nullable | FD only |
 | maturity_amount | numeric(14,2) | nullable | FD only |
 | lien_marked | boolean | NOT NULL, default false | FD: true if securing a CC |
