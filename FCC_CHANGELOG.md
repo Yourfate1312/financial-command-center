@@ -1,5 +1,12 @@
 # FCC CHANGELOG
 
+## 2026-12-06 — Books Start / Opening Balances (Migration 029) — built, not yet run in production
+- Migration `029_books_start.sql` (re-runnable; no effect until the reset is saved): `profiles.books_start`, `opening_resets` + `opening_reset_lines` audit, closed-period guard on all dated tables, D&C balance/ledger and Stake positions count only entries from the opening date, `apply_opening_reset` and `undo_opening_reset` functions.
+- Settings → **Books Start / Opening Balances**: every account, card (non-EMI + EMI), open person (Dr/Cr) and Stake share prefilled with today's figure; changed boxes highlighted; live Net Worth before → at opening; Save unlocks only after a backup in the same session; confirmation lists changed lines only.
+- After the reset: records dated before books start are hidden everywhere (not greyed) and locked; date pickers start at books start; Stake Opening Allocation tab hidden; Settings shows the changed lines and an Undo button (works only while nothing is entered on/after the start date).
+- Backup now 22 tables (`migration_029`).
+- Tested on local Postgres (carry-forward, changed figures, NW check, over-allocation refusal, guards, new-period entries, undo, re-run) and in the browser (desktop + mobile).
+
 ## 2026-12-06 — Proposal: Books Start 10 Dec 2026 (architecture only)
 - Added `FCC_BOOKS_START_ARCHITECTURE.md`: opening position at start of 10 Dec, untouched figures carry forward, nothing deleted, pre-10 Dec records kept in DB but hidden from the app (not greyed), locked and excluded from balances/ledgers/positions, closed-period guard, audited all-or-nothing reset (planned Migration 029). Not built — awaiting approval.
 

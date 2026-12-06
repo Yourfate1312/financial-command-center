@@ -120,6 +120,9 @@
     transition: border-color 0.15s;
   }
   .field input:focus { border-color: var(--amber); }
+  #ob-panel table input, #ob-panel table select { width: 130px; background: var(--bg); border: 1px solid var(--border); color: var(--text); font-family: var(--font-mono); font-size: 13px; padding: 7px 8px; text-align: right; }
+  #ob-panel table select { width: 140px; text-align: left; }
+  #ob-panel table input:focus, #ob-panel table select:focus { outline: none; border-color: var(--amber); }
   .btn-primary {
     width: 100%;
     background: var(--amber);
@@ -1904,6 +1907,9 @@
           <div class="login-error" id="password-success" style="color:var(--green); display:none;"></div>
         </form>
 
+        <div class="section-title">Books Start / Opening Balances</div>
+        <div class="txn-form" style="margin-bottom:20px;" id="ob-panel"><div class="loading-state">Loading…</div></div>
+
         <div class="section-title">Data Backup</div>
         <div id="backup-status" style="background:var(--panel-2); border:1px solid var(--border); padding:14px; margin-bottom:14px; font-size:12px;">
           <div style="color:var(--text-dim);">Last backup: <span id="backup-last-time" style="color:var(--text);">Never</span></div>
@@ -1913,7 +1919,7 @@
         <div id="backup-progress" style="display:none; margin-top:10px; font-size:11px; color:var(--text-dim);"></div>
         <div id="backup-result" style="display:none; margin-top:10px;"></div>
         <p style="font-size:11px; color:var(--text-dim); margin-top:14px;">
-          Exports all 20 tables as a single JSON file downloaded to your device. The file is your only backup — store it in Google Drive, email it to yourself, or keep it in a safe folder. Financial data only; no passwords or API keys are included.<br><br>
+          Exports all 22 tables as a single JSON file downloaded to your device. The file is your only backup — store it in Google Drive, email it to yourself, or keep it in a safe folder. Financial data only; no passwords or API keys are included.<br><br>
           <strong style="color:var(--amber);">Note on Documents table:</strong> Documents only stores names and links (e.g. Google Drive URLs). The actual files referenced are NOT downloaded — those remain wherever you stored them externally.<br><br>
           <strong style="color:var(--amber);">Note on Authentication:</strong> Your login password is managed by Supabase Auth and is NOT included in this backup. If you lose access, you must recreate your account — your financial data can then be re-imported.
         </p>
@@ -2321,6 +2327,225 @@
     catch { alErr('Face ID / fingerprint could not be set up on this device.'); }
   }
 
+  // ---------- BOOKS START (Migration 029) ----------
+  let BOOKS_START = null;                       // 'YYYY-MM-DD' once the opening reset is saved
+  const booksFrom = () => BOOKS_START || '1900-01-01';
+  const booksMax = (d) => (BOOKS_START && BOOKS_START > d) ? BOOKS_START : d;
+
+  async function loadBooksStart() {
+    const { data: { user } } = await sb.auth.getUser();
+    const { data, error } = await sb.from('profiles').select('books_start').eq('id', user.id).maybeSingle();
+    BOOKS_START = (!error && data && data.books_start) || null;
+    // Date pickers: nothing before books start
+    ['txn-date', 'bet-date', 'su-date', 'sp-date', 'trade-sell-date', 'crypto-trade-sell-date', 'cc-stmt-date', 'lot-date', 'recon-date', 'loan-opening-date']
+      .forEach(id => { const el = document.getElementById(id); if (el) { if (BOOKS_START) el.min = BOOKS_START; else el.removeAttribute('min'); } });
+    const openTab = document.querySelector('#stake-tabs [data-stab="opening"]');
+    if (openTab) openTab.style.display = BOOKS_START ? 'none' : '';
+  }
+
+  const obState = { accounts: [], loans: [], pools: [], positions: [], reset: null, lines: [] };
+  const obSigned = (l) => l.type === 'debtor' ? Number(l.balance) : -Number(l.balance);
+  const obNum = (id) => { const el = document.getElementById(id); return el && el.value !== '' ? Number(el.value) : null; };
+  const fmtDrCr = (v) => v > 0 ? `${fmtINR2(v)} Dr` : v < 0 ? `${fmtINR2(-v)} Cr` : fmtINR2(0);
+
+  async function loadOpeningBalances() {
+    const panel = document.getElementById('ob-panel');
+    const [{ data: resets, error: rErr }, { data: accs }, { data: loans }, { data: pos }] = await Promise.all([
+      sb.from('opening_resets').select('*').is('undone_at', null).order('created_at', { ascending: false }),
+      sb.from('accounts').select('*').order('name'),
+      sb.from('loans').select('*').order('counterparty'),
+      sb.from('pool_positions').select('*')
+    ]);
+    if (rErr) { panel.innerHTML = `<div class="ledger-hint" style="margin:0;">Run Migration 029 in Supabase to enable Books Start.</div>`; return; }
+    obState.reset = (resets || [])[0] || null;
+    obState.accounts = accs || []; obState.loans = loans || [];
+    obState.pools = obState.accounts.filter(a => a.is_pool);
+    obState.positions = pos || [];
+    if (obState.reset) return obRenderDone(panel);
+    obRenderForm(panel);
+  }
+
+  async function obRenderDone(panel) {
+    const r = obState.reset;
+    const { data: lines } = await sb.from('opening_reset_lines').select('*').eq('reset_id', r.id).eq('changed', true).order('entity').order('label');
+    const ch = lines || [];
+    const kind = { account: 'Account', card: 'Card', loan: 'Debtor / Creditor', pool_position: 'Stake share' };
+    panel.innerHTML = `
+      <div style="font-size:14px; margin-bottom:6px;">Books started on <strong style="color:var(--amber);">${fmtDayMon(r.books_start)}</strong></div>
+      <div class="ledger-hint" style="margin:0 0 12px;">Opening saved ${new Date(r.created_at).toLocaleString('en-IN')}. Net Worth (accounts + D&amp;C) ${fmtINR2(r.net_worth_before)} → ${fmtINR2(r.net_worth_after)}. Records dated before ${fmtDayMon(r.books_start)} are kept in the database and backups but are hidden and locked.</div>
+      ${ch.length ? `<div class="ledger-scroll"><table class="ledger-table" style="min-width:520px;">
+        <thead><tr><th>Changed at opening</th><th>Type</th><th class="num">Before</th><th class="num">Opening</th></tr></thead>
+        <tbody>${ch.map(l => `<tr><td>${escHTML(l.label)}</td><td>${kind[l.entity]}</td>
+          <td class="num">${l.entity === 'loan' ? fmtDrCr(Number(l.old_value)) : fmtINR2(Math.abs(l.old_value))}${l.entity === 'card' ? ' + EMI ' + fmtINR2(l.old_extra) : ''}</td>
+          <td class="num">${l.entity === 'loan' ? fmtDrCr(Number(l.new_value)) : fmtINR2(Math.abs(l.new_value))}${l.entity === 'card' ? ' + EMI ' + fmtINR2(l.new_extra) : ''}</td></tr>`).join('')}</tbody></table></div>`
+        : `<div class="ledger-hint" style="margin:0 0 12px;">All figures were carried forward unchanged.</div>`}
+      <button type="button" class="btn-ghost" id="ob-undo" style="width:auto; padding:8px 16px; margin-top:6px;">Undo opening reset</button>
+      <div class="ledger-hint" style="margin:6px 0 0;">Undo works only while nothing has been entered on or after ${fmtDayMon(r.books_start)}.</div>
+      <div class="login-error" id="ob-error"></div>`;
+    document.getElementById('ob-undo').addEventListener('click', async () => {
+      if (!confirm(`Undo the opening reset of ${fmtDayMon(r.books_start)}?\n\nEvery balance, person and Stake share goes back to its figure before the reset, and older records become visible again.`)) return;
+      const { error } = await sb.rpc('undo_opening_reset', { p_reset_id: r.id });
+      if (error) { const e = document.getElementById('ob-error'); e.textContent = error.message; e.style.display = 'block'; return; }
+      await obReloadEverything();
+    });
+  }
+
+  function obRenderForm(panel) {
+    const banks = obState.accounts.filter(a => a.type !== 'credit_card');
+    const cards = obState.accounts.filter(a => a.type === 'credit_card');
+    const people = obState.loans.filter(l => !l.is_closed);
+    const inp = (id, v, extra = '') => `<input type="number" step="0.01" id="${id}" value="${v}" data-orig="${v}" oninput="obRecalc()" ${extra}>`;
+    const row = (cells) => `<tr>${cells.map(c => `<td${c.num ? ' class="num"' : ''}>${c.v}</td>`).join('')}</tr>`;
+    const poolBlocks = obState.pools.map(pa => {
+      const ps = obState.positions.filter(p => p.account_id === pa.id && Number(p.position) !== 0);
+      return `<div style="margin:14px 0 6px; font-size:12px;"><strong>${escHTML(pa.name)}</strong> — who owns the balance at opening</div>
+        <div class="ledger-scroll"><table class="ledger-table" style="min-width:460px;"><thead><tr><th>Person</th><th class="num">FCC now</th><th class="num">Opening</th></tr></thead>
+        <tbody id="ob-pool-${pa.id}">${ps.map(p => row([{ v: escHTML(p.counterparty) }, { v: fmtINR2(p.position), num: 1 },
+          { v: inp(`ob-pp-${pa.id}-${p.loan_id}`, Number(p.position), `data-pool="${pa.id}" data-loan="${p.loan_id}" class="ob-pp"`), num: 1 }])).join('')}</tbody>
+        <tfoot><tr class="closing"><td>You (balancing)</td><td></td><td class="num" id="ob-pool-own-${pa.id}">—</td></tr></tfoot></table></div>
+        <div style="display:flex; gap:8px; align-items:center; margin:6px 0 0;">
+          <select id="ob-pool-add-${pa.id}" style="max-width:240px;"><option value="">+ Add person to ${escHTML(pa.name)}…</option>${people.filter(l => !ps.some(p => p.loan_id === l.id)).map(l => `<option value="${l.id}">${escHTML(l.counterparty)}</option>`).join('')}</select>
+        </div>`;
+    }).join('');
+
+    panel.innerHTML = `
+      <div class="ledger-hint" style="margin:0 0 12px;">One time, on go-live. Every box shows today's FCC figure — <strong>change only what is different</strong>; anything left alone carries forward exactly. From the start date, older records are hidden and locked, and only new entries move balances.</div>
+      <div class="txn-form-grid" style="margin-bottom:10px;"><div class="field"><label for="ob-date">Books start (opening as at the start of this day)</label><input type="date" id="ob-date" value="2026-12-10" oninput="obRecalc()"></div></div>
+
+      <div style="margin:6px 0; font-size:12px;"><strong>Accounts</strong></div>
+      <div class="ledger-scroll"><table class="ledger-table" style="min-width:520px;"><thead><tr><th>Account</th><th>Type</th><th class="num">FCC now</th><th class="num">Opening</th></tr></thead>
+        <tbody>${banks.map(a => row([{ v: escHTML(a.name) + (a.include_in_net_worth ? '' : ' <span class="ledger-hint" style="margin:0;">(not in NW)</span>') }, { v: a.type.replace('_', ' ') }, { v: fmtINR2(a.balance), num: 1 },
+          { v: inp(`ob-acc-${a.id}`, Number(a.balance), `class="ob-acc" data-id="${a.id}"`), num: 1 }])).join('')}</tbody></table></div>
+
+      ${cards.length ? `<div style="margin:14px 0 6px; font-size:12px;"><strong>Credit cards</strong></div>
+      <div class="ledger-scroll"><table class="ledger-table" style="min-width:620px;"><thead><tr><th>Card</th><th class="num">FCC now (non-EMI · EMI)</th><th class="num">Non-EMI opening</th><th class="num">Future EMI opening</th></tr></thead>
+        <tbody>${cards.map(c => row([{ v: escHTML(c.name) }, { v: `${fmtINR2(c.balance)} · ${fmtINR2(c.emi_liability || 0)}`, num: 1 },
+          { v: inp(`ob-cc-${c.id}`, Number(c.balance), `class="ob-cc" data-id="${c.id}" min="0"`), num: 1 },
+          { v: inp(`ob-emi-${c.id}`, Number(c.emi_liability || 0), `min="0"`), num: 1 }])).join('')}</tbody></table></div>` : ''}
+
+      ${people.length ? `<div style="margin:14px 0 6px; font-size:12px;"><strong>Debtors &amp; Creditors</strong></div>
+      <div class="ledger-scroll"><table class="ledger-table" style="min-width:560px;"><thead><tr><th>Person</th><th class="num">FCC now</th><th class="num">Opening</th><th>Side</th></tr></thead>
+        <tbody>${people.map(l => { const v = obSigned(l); return row([{ v: escHTML(l.counterparty) }, { v: fmtDrCr(v), num: 1 },
+          { v: inp(`ob-ln-${l.id}`, Math.abs(v), `class="ob-ln" data-id="${l.id}" min="0"`), num: 1 },
+          { v: `<select id="ob-side-${l.id}" data-orig="${v < 0 ? 'Cr' : 'Dr'}" onchange="obRecalc()"><option value="Dr" ${v >= 0 ? 'selected' : ''}>Dr · owes you</option><option value="Cr" ${v < 0 ? 'selected' : ''}>Cr · you owe</option></select>` }]); }).join('')}</tbody></table></div>` : ''}
+
+      ${poolBlocks}
+
+      <div class="summary-row" style="margin:16px 0 12px;">
+        <div class="summary-cell"><div class="label">Net Worth now</div><div class="value" id="ob-nw-now">—</div><div class="sub">Accounts + D&amp;C</div></div>
+        <div class="summary-cell"><div class="label">Net Worth at opening</div><div class="value amber" id="ob-nw-new">—</div><div class="sub" id="ob-nw-delta">—</div></div>
+        <div class="summary-cell"><div class="label">Lines changed</div><div class="value" id="ob-changed">0</div><div class="sub">Everything else carries forward</div></div>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+        <button type="button" class="btn-ghost" id="ob-backup" style="width:auto; padding:11px 20px;">1 · Download backup</button>
+        <button type="button" class="btn-primary" id="ob-save" style="width:auto; padding:11px 28px;" disabled>2 · Save opening</button>
+      </div>
+      <div class="ledger-hint" id="ob-save-hint" style="margin:6px 0 0;">Download a backup first — Save unlocks after it.</div>
+      <div class="login-error" id="ob-error"></div>`;
+
+    obState.pools.forEach(pa => {
+      document.getElementById(`ob-pool-add-${pa.id}`).addEventListener('change', (e) => {
+        const lid = e.target.value; if (!lid) return;
+        const l = obState.loans.find(x => x.id === lid);
+        const tb = document.getElementById(`ob-pool-${pa.id}`);
+        tb.insertAdjacentHTML('beforeend', row([{ v: escHTML(l.counterparty) }, { v: fmtINR2(0), num: 1 },
+          { v: inp(`ob-pp-${pa.id}-${lid}`, 0, `data-pool="${pa.id}" data-loan="${lid}" class="ob-pp"`), num: 1 }]));
+        e.target.querySelector(`option[value="${lid}"]`).remove(); e.target.value = '';
+        obRecalc();
+      });
+    });
+    document.getElementById('ob-backup').addEventListener('click', () => document.getElementById('export-all-btn').click());
+    document.getElementById('ob-save').addEventListener('click', obSave);
+    obRecalc(); obRefreshSaveState();
+  }
+
+  function obRefreshSaveState() {
+    const btn = document.getElementById('ob-save'); if (!btn) return;
+    btn.disabled = !window.__fccBackupDone;
+    const h = document.getElementById('ob-save-hint');
+    if (h) h.textContent = window.__fccBackupDone ? 'Backup downloaded in this session. Check the figures, then Save.' : 'Download a backup first — Save unlocks after it.';
+  }
+
+  // Collect lines (all of them; untouched = current value) + compute NW preview
+  function obCollect() {
+    const lines = []; let nwNew = 0, nwNow = 0, changed = [];
+    obState.accounts.forEach(a => {
+      if (a.type === 'credit_card') {
+        const nb = obNum(`ob-cc-${a.id}`) ?? Number(a.balance), ne = obNum(`ob-emi-${a.id}`) ?? Number(a.emi_liability || 0);
+        lines.push({ entity: 'card', id: a.id, value: nb, extra: ne });
+        if (a.include_in_net_worth) { nwNow -= Number(a.balance) + Number(a.emi_liability || 0); nwNew -= nb + ne; }
+        if (nb !== Number(a.balance) || ne !== Number(a.emi_liability || 0)) changed.push(`${a.name}: ${fmtINR2(a.balance)} + EMI ${fmtINR2(a.emi_liability || 0)} → ${fmtINR2(nb)} + EMI ${fmtINR2(ne)}`);
+      } else {
+        const nb = obNum(`ob-acc-${a.id}`) ?? Number(a.balance);
+        lines.push({ entity: 'account', id: a.id, value: nb });
+        if (a.include_in_net_worth) { nwNow += Number(a.balance); nwNew += nb; }
+        if (nb !== Number(a.balance)) changed.push(`${a.name}: ${fmtINR2(a.balance)} → ${fmtINR2(nb)}`);
+      }
+    });
+    obState.loans.filter(l => !l.is_closed).forEach(l => {
+      const amt = obNum(`ob-ln-${l.id}`) ?? Math.abs(obSigned(l));
+      const side = (document.getElementById(`ob-side-${l.id}`) || {}).value || (obSigned(l) < 0 ? 'Cr' : 'Dr');
+      const v = side === 'Cr' ? -amt : amt;
+      lines.push({ entity: 'loan', id: l.id, value: v });
+      nwNow += obSigned(l); nwNew += v;
+      if (v !== obSigned(l)) changed.push(`${l.counterparty}: ${fmtDrCr(obSigned(l))} → ${fmtDrCr(v)}`);
+    });
+    document.querySelectorAll('.ob-pp').forEach(el => {
+      const v = el.value === '' ? 0 : Number(el.value), o = Number(el.dataset.orig);
+      lines.push({ entity: 'pool_position', pool_account_id: el.dataset.pool, id: el.dataset.loan, value: v });
+      if (v !== o) changed.push(`Stake share — ${el.closest('tr').firstChild.textContent}: ${fmtINR2(o)} → ${fmtINR2(v)}`);
+    });
+    return { lines, nwNow, nwNew, changed };
+  }
+
+  window.obRecalc = function () {
+    if (!document.getElementById('ob-nw-now')) return;
+    const { nwNow, nwNew, changed } = obCollect();
+    document.getElementById('ob-nw-now').textContent = fmtINR2(nwNow);
+    document.getElementById('ob-nw-new').textContent = fmtINR2(nwNew);
+    const d = nwNew - nwNow, dEl = document.getElementById('ob-nw-delta');
+    dEl.textContent = d === 0 ? 'No change' : `Δ ${suFmtSigned(d)}`; dEl.style.color = d > 0 ? 'var(--green)' : d < 0 ? 'var(--red)' : '';
+    document.getElementById('ob-changed').textContent = changed.length;
+    document.querySelectorAll('#ob-panel input[data-orig], #ob-panel select[data-orig]').forEach(el => {
+      el.style.borderColor = String(el.value) !== String(el.dataset.orig) ? 'var(--amber)' : '';
+    });
+    obState.pools.forEach(pa => {
+      const total = obNum(`ob-acc-${pa.id}`) ?? Number(pa.balance);
+      const others = [...document.querySelectorAll(`.ob-pp[data-pool="${pa.id}"]`)].reduce((s, el) => s + (Number(el.value) || 0), 0);
+      const el = document.getElementById(`ob-pool-own-${pa.id}`);
+      if (el) { el.textContent = fmtINR2(total - others); el.style.color = total - others < 0 ? 'var(--red)' : ''; }
+    });
+  };
+
+  async function obSave() {
+    const errEl = document.getElementById('ob-error'); errEl.style.display = 'none';
+    const fail = (m) => { errEl.textContent = m; errEl.style.display = 'block'; };
+    const date = document.getElementById('ob-date').value;
+    if (!date) return fail('Pick the books start date.');
+    if (!window.__fccBackupDone) return fail('Download a backup first.');
+    const { lines, nwNow, nwNew, changed } = obCollect();
+    for (const ln of lines) if (ln.value === null || isNaN(ln.value) || (ln.extra !== undefined && isNaN(ln.extra))) return fail('Every box needs a number.');
+    for (const pa of obState.pools) {
+      const total = (lines.find(l => l.id === pa.id) || {}).value;
+      const others = lines.filter(l => l.entity === 'pool_position' && l.pool_account_id === pa.id).reduce((s, l) => s + l.value, 0);
+      if (others > total) return fail(`${pa.name}: other people's money (${fmtINR2(others)}) is more than the balance (${fmtINR2(total)}).`);
+    }
+    const list = changed.length ? changed.slice(0, 25).join('\n') + (changed.length > 25 ? `\n…and ${changed.length - 25} more` : '') : 'Nothing changed — every figure carries forward.';
+    if (!confirm(`Start the books on ${fmtDayMon(date)}?\n\n${list}\n\nNet Worth (accounts + D&C): ${fmtINR2(nwNow)} → ${fmtINR2(nwNew)}\n\nRecords dated before ${fmtDayMon(date)} will be hidden and locked.`)) return;
+    const btn = document.getElementById('ob-save'); btn.disabled = true;
+    const { error } = await sb.rpc('apply_opening_reset', { p_books_start: date, p_lines: lines, p_note: 'Opening balances' });
+    btn.disabled = false;
+    if (error) return fail(error.message);
+    await obReloadEverything();
+  }
+
+  async function obReloadEverything() {
+    await loadBooksStart();
+    await loadOpeningBalances();
+    await loadAccounts(); await loadAllAccountsForDropdown(); await loadTransactions(); await loadLoans();
+    await loadSharedAccountUpdate(); await loadCreditCards(); await loadDashboard();
+  }
+
   async function enterApp() {
     const { data: { user } } = await sb.auth.getUser();
     if (!user) return;
@@ -2330,12 +2555,14 @@
     loginView.style.display = 'none';
     appView.style.display = 'block';
 
+    await loadBooksStart();
     await loadAccounts();
     await loadAllAccountsForDropdown();
     await loadTransactions();
     await loadLoans();
     await loadBets();
     await loadSharedAccountUpdate();
+    await loadOpeningBalances();
     await loadTrades();
     await loadCryptoTrades();
     await loadCapitalFlow('trading', 'trade');
@@ -3187,7 +3414,7 @@
     const [{ data: accs }, { data: loans }, { data: hist }] = await Promise.all([
       sb.from('accounts').select('*').eq('type', 'gambling').order('name'),
       sb.from('loans').select('id, counterparty, type, balance').eq('is_closed', false).order('counterparty'),
-      sb.from('balance_updates').select('*').order('update_date', { ascending: false }).order('created_at', { ascending: false })
+      sb.from('balance_updates').select('*').gte('update_date', booksFrom()).order('update_date', { ascending: false }).order('created_at', { ascending: false })
     ]);
     // Pool accounts (Migration 028 is_pool); before 028, fall back to the name
     suState.accounts = (accs || []).filter(a => ('is_pool' in a) ? a.is_pool : /stake/i.test(a.name));
@@ -3674,14 +3901,16 @@
         .from('transactions')
         .select('amount')
         .eq('type', 'transfer')
-        .in('to_account_id', accountIds);
+        .in('to_account_id', accountIds)
+        .gte('txn_date', booksFrom());
       funding = (fundingTxns || []).reduce((s, t) => s + Number(t.amount), 0);
 
       const { data: withdrawalTxns } = await sb
         .from('transactions')
         .select('amount')
         .eq('type', 'transfer')
-        .in('account_id', accountIds);
+        .in('account_id', accountIds)
+        .gte('txn_date', booksFrom());
       withdrawals = (withdrawalTxns || []).reduce((s, t) => s + Number(t.amount), 0);
     }
 
@@ -3905,13 +4134,14 @@
     (statements || []).forEach(s => { if (!latest[s.account_id] || s.statement_date > latest[s.account_id]) latest[s.account_id] = s.statement_date; });
     return (cards || []).filter(c => c.statement_day)
       .map(c => ({ card: c, due: ccStatementDates(c.statement_day).last }))
+      .filter(x => !BOOKS_START || x.due >= BOOKS_START)
       .filter(x => !latest[x.card.id] || latest[x.card.id] < x.due);
   }
 
   async function loadCreditCards() {
     const [{ data: cards, error }, { data: stmts }] = await Promise.all([
       sb.from('accounts').select('*').eq('type', 'credit_card').order('name'),
-      sb.from('cc_statements').select('*').order('statement_date', { ascending: false })
+      sb.from('cc_statements').select('*').gte('statement_date', booksFrom()).order('statement_date', { ascending: false })
     ]);
     const listEl = document.getElementById('cc-list');
     const selectEl = document.getElementById('cc-select');
@@ -4850,7 +5080,7 @@
     }
 
     // Single query for all transactions in period — income and expense only for analytics
-    const { data: txns } = await sb.from('transactions').select('*').gte('txn_date', dateFrom);
+    const { data: txns } = await sb.from('transactions').select('*').gte('txn_date', booksMax(dateFrom));
     const allTxns = txns || [];
     const incomeTxns = allTxns.filter(t => t.type === 'income');
     const expenseTxns = allTxns.filter(t => t.type === 'expense');
@@ -4876,7 +5106,7 @@
       const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
       trendMonths.push({ key: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`, label: d.toLocaleString('default', { month: 'short' }) });
     }
-    const { data: trendTxns } = await sb.from('transactions').select('type, amount, txn_date').gte('txn_date', trendMonths[0].key + '-01');
+    const { data: trendTxns } = await sb.from('transactions').select('type, amount, txn_date').gte('txn_date', booksMax(trendMonths[0].key + '-01'));
     const trendData = trendMonths.map(m => {
       const inc = (trendTxns || []).filter(t => t.type === 'income' && t.txn_date.startsWith(m.key)).reduce((s, t) => s + Number(t.amount), 0);
       const exp = (trendTxns || []).filter(t => t.type === 'expense' && t.txn_date.startsWith(m.key)).reduce((s, t) => s + Number(t.amount), 0);
@@ -4984,7 +5214,7 @@
 
   document.getElementById('report-generate-btn').addEventListener('click', async () => {
     const month = document.getElementById('report-month').value; // YYYY-MM
-    const { data: txns } = await sb.from('transactions').select('*').gte('txn_date', month + '-01').lte('txn_date', month + '-31');
+    const { data: txns } = await sb.from('transactions').select('*').gte('txn_date', booksMax(month + '-01')).lte('txn_date', month + '-31');
     const outputEl = document.getElementById('report-output');
 
     const income = (txns || []).filter(t => t.type === 'income');
@@ -5011,7 +5241,7 @@
   });
 
   document.getElementById('export-csv-btn').addEventListener('click', async () => {
-    const { data: txns } = await sb.from('transactions').select('*, accounts!transactions_account_id_fkey(name), to_account:accounts!transactions_to_account_id_fkey(name)').order('txn_date');
+    const { data: txns } = await sb.from('transactions').select('*, accounts!transactions_account_id_fkey(name), to_account:accounts!transactions_to_account_id_fkey(name)').gte('txn_date', booksFrom()).order('txn_date');
     let csv = 'Date,Type,Category,Amount,Account,To Account,Note\n';
     (txns || []).forEach(t => {
       csv += `${t.txn_date},${t.type},"${t.category}",${t.amount},"${t.accounts?.name || ''}","${t.to_account?.name || ''}","${(t.note || '').replace(/"/g, '""')}"\n`;
@@ -5206,20 +5436,21 @@
       'profiles', 'accounts', 'transactions', 'bets', 'trades', 'crypto_trades',
       'investments', 'investment_lots', 'investment_sales', 'loans', 'loan_entries',
       'emi_plans', 'emi_schedule', 'rewards', 'goals', 'documents', 'account_reconciliations',
-      'cc_statements', 'balance_updates', 'pool_openings'
+      'cc_statements', 'balance_updates', 'pool_openings',
+      'opening_resets', 'opening_reset_lines'
     ];
 
     const exportedAt = new Date().toISOString();
     const backup = {
       metadata: {
         backup_version: '2.0',
-        schema_version: 'migration_028',
+        schema_version: 'migration_029',
         exported_at: exportedAt,
         table_count: TABLES.length,
         notes: [
           'documents table contains metadata/links only — actual files are NOT backed up',
           'auth.users credentials are NOT included — login must be recreated separately',
-          'Restore in dependency order: profiles → accounts → investments → investment_lots → investment_sales → transactions → loans → loan_entries → bets → trades → crypto_trades → emi_plans → emi_schedule → rewards → goals → documents → account_reconciliations → cc_statements → balance_updates → pool_openings (history only — insert as-is, do NOT re-run apply_balance_update)',
+          'Restore in dependency order: profiles → accounts → investments → investment_lots → investment_sales → transactions → loans → loan_entries → bets → trades → crypto_trades → emi_plans → emi_schedule → rewards → goals → documents → account_reconciliations → cc_statements → balance_updates → pool_openings → opening_resets → opening_reset_lines (history only — insert as-is, do NOT re-run apply_balance_update)',
           'cc_statements: restore with SET session_replication_role = replica (its trigger would otherwise overwrite card balances with older statements)',
           'loans.balance/type and loan-linked transactions are trigger-managed: restore with SET session_replication_role = replica so restored rows are inserted as-is (otherwise loan_entries would create duplicate bank transactions)'
         ]
@@ -5283,6 +5514,8 @@
 
     // Download
     downloadFile(JSON.stringify(backup, null, 2), `fcc-backup-${exportedAt.slice(0,10)}.json`, 'application/json');
+    window.__fccBackupDone = true;
+    if (typeof obRefreshSaveState === 'function') obRefreshSaveState();
 
     // Update UI
     const timeStr = new Date(exportedAt).toLocaleString('en-IN');
@@ -5367,6 +5600,7 @@
         .from('account_reconciliations')
         .select('*')
         .eq('account_id', acc.id)
+        .gte('reconciliation_date', booksFrom())
         .order('reconciliation_date', { ascending: false })
         .limit(1)
         .maybeSingle();
@@ -5452,6 +5686,7 @@
     const { data: history, error } = await sb
       .from('account_reconciliations')
       .select('*, accounts(name)')
+      .gte('reconciliation_date', booksFrom())
       .order('reconciliation_date', { ascending: false })
       .limit(30);
 
@@ -5514,13 +5749,13 @@
       sb.from('investment_lots').select('investment_id, quantity, price_per_unit'),
       sb.from('investment_sales').select('investment_id, cost_basis_removed, realized_pl'),
       sb.from('emi_schedule').select('emi_plan_id, principal_component, interest_component, gst_component').eq('payment_status', 'pending'),
-      sb.from('transactions').select('*, accounts!transactions_account_id_fkey(name), to_account:accounts!transactions_to_account_id_fkey(name)').order('txn_date', { ascending: false }).order('created_at', { ascending: false }),
+      sb.from('transactions').select('*, accounts!transactions_account_id_fkey(name), to_account:accounts!transactions_to_account_id_fkey(name)').gte('txn_date', booksFrom()).order('txn_date', { ascending: false }).order('created_at', { ascending: false }),
       sb.from('bets').select('*'),
       sb.from('trades').select('*'),
       sb.from('crypto_trades').select('*'),
       sb.from('emi_plans').select('id, credit_card_account_id'),
       sb.from('cc_statements').select('account_id, statement_date'),
-      sb.from('balance_updates').select('account_id, own_share, kind'),
+      sb.from('balance_updates').select('account_id, own_share, kind').gte('update_date', booksFrom()),
       sb.from('pool_positions').select('account_id, position')
     ]);
 
@@ -6014,6 +6249,7 @@
     const { data: txns, error } = await sb
       .from('transactions')
       .select('*, accounts!transactions_account_id_fkey(name), to_account:accounts!transactions_to_account_id_fkey(name)')
+      .gte('txn_date', booksFrom())
       .order('txn_date', { ascending: false })
       .order('created_at', { ascending: false })
       .limit(50);

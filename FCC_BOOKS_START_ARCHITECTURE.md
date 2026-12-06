@@ -1,6 +1,8 @@
 # FCC — BOOKS START (10 DEC 2026) ARCHITECTURE
 
-Status: **PROPOSAL — awaiting user approval. Nothing built.**
+Status: **APPROVED and BUILT (Migration 029 + Settings screen). Migration to be run in Supabase before 10 Dec 2026.**
+
+Implementation notes: "Move Books Start" (§2.5, §7) is not built — use Undo while the new period is empty; afterwards record late items on/after the start date with a note. The reset refuses to run if any record is already dated on/after the chosen start date.
 Target migration: **029**. Go-live: **10 Dec 2026**.
 
 ---
