@@ -1,5 +1,9 @@
 # FCC CHANGELOG
 
+## 2026-12-06 — Books Start: Undo removed from the app
+- At the user's request the Settings screen no longer offers "Undo opening reset". The opening is final once saved; the confirmation says so. Corrections go in as entries dated on/after books start.
+- `undo_opening_reset` stays in Migration 029 as an emergency recovery, callable only from the Supabase SQL editor (while nothing is dated on/after books start).
+
 ## 2026-12-06 — Books Start / Opening Balances (Migration 029) — built, not yet run in production
 - Migration `029_books_start.sql` (re-runnable; no effect until the reset is saved): `profiles.books_start`, `opening_resets` + `opening_reset_lines` audit, closed-period guard on all dated tables, D&C balance/ledger and Stake positions count only entries from the opening date, `apply_opening_reset` and `undo_opening_reset` functions.
 - Settings → **Books Start / Opening Balances**: every account, card (non-EMI + EMI), open person (Dr/Cr) and Stake share prefilled with today's figure; changed boxes highlighted; live Net Worth before → at opening; Save unlocks only after a backup in the same session; confirmation lists changed lines only.

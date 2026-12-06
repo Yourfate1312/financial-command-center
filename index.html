@@ -2379,15 +2379,7 @@
           <td class="num">${l.entity === 'loan' ? fmtDrCr(Number(l.old_value)) : fmtINR2(Math.abs(l.old_value))}${l.entity === 'card' ? ' + EMI ' + fmtINR2(l.old_extra) : ''}</td>
           <td class="num">${l.entity === 'loan' ? fmtDrCr(Number(l.new_value)) : fmtINR2(Math.abs(l.new_value))}${l.entity === 'card' ? ' + EMI ' + fmtINR2(l.new_extra) : ''}</td></tr>`).join('')}</tbody></table></div>`
         : `<div class="ledger-hint" style="margin:0 0 12px;">All figures were carried forward unchanged.</div>`}
-      <button type="button" class="btn-ghost" id="ob-undo" style="width:auto; padding:8px 16px; margin-top:6px;">Undo opening reset</button>
-      <div class="ledger-hint" style="margin:6px 0 0;">Undo works only while nothing has been entered on or after ${fmtDayMon(r.books_start)}.</div>
-      <div class="login-error" id="ob-error"></div>`;
-    document.getElementById('ob-undo').addEventListener('click', async () => {
-      if (!confirm(`Undo the opening reset of ${fmtDayMon(r.books_start)}?\n\nEvery balance, person and Stake share goes back to its figure before the reset, and older records become visible again.`)) return;
-      const { error } = await sb.rpc('undo_opening_reset', { p_reset_id: r.id });
-      if (error) { const e = document.getElementById('ob-error'); e.textContent = error.message; e.style.display = 'block'; return; }
-      await obReloadEverything();
-    });
+      <div class="ledger-hint" style="margin:6px 0 0;">The opening is final. Corrections go in as normal entries dated on or after ${fmtDayMon(r.books_start)}.</div>`;
   }
 
   function obRenderForm(panel) {
@@ -2463,7 +2455,7 @@
     const btn = document.getElementById('ob-save'); if (!btn) return;
     btn.disabled = !window.__fccBackupDone;
     const h = document.getElementById('ob-save-hint');
-    if (h) h.textContent = window.__fccBackupDone ? 'Backup downloaded in this session. Check the figures, then Save.' : 'Download a backup first — Save unlocks after it.';
+    if (h) h.textContent = window.__fccBackupDone ? 'Backup downloaded in this session. Check the figures, then Save — the opening is final.' : 'Download a backup first — Save unlocks after it.';
   }
 
   // Collect lines (all of them; untouched = current value) + compute NW preview
@@ -2531,7 +2523,7 @@
       if (others > total) return fail(`${pa.name}: other people's money (${fmtINR2(others)}) is more than the balance (${fmtINR2(total)}).`);
     }
     const list = changed.length ? changed.slice(0, 25).join('\n') + (changed.length > 25 ? `\n…and ${changed.length - 25} more` : '') : 'Nothing changed — every figure carries forward.';
-    if (!confirm(`Start the books on ${fmtDayMon(date)}?\n\n${list}\n\nNet Worth (accounts + D&C): ${fmtINR2(nwNow)} → ${fmtINR2(nwNew)}\n\nRecords dated before ${fmtDayMon(date)} will be hidden and locked.`)) return;
+    if (!confirm(`Start the books on ${fmtDayMon(date)}?\n\n${list}\n\nNet Worth (accounts + D&C): ${fmtINR2(nwNow)} → ${fmtINR2(nwNew)}\n\nRecords dated before ${fmtDayMon(date)} will be hidden and locked.\n\nThis is final — there is no undo.`)) return;
     const btn = document.getElementById('ob-save'); btn.disabled = true;
     const { error } = await sb.rpc('apply_opening_reset', { p_books_start: date, p_lines: lines, p_note: 'Opening balances' });
     btn.disabled = false;
