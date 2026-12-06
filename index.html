@@ -1358,6 +1358,7 @@
             <div class="field">
               <label for="cc-stmt-date">Statement Date</label>
               <input type="date" id="cc-stmt-date" required>
+              <div class="ledger-hint" id="cc-stmt-date-hint" style="margin:6px 0 0; display:none;"></div>
             </div>
             <div class="field">
               <label for="cc-stmt-nonemi">Non-EMI Card Balance (₹)</label>
@@ -3557,6 +3558,15 @@
   function setStmtDefaultDate() {
     const c = ccAccountsCache.find(a => a.id === document.getElementById('cc-stmt-card').value);
     document.getElementById('cc-stmt-date').value = c && c.statement_day ? ccStatementDates(c.statement_day).last : ymd(new Date());
+    const hint = document.getElementById('cc-stmt-date-hint');
+    if (c && c.statement_day) {
+      hint.textContent = `Latest statement (${ordinal(c.statement_day)} of the month) — auto-filled.`;
+    } else {
+      hint.textContent = c && !('statement_day' in c)
+        ? 'Statement day not available yet — run Migrations 025 + 026 in Supabase.'
+        : 'No statement day set — add it in Card Settings below to auto-fill this date.';
+    }
+    hint.style.display = 'block';
   }
 
   document.getElementById('cc-select').addEventListener('change', (e) => {

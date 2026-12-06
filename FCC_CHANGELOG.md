@@ -1,5 +1,8 @@
 # FCC CHANGELOG
 
+## 2026-12-06 — Credit cards: statement date hint
+- Update From Statement: date auto-fills to the latest statement date for the chosen card (this month's statement day if reached, else last month's). A hint now says so, or says why it can't (statement day not set / migrations 025 + 026 not run).
+
 ## 2026-12-06 — Credit cards: auto-rolling statement & due dates (Migration 026)
 - New `accounts.due_day` (migration `026_cc_due_day.sql`): Kotak statement 5th → due 23rd (same month); IDFC statement 17th → due 2nd (next month).
 - Next statement date and next payment due date roll forward automatically every month (Credit Cards page + Calendar). Month-end days clamp (e.g. 31st → 28 Feb).
