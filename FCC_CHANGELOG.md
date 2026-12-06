@@ -1,5 +1,8 @@
 # FCC CHANGELOG
 
+## 2026-12-06 — Proposal: Books Start 10 Dec 2026 (architecture only)
+- Added `FCC_BOOKS_START_ARCHITECTURE.md`: opening position at start of 10 Dec, untouched figures carry forward, nothing deleted, pre-10 Dec records kept read-only and excluded from balances/ledgers/positions, closed-period guard, audited all-or-nothing reset (planned Migration 029). Not built — awaiting approval.
+
 ## 2026-12-06 — Migration 028 applied in production
 - Verified by user query: Stake is `gambling` with `is_pool = true`. No balance changed. Next: user enters the one-time Opening Allocation.
 
