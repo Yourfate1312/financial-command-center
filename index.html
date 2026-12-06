@@ -1388,8 +1388,8 @@
               <input type="number" id="cc-statement-day" min="1" max="31" step="1">
             </div>
             <div class="field">
-              <label for="cc-due">Next Due Date</label>
-              <input type="date" id="cc-due">
+              <label for="cc-due-day">Due Day (1–31)</label>
+              <input type="number" id="cc-due-day" min="1" max="31" step="1">
             </div>
             <div class="field">
               <label for="cc-limit">Credit Limit (₹)</label>
@@ -3444,6 +3444,7 @@
   function ymd(d) {
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   }
+  function ordinal(n) { const v = n % 100; return n + (['th','st','nd','rd'][(v - 20) % 10] || ['th','st','nd','rd'][v] || 'th'); }
   function fmtDayMon(iso) {
     return new Date(iso + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
   }
@@ -3455,6 +3456,23 @@
     const next = ccStmtDateFor(day, last.getFullYear(), last.getMonth() + 1);
     return { last: ymd(last), next: ymd(next) };
   }
+  // Due date for a statement = first date with due_day after the statement date
+  // (Kotak 5th → 23rd same month; IDFC 17th → 2nd next month)
+  function ccDueForStatement(stmtIso, dueDay) {
+    const s = new Date(stmtIso + 'T00:00:00');
+    let d = ccStmtDateFor(dueDay, s.getFullYear(), s.getMonth());
+    if (d <= s) d = ccStmtDateFor(dueDay, s.getFullYear(), s.getMonth() + 1);
+    return ymd(d);
+  }
+  // Next payment due date on or after today (auto-rolls every month); falls back to the stored date
+  function ccNextDue(c, today = new Date()) {
+    if (!c.statement_day || !c.due_day) return c.due_date || null;
+    const t = ymd(today);
+    const { last, next } = ccStatementDates(c.statement_day, today);
+    const due = ccDueForStatement(last, c.due_day);
+    return due >= t ? due : ccDueForStatement(next, c.due_day);
+  }
+
   // Cards whose latest statement has not been entered yet
   function ccPendingStatements(cards, statements) {
     const latest = {};
@@ -3511,7 +3529,8 @@
           <span>Non-EMI card balance: ${fmtINR(nonEmi)}</span>
           <span>Total future EMI liability: ${fmtINR(emi)}</span>
           <span>Last statement: ${last ? fmtDayMon(last.statement_date) : '—'}${sd ? ' · Next: ' + fmtDayMon(sd.next) : ''}</span>
-          <span>Limit: ${c.credit_limit ? fmtINR(c.credit_limit) : '—'} · Due: ${c.due_date ? fmtDayMon(c.due_date) : '—'}</span>
+          <span>Next payment due: ${ccNextDue(c) ? fmtDayMon(ccNextDue(c)) : '—'}${c.statement_day && c.due_day ? ` (statement ${ordinal(c.statement_day)} · due ${ordinal(c.due_day)})` : ''}</span>
+          <span>Limit: ${c.credit_limit ? fmtINR(c.credit_limit) : '—'}</span>
         </div>
       </div>`;
     }).join('');
@@ -3532,7 +3551,7 @@
   function fillCcForm(c) {
     document.getElementById('cc-limit').value = c.credit_limit || '';
     document.getElementById('cc-statement-day').value = c.statement_day || '';
-    document.getElementById('cc-due').value = c.due_date || '';
+    document.getElementById('cc-due-day').value = c.due_day || '';
   }
 
   function setStmtDefaultDate() {
@@ -3595,7 +3614,7 @@
     const payload = {
       credit_limit: document.getElementById('cc-limit').value ? parseFloat(document.getElementById('cc-limit').value) : null,
       statement_day: dayRaw ? parseInt(dayRaw, 10) : null,
-      due_date: document.getElementById('cc-due').value || null
+      due_day: document.getElementById('cc-due-day').value ? parseInt(document.getElementById('cc-due-day').value, 10) : null
     };
     const { error } = await sb.from('accounts').update(payload).eq('id', id);
     if (error) { ccError.textContent = error.message; ccError.style.display = 'block'; return; }
@@ -4584,8 +4603,9 @@
 
     const { data: cards } = await sb.from('accounts').select('*').eq('type', 'credit_card');
     (cards || []).forEach(c => {
-      if (c.due_date && new Date(c.due_date) <= in30 && new Date(c.due_date) >= now) {
-        items.push({ date: c.due_date, label: `${c.name} payment due`, sub: fmtINR(c.balance) });
+      const due = ccNextDue(c);
+      if (due && new Date(due + 'T00:00:00') <= in30 && due >= ymd(now)) {
+        items.push({ date: due, label: `${c.name} payment due`, sub: `Non-EMI balance ${fmtINR(c.balance)} + this month's EMI` });
       }
       if (c.statement_day) {
         const next = ccStatementDates(c.statement_day).next;
