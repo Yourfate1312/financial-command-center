@@ -18,7 +18,7 @@ FCC data entered so far is partly backdated. The user will make FCC "official" f
 
 1. **One opening, one moment.** The opening position is as at 00:00 on 10 Dec 2026. Anything dated on or after 10 Dec is a "new books" movement.
 2. **No double counting.** The 10 Dec figures already include every earlier movement, so pre-10 Dec entries are never counted again in any balance, ledger, position or period report.
-3. **Nothing deleted, nothing silently changed.** Pre-10 Dec records stay visible as *before books start*. Every changed figure is logged as old → new with the difference.
+3. **Nothing deleted, nothing silently changed.** Pre-10 Dec records stay in the database (and in backups) but are **hidden from the app** — FCC visibly starts on 10 Dec. Every changed figure is logged as old → new with the difference.
 4. **All-or-nothing.** The opening reset is a single database function call. Any failure means nothing changes.
 5. **Closed period.** After go-live, records dated before 10 Dec can't be added, edited or deleted. Changing that requires moving the Books Start date deliberately in Settings.
 6. **Net Worth after reset = exactly the figures on the Opening Balances screen.** It's shown before Save and verified after.
@@ -27,10 +27,10 @@ FCC data entered so far is partly backdated. The user will make FCC "official" f
 
 | Area | How balances work today | At the 10 Dec reset | Pre-10 Dec records after reset |
 |---|---|---|---|
-| **Accounts** (bank, cash, FD, trading, crypto, gambling) | Stored `accounts.balance`, moved by triggers on transactions | Balance set to the typed figure; untouched = same | Transactions remain, read-only, greyed. Already absorbed, so balances are not recomputed from them |
-| **Credit cards** | Non-EMI balance + future EMI liability (from statements) | Both figures set as typed; untouched = same. Logged as a statement dated 10 Dec only if changed | Statements remain as history |
-| **Debtors & Creditors** | Derived: opening + Σ entries | **Every** person rebased: opening amount and side = typed figure (or current balance if untouched), opening date = 10 Dec | Entries dated < 10 Dec stay visible as *before opening* and are excluded from the derived balance |
-| **Stake pool** | Positions = opening allocation + Stake-tagged entries | Stake balance + each person's position set as typed (or carried). Your position = balancing figure | Earlier tagged entries excluded from positions |
+| **Accounts** (bank, cash, FD, trading, crypto, gambling) | Stored `accounts.balance`, moved by triggers on transactions | Balance set to the typed figure; untouched = same | Transactions kept in DB, hidden, locked. Already absorbed, so balances are not recomputed from them |
+| **Credit cards** | Non-EMI balance + future EMI liability (from statements) | Both figures set as typed; untouched = same. Logged as a statement dated 10 Dec only if changed | Statements kept in DB, hidden |
+| **Debtors & Creditors** | Derived: opening + Σ entries | **Every** person rebased: opening amount and side = typed figure (or current balance if untouched), opening date = 10 Dec | Entries dated < 10 Dec kept in DB, hidden, excluded from the derived balance |
+| **Stake pool** | Positions = opening allocation + Stake-tagged entries | Stake balance + each person's position set as typed (or carried). Your position = balancing figure | Earlier tagged entries kept in DB, hidden, excluded from positions |
 | **EMI plans** | Schedule rows, pending/paid | No change: pending instalments continue | Paid instalments remain |
 | **Investments** (lots, sales) | Holdings from lots | No change. Holdings are positions, not flows; pre-10 Dec lots stay valid | Unchanged |
 | **Bets, trades, crypto trades** | Performance ledgers | No change | Count in all-time stats; excluded from "since books start" figures |
@@ -66,7 +66,7 @@ RLS: owner select / insert. No update or delete (it's a record).
 | Object | Change |
 |---|---|
 | `loans_derive_balance()` | Sum only entries with `entry_date >= opening_date`. The current check "opening date is after existing entries" is removed, because earlier entries are now allowed and simply excluded |
-| `loan_ledger` view | Running balance starts from opening and counts only entries `>= opening_date`. Earlier entries are returned with `is_pre_opening = true` and no running balance |
+| `loan_ledger` view | Returns only entries `>= opening_date`; running balance starts from the opening |
 | `pool_positions` view | Counts tagged entries with `entry_date >= books_start` (all entries if books_start is NULL) |
 | `pool_openings` | Gains `as_of date`. The reset writes the 10 Dec positions here |
 
@@ -125,7 +125,7 @@ Net Worth now ₹A   →   Net Worth at 10 Dec opening ₹B   (Δ ₹B−A)
 
 ## 6. App behaviour after go-live
 
-- **Transactions, D&C ledger, Stake history, Statements:** pre-10 Dec rows are greyed, tagged *before books start*, with no Edit or Delete.
+- **Transactions, D&C ledger, Stake history, Statements, Reconciliation:** show only records dated on/after 10 Dec. Earlier records are **not shown at all** (no grey rows) — they remain in the database and in every backup, untouched and locked.
 - **Date pickers:** dates before 10 Dec are refused (the database refuses them too).
 - **Dashboard:**
   - This-month income/expense/cash-flow for Dec counts from 10 Dec.
