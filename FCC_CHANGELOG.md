@@ -1,5 +1,8 @@
 # FCC CHANGELOG
 
+## 2026-12-06 — Accounts: FD lien note shown as plain text
+- "⚠ Lien-marked" amber warning on FD cards replaced by neutral grey "Lien-marked · <renewal instruction>". Display only.
+
 ## 2026-12-06 — Accounts: Update Frequency defaults
 - Choosing type Credit Card / Trading / Crypto / FD in the account form now auto-selects "Monthly" (still editable). Label only — no calculation uses update_frequency.
 - Existing credit cards were stored as "realtime"; one-line SQL given to the user to set them to monthly.
