@@ -36,7 +36,7 @@ rep('<title>FCC — Financial Command Center</title>',
     '<title>FCC — Financial Command Center</title>\n<meta name="claude:search" content="A personal finance command center: accounts, '
     'transactions, credit cards, debtors and creditors, Stake pool, EMI, investments and reports with net worth and cash-flow figures. '
     'Dark terminal-style dashboard with amber accents. Like a personal ledger or money manager app.">')
-rep('<link rel="manifest" href="/manifest.webmanifest">', '')
+rep('<link rel="manifest" href="manifest.webmanifest">', '')
 rep('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>',
     '<script>\n' + shim.replace('</script', '<\\/script') + '\n</script>')
 
