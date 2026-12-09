@@ -1,5 +1,14 @@
 # FCC CHANGELOG
 
+## 2026-12-09 — Update Balances, Net Worth History, Simple menu (Migration 030) — built, run before the opening
+- **Update Balances** screen: one form with every account, card (non-EMI + EMI) and open person (Dr/Cr). Type only what changed; current figure shown as a hint; live Net Worth now → after; confirmation lists the changed lines. Saves in one go via `apply_balance_snapshot` (cards as a dated statement, D&C as one balancing entry, Stake pool through the pool result rule).
+- **Net Worth History**: a snapshot after every update, at the opening, or on demand. Line chart, table with change vs previous, click a row to see each line and what changed.
+- **Simple menu** (Settings → Menu, on by default): only Dashboard, Update Balances, Net Worth History, Accounts, D&C, Stake, Cards, Settings; dashboard shows Net Worth only (income/expense panels hidden). "+" opens Update Balances. Full menu one click away.
+- Dashboard shows "Balances last updated …".
+- Fix: Dashboard investment value ignored sold quantity for priced holdings (`quantity_sold` was not loaded). Now same rule as the History snapshot.
+- Backup 23 tables (`migration_030`).
+- Tested on local Postgres (accounts, cards, D&C, Stake pool, same-day card replace, refusals, re-run) and in the browser (desktop + mobile, no overflow).
+
 ## 2026-12-09 — Claude artifact version removed
 - At the user's request the Claude artifact copy of FCC was deleted (it held no data) and the `artifact/` build folder and `.vercelignore` were removed. GitHub Pages (main) and Vercel (backup) are unchanged.
 

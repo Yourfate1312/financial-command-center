@@ -120,6 +120,14 @@
     transition: border-color 0.15s;
   }
   .field input:focus { border-color: var(--amber); }
+  #ub-panel table input, #ub-panel table select { width: 130px; background: var(--bg); border: 1px solid var(--border); color: var(--text); font-family: var(--font-mono); font-size: 13px; padding: 7px 8px; text-align: right; }
+  #ub-panel table select { width: 120px; text-align: left; }
+  #ub-panel table input:focus, #ub-panel table select:focus { outline: none; border-color: var(--amber); }
+  #ub-panel table input.changed, #ub-panel table select.changed { border-color: var(--amber); }
+  .nwh-row { cursor: pointer; }
+  .nwh-row:hover td { background: rgba(255,176,32,0.04); }
+  .nwh-detail td { background: var(--panel-2); font-size: 12px; }
+  body.simple-mode .sm-hide { display: none !important; }
   #ob-panel table input, #ob-panel table select { width: 130px; background: var(--bg); border: 1px solid var(--border); color: var(--text); font-family: var(--font-mono); font-size: 13px; padding: 7px 8px; text-align: right; }
   #ob-panel table select { width: 140px; text-align: left; }
   #ob-panel table input:focus, #ob-panel table select:focus { outline: none; border-color: var(--amber); }
@@ -595,6 +603,8 @@
     <div class="sidebar">
       <div class="sidebar-label">Modules</div>
       <div class="nav-item active" data-page="dashboard">Dashboard</div>
+      <div class="nav-item" data-page="update">Update Balances</div>
+      <div class="nav-item" data-page="nwhistory">Net Worth History</div>
       <div class="nav-item" data-page="accounts">Accounts</div>
       <div class="nav-item" data-page="transactions">Transactions</div>
       <div class="nav-item" data-page="loans">Debtors &amp; Creditors</div>
@@ -633,23 +643,24 @@
             <div class="label">Net Worth</div>
             <div class="value amber" id="dash-net-worth">—</div>
             <div class="sub">Banks + Cash + Activity Capitals + Investments + Debtors − Creditors − CC − EMI Outstanding</div>
+            <div class="sub" id="dash-nw-updated" style="color:var(--amber);"></div>
           </div>
           <div class="summary-cell">
             <div class="label">Liquidity</div>
             <div class="value" id="dash-liquidity" style="color:var(--green);">—</div>
             <div class="sub">Bank + Cash only</div>
           </div>
-          <div class="summary-cell">
+          <div class="summary-cell sm-hide">
             <div class="label">This Month Income</div>
             <div class="value" id="dash-income" style="color: var(--green);">—</div>
             <div class="sub" id="dash-income-sub">—</div>
           </div>
-          <div class="summary-cell">
+          <div class="summary-cell sm-hide">
             <div class="label">This Month Expenses</div>
             <div class="value" id="dash-expense" style="color: var(--red);">—</div>
             <div class="sub" id="dash-expense-sub">—</div>
           </div>
-          <div class="summary-cell">
+          <div class="summary-cell sm-hide">
             <div class="label">Net Cash Flow</div>
             <div class="value" id="dash-cashflow">—</div>
             <div class="sub">Income − Expenses (personal only)</div>
@@ -661,8 +672,8 @@
         <div id="dash-insights"></div>
 
         <!-- LAYER 2: CAPITAL ALLOCATION -->
-        <div class="section-title">Capital Allocation</div>
-        <div class="summary-row" id="dash-capital-row">
+        <div class="section-title sm-hide">Capital Allocation</div>
+        <div class="summary-row sm-hide" id="dash-capital-row">
           <div class="summary-cell">
             <div class="label">Trading</div>
             <div class="value" id="dash-cap-trading">—</div>
@@ -691,8 +702,8 @@
         </div>
 
         <!-- LAYER 3: ACTIVITY PERFORMANCE -->
-        <div class="section-title">Activity Performance (All-time P&L)</div>
-        <div class="summary-row">
+        <div class="section-title sm-hide">Activity Performance (All-time P&L)</div>
+        <div class="summary-row sm-hide">
           <div class="summary-cell">
             <div class="label">Trading P&L</div>
             <div class="value" id="dash-trading-pl">—</div>
@@ -746,16 +757,16 @@
         </div>
 
         <!-- PERSONAL MONTHLY TREND -->
-        <div class="section-title">6-Month Personal Cash Flow</div>
-        <div id="dash-monthly-trend"></div>
+        <div class="section-title sm-hide">6-Month Personal Cash Flow</div>
+        <div id="dash-monthly-trend" class="sm-hide"></div>
 
         <!-- TOP EXPENSE CATEGORIES -->
-        <div class="section-title">Top Expense Categories (This Month)</div>
-        <div id="dash-top-categories"><div class="loading-state">Loading…</div></div>
+        <div class="section-title sm-hide">Top Expense Categories (This Month)</div>
+        <div id="dash-top-categories" class="sm-hide"><div class="loading-state">Loading…</div></div>
 
         <!-- RECENT ACTIVITY -->
-        <div class="section-title">Recent Activity</div>
-        <div id="dash-recent"><div class="loading-state">Loading…</div></div>
+        <div class="section-title sm-hide">Recent Activity</div>
+        <div id="dash-recent" class="sm-hide"><div class="loading-state">Loading…</div></div>
       </div>
 
       <div id="page-accounts" class="page" style="display:none;">
@@ -1877,6 +1888,16 @@
         <div id="doc-list"><div class="loading-state">Loading…</div></div>
       </div>
 
+      <div id="page-update" class="page" style="display:none;">
+        <div class="section-title">Update Balances</div>
+        <div class="txn-form" id="ub-panel"><div class="loading-state">Loading…</div></div>
+      </div>
+
+      <div id="page-nwhistory" class="page" style="display:none;">
+        <div class="section-title">Net Worth History</div>
+        <div id="nwh-panel"><div class="loading-state">Loading…</div></div>
+      </div>
+
       <div id="page-settings" class="page" style="display:none;">
         <div class="section-title">Account</div>
         <div class="txn-form" style="margin-bottom:20px;">
@@ -1907,6 +1928,16 @@
           <div class="login-error" id="password-success" style="color:var(--green); display:none;"></div>
         </form>
 
+        <div class="section-title">Menu</div>
+        <div class="txn-form" style="margin-bottom:20px;">
+          <div class="ledger-hint" style="margin:0 0 10px;"><strong>Simple</strong> shows only what Net Worth needs: Dashboard, Update Balances, Net Worth History, Accounts, Debtors &amp; Creditors, Stake, Credit Cards, Settings. <strong>Full</strong> shows every page. Nothing is deleted either way.</div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button type="button" class="btn-ghost" id="sm-simple" style="width:auto; padding:9px 18px;">Simple</button>
+            <button type="button" class="btn-ghost" id="sm-full" style="width:auto; padding:9px 18px;">Full</button>
+          </div>
+          <div class="login-error" id="sm-error"></div>
+        </div>
+
         <div class="section-title">Books Start / Opening Balances</div>
         <div class="txn-form" style="margin-bottom:20px;" id="ob-panel"><div class="loading-state">Loading…</div></div>
 
@@ -1919,7 +1950,7 @@
         <div id="backup-progress" style="display:none; margin-top:10px; font-size:11px; color:var(--text-dim);"></div>
         <div id="backup-result" style="display:none; margin-top:10px;"></div>
         <p style="font-size:11px; color:var(--text-dim); margin-top:14px;">
-          Exports all 22 tables as a single JSON file downloaded to your device. The file is your only backup — store it in Google Drive, email it to yourself, or keep it in a safe folder. Financial data only; no passwords or API keys are included.<br><br>
+          Exports all 23 tables as a single JSON file downloaded to your device. The file is your only backup — store it in Google Drive, email it to yourself, or keep it in a safe folder. Financial data only; no passwords or API keys are included.<br><br>
           <strong style="color:var(--amber);">Note on Documents table:</strong> Documents only stores names and links (e.g. Google Drive URLs). The actual files referenced are NOT downloaded — those remain wherever you stored them externally.<br><br>
           <strong style="color:var(--amber);">Note on Authentication:</strong> Your login password is managed by Supabase Auth and is NOT included in this backup. If you lose access, you must recreate your account — your financial data can then be re-imported.
         </p>
@@ -2334,8 +2365,10 @@
 
   async function loadBooksStart() {
     const { data: { user } } = await sb.auth.getUser();
-    const { data, error } = await sb.from('profiles').select('books_start').eq('id', user.id).maybeSingle();
+    const { data, error } = await sb.from('profiles').select('*').eq('id', user.id).maybeSingle();
     BOOKS_START = (!error && data && data.books_start) || null;
+    SIMPLE_MODE = !error && data && 'simple_mode' in data ? !!data.simple_mode : false;
+    applySimpleMode();
     // Date pickers: nothing before books start
     ['txn-date', 'bet-date', 'su-date', 'sp-date', 'trade-sell-date', 'crypto-trade-sell-date', 'cc-stmt-date', 'lot-date', 'recon-date', 'loan-opening-date']
       .forEach(id => { const el = document.getElementById(id); if (el) { if (BOOKS_START) el.min = BOOKS_START; else el.removeAttribute('min'); } });
@@ -2528,6 +2561,9 @@
     const { error } = await sb.rpc('apply_opening_reset', { p_books_start: date, p_lines: lines, p_note: 'Opening balances' });
     btn.disabled = false;
     if (error) return fail(error.message);
+    // First point on the Net Worth History chart (needs Migration 030; skipped quietly without it)
+    const ex = await nwExtras();
+    await sb.rpc('take_net_worth_snapshot', { p_as_of: date, p_source: 'opening', p_investments: ex.investments, p_emi_outstanding: ex.emiOutstanding, p_note: 'Opening balances' });
     await obReloadEverything();
   }
 
@@ -2536,6 +2572,259 @@
     await loadOpeningBalances();
     await loadAccounts(); await loadAllAccountsForDropdown(); await loadTransactions(); await loadLoans();
     await loadSharedAccountUpdate(); await loadCreditCards(); await loadDashboard();
+    await loadUpdateBalances(); await loadNwHistory();
+  }
+
+  // ---------- UPDATE BALANCES + NET WORTH HISTORY (Migration 030) ----------
+  let SIMPLE_MODE = false;
+  const SIMPLE_PAGES = ['dashboard', 'update', 'nwhistory', 'accounts', 'loans', 'stake', 'creditcards', 'settings'];
+
+  function applySimpleMode() {
+    document.body.classList.toggle('simple-mode', SIMPLE_MODE);
+    document.querySelectorAll('.nav-item[data-page]').forEach(n => {
+      n.style.display = SIMPLE_MODE && !SIMPLE_PAGES.includes(n.dataset.page) ? 'none' : '';
+    });
+    const tabs = document.querySelectorAll('#mobile-tabbar button[data-tab]');
+    const second = document.querySelector('#mobile-tabbar button:nth-child(2)');
+    if (second) {
+      second.dataset.tab = SIMPLE_MODE ? 'nwhistory' : 'transactions';
+      second.innerHTML = SIMPLE_MODE ? '<span class="ico">◔</span>History' : '<span class="ico">⇅</span>Txns';
+    }
+    const add = document.querySelector('#mobile-tabbar button[data-tab="add"]');
+    if (add) add.setAttribute('aria-label', SIMPLE_MODE ? 'Update balances' : 'Add transaction');
+    const sBtn = document.getElementById('sm-simple'), fBtn = document.getElementById('sm-full');
+    if (sBtn && fBtn) {
+      sBtn.className = SIMPLE_MODE ? 'btn-primary' : 'btn-ghost';
+      fBtn.className = SIMPLE_MODE ? 'btn-ghost' : 'btn-primary';
+    }
+  }
+  async function setSimpleMode(on) {
+    const err = document.getElementById('sm-error'); err.style.display = 'none';
+    const { data: { user } } = await sb.auth.getUser();
+    const { error } = await sb.from('profiles').update({ simple_mode: on }).eq('id', user.id);
+    if (error) { err.textContent = /simple_mode/.test(error.message) ? 'Run Migration 030 in Supabase first.' : error.message; err.style.display = 'block'; return; }
+    SIMPLE_MODE = on; applySimpleMode();
+  }
+  document.getElementById('sm-simple').addEventListener('click', () => setSimpleMode(true));
+  document.getElementById('sm-full').addEventListener('click', () => setSimpleMode(false));
+
+  // Investments value: market value where a price is set, else cost (same rule as the dashboard)
+  function nwInvestmentsTotal(holdings, lots, sales) {
+    const price = {}; (holdings || []).forEach(h => { price[h.id] = h.current_price; });
+    return Object.keys(price).reduce((sum, id) => {
+      const L = (lots || []).filter(l => l.investment_id === id), S = (sales || []).filter(x => x.investment_id === id);
+      const cost = L.reduce((s, l) => s + Number(l.quantity) * Number(l.price_per_unit), 0) - S.reduce((s, x) => s + Number(x.cost_basis_removed), 0);
+      const qty = L.reduce((s, l) => s + Number(l.quantity), 0) - S.reduce((s, x) => s + Number(x.quantity_sold || 0), 0);
+      const p = price[id];
+      return sum + (p !== null && p !== undefined ? qty * Number(p) : cost);
+    }, 0);
+  }
+  // The two Net Worth parts that Update Balances does not touch
+  async function nwExtras() {
+    const [{ data: h }, { data: l }, { data: s }, { data: e }, { data: p }, { data: c }] = await Promise.all([
+      sb.from('investments').select('id, current_price').eq('uses_lot_tracking', true),
+      sb.from('investment_lots').select('investment_id, quantity, price_per_unit'),
+      sb.from('investment_sales').select('investment_id, quantity_sold, cost_basis_removed'),
+      sb.from('emi_schedule').select('emi_plan_id, principal_component, interest_component, gst_component').eq('payment_status', 'pending'),
+      sb.from('emi_plans').select('id, credit_card_account_id'),
+      sb.from('cc_statements').select('account_id, statement_date')
+    ]);
+    const emi = emiEngineRows(e, p, c).reduce((x, r) => x + Number(r.principal_component), 0);
+    return { investments: Math.round(nwInvestmentsTotal(h, l, s) * 100) / 100, emiOutstanding: Math.round(emi * 100) / 100 };
+  }
+
+  const ubState = { accounts: [], loans: [], extras: { investments: 0, emiOutstanding: 0 } };
+  const ubVal = (id) => { const el = document.getElementById(id); return el && el.value.trim() !== '' ? Number(el.value) : null; };
+
+  async function loadUpdateBalances() {
+    const panel = document.getElementById('ub-panel'); if (!panel) return;
+    if (!BOOKS_START) {
+      panel.innerHTML = `<div class="ledger-hint" style="margin:0;">Save your opening balances first: <strong>Settings → Books Start / Opening Balances</strong>. After that, this is where you keep every balance up to date.</div>`;
+      return;
+    }
+    const [{ data: accs }, { data: loans }, extras] = await Promise.all([
+      sb.from('accounts').select('*').order('name'),
+      sb.from('loans').select('*').eq('is_closed', false).order('counterparty'),
+      nwExtras()
+    ]);
+    ubState.accounts = accs || []; ubState.loans = loans || []; ubState.extras = extras;
+    const banks = ubState.accounts.filter(a => a.type !== 'credit_card'), cards = ubState.accounts.filter(a => a.type === 'credit_card');
+    const signed = (l) => l.type === 'debtor' ? Number(l.balance) : -Number(l.balance);
+    const inp = (id, ph, extra = '') => `<input type="number" step="0.01" id="${id}" placeholder="${ph}" oninput="ubRecalc()" ${extra}>`;
+    const row = (cells) => `<tr>${cells.map(c => `<td${c.num ? ' class="num"' : ''}>${c.v}</td>`).join('')}</tr>`;
+    const maxDate = todayISO();
+    panel.innerHTML = `
+      <div class="ledger-hint" style="margin:0 0 12px;">Type today's <strong>actual</strong> figure only where it changed. Empty boxes stay as they are. One Save updates everything together and adds a point to Net Worth History.</div>
+      <div class="txn-form-grid" style="margin-bottom:10px;"><div class="field"><label for="ub-date">As of</label><input type="date" id="ub-date" value="${maxDate}" min="${BOOKS_START}" max="${maxDate}"></div></div>
+
+      <div style="margin:6px 0; font-size:12px;"><strong>Accounts</strong></div>
+      <div class="ledger-scroll"><table class="ledger-table" style="min-width:520px;"><thead><tr><th>Account</th><th class="num">FCC now</th><th class="num">Actual</th><th class="num">Change</th></tr></thead>
+        <tbody>${banks.map(a => row([{ v: escHTML(a.name) + (a.include_in_net_worth ? '' : ' <span class="ledger-hint" style="margin:0;">(not in NW)</span>') + (a.is_pool ? '<div class="ledger-hint" style="margin:2px 0 0;">Whole change counts as your win / loss. Use the Stake page if others\' money changed.</div>' : '') },
+          { v: fmtINR2(a.balance), num: 1 }, { v: inp(`ub-acc-${a.id}`, Number(a.balance)), num: 1 }, { v: `<span id="ub-d-acc-${a.id}"></span>`, num: 1 }])).join('')}</tbody></table></div>
+
+      ${cards.length ? `<div style="margin:14px 0 6px; font-size:12px;"><strong>Credit cards</strong> <span class="ledger-hint" style="margin:0;">— saved as a statement dated "As of"</span></div>
+      <div class="ledger-scroll"><table class="ledger-table" style="min-width:620px;"><thead><tr><th>Card</th><th class="num">FCC now (non-EMI · EMI)</th><th class="num">Non-EMI actual</th><th class="num">Future EMI actual</th></tr></thead>
+        <tbody>${cards.map(c => row([{ v: escHTML(c.name) }, { v: `${fmtINR2(c.balance)} · ${fmtINR2(c.emi_liability || 0)}`, num: 1 },
+          { v: inp(`ub-cc-${c.id}`, Number(c.balance), 'min="0"'), num: 1 }, { v: inp(`ub-emi-${c.id}`, Number(c.emi_liability || 0), 'min="0"'), num: 1 }])).join('')}</tbody></table></div>` : ''}
+
+      ${ubState.loans.length ? `<div style="margin:14px 0 6px; font-size:12px;"><strong>Debtors &amp; Creditors</strong> <span class="ledger-hint" style="margin:0;">— the difference is added to their ledger</span></div>
+      <div class="ledger-scroll"><table class="ledger-table" style="min-width:560px;"><thead><tr><th>Person</th><th class="num">FCC now</th><th class="num">Actual</th><th>Side</th></tr></thead>
+        <tbody>${ubState.loans.map(l => { const v = signed(l); return row([{ v: escHTML(l.counterparty) }, { v: fmtDrCr(v), num: 1 },
+          { v: inp(`ub-ln-${l.id}`, Math.abs(v), 'min="0"'), num: 1 },
+          { v: `<select id="ub-side-${l.id}" onchange="ubRecalc()"><option value="Dr" ${v >= 0 ? 'selected' : ''}>Dr · owes you</option><option value="Cr" ${v < 0 ? 'selected' : ''}>Cr · you owe</option></select>` }]); }).join('')}</tbody></table></div>` : ''}
+
+      <div class="summary-row" style="margin:16px 0 12px;">
+        <div class="summary-cell"><div class="label">Net Worth now</div><div class="value" id="ub-nw-now">—</div></div>
+        <div class="summary-cell"><div class="label">Net Worth after</div><div class="value amber" id="ub-nw-new">—</div><div class="sub" id="ub-nw-delta">—</div></div>
+        <div class="summary-cell"><div class="label">Changes</div><div class="value" id="ub-changed">0</div><div class="sub">Everything else stays</div></div>
+      </div>
+      <button type="button" class="btn-primary" id="ub-save" style="width:auto; padding:11px 28px;">Save all</button>
+      <div class="login-error" id="ub-error"></div>`;
+    document.getElementById('ub-save').addEventListener('click', ubSave);
+    ubRecalc();
+  }
+
+  function ubCollect() {
+    const lines = [], changed = []; let nwNow = 0, nwNew = 0;
+    const signed = (l) => l.type === 'debtor' ? Number(l.balance) : -Number(l.balance);
+    ubState.accounts.forEach(a => {
+      if (a.type === 'credit_card') {
+        const ob = Number(a.balance), oe = Number(a.emi_liability || 0);
+        const nb = ubVal(`ub-cc-${a.id}`) ?? ob, ne = ubVal(`ub-emi-${a.id}`) ?? oe;
+        if (a.include_in_net_worth) { nwNow -= ob + oe; nwNew -= nb + ne; }
+        if (nb !== ob || ne !== oe) { lines.push({ entity: 'card', id: a.id, value: nb, extra: ne }); changed.push(`${a.name}: ${fmtINR2(ob)} + EMI ${fmtINR2(oe)} → ${fmtINR2(nb)} + EMI ${fmtINR2(ne)}`); }
+        ['cc', 'emi'].forEach(k => { const el = document.getElementById(`ub-${k}-${a.id}`); if (el) el.classList.toggle('changed', el.value.trim() !== ''); });
+      } else {
+        const ob = Number(a.balance), nb = ubVal(`ub-acc-${a.id}`) ?? ob;
+        if (a.include_in_net_worth) { nwNow += ob; nwNew += nb; }
+        const d = document.getElementById(`ub-d-acc-${a.id}`);
+        if (d) { d.textContent = nb !== ob ? suFmtSigned(nb - ob) : ''; d.style.color = nb > ob ? 'var(--green)' : 'var(--red)'; }
+        const el = document.getElementById(`ub-acc-${a.id}`); if (el) el.classList.toggle('changed', nb !== ob);
+        if (nb !== ob) { lines.push({ entity: 'account', id: a.id, value: nb }); changed.push(`${a.name}: ${fmtINR2(ob)} → ${fmtINR2(nb)}`); }
+      }
+    });
+    ubState.loans.forEach(l => {
+      const o = signed(l), amt = ubVal(`ub-ln-${l.id}`), sideEl = document.getElementById(`ub-side-${l.id}`);
+      const side = sideEl ? sideEl.value : (o < 0 ? 'Cr' : 'Dr');
+      const sideChanged = side !== (o < 0 ? 'Cr' : 'Dr');
+      const v = amt === null ? (sideChanged ? -o : o) : (side === 'Cr' ? -amt : amt);
+      nwNow += o; nwNew += v;
+      const el = document.getElementById(`ub-ln-${l.id}`); if (el) el.classList.toggle('changed', v !== o);
+      if (sideEl) sideEl.classList.toggle('changed', sideChanged);
+      if (v !== o) { lines.push({ entity: 'loan', id: l.id, value: v }); changed.push(`${l.counterparty}: ${fmtDrCr(o)} → ${fmtDrCr(v)}`); }
+    });
+    const ex = ubState.extras.investments - ubState.extras.emiOutstanding;
+    return { lines, changed, nwNow: nwNow + ex, nwNew: nwNew + ex };
+  }
+
+  window.ubRecalc = function () {
+    if (!document.getElementById('ub-nw-now')) return;
+    const { nwNow, nwNew, changed } = ubCollect();
+    document.getElementById('ub-nw-now').textContent = fmtINR2(nwNow);
+    document.getElementById('ub-nw-new').textContent = fmtINR2(nwNew);
+    const d = Math.round((nwNew - nwNow) * 100) / 100, el = document.getElementById('ub-nw-delta');
+    el.textContent = d === 0 ? 'No change' : `Δ ${suFmtSigned(d)}`; el.style.color = d > 0 ? 'var(--green)' : d < 0 ? 'var(--red)' : '';
+    document.getElementById('ub-changed').textContent = changed.length;
+  };
+
+  async function ubSave() {
+    const err = document.getElementById('ub-error'); err.style.display = 'none';
+    const fail = (m) => { err.textContent = m; err.style.display = 'block'; };
+    const date = document.getElementById('ub-date').value;
+    if (!date) return fail('Pick the date.');
+    const { lines, changed, nwNow, nwNew } = ubCollect();
+    if (!lines.length) return fail('Nothing changed — type at least one new figure.');
+    for (const ln of lines) if (isNaN(ln.value) || (ln.extra !== undefined && isNaN(ln.extra))) return fail('Every changed box needs a number.');
+    if (!confirm(`Update balances as of ${fmtDayMon(date)}?\n\n${changed.join('\n')}\n\nNet Worth: ${fmtINR2(nwNow)} → ${fmtINR2(nwNew)}`)) return;
+    const btn = document.getElementById('ub-save'); btn.disabled = true;
+    const { error } = await sb.rpc('apply_balance_snapshot', { p_date: date, p_lines: lines, p_investments: ubState.extras.investments, p_emi_outstanding: ubState.extras.emiOutstanding, p_note: null });
+    btn.disabled = false;
+    if (error) return fail(/apply_balance_snapshot/.test(error.message) ? 'Run Migration 030 in Supabase first.' : error.message);
+    await loadAccounts(); await loadLoans(); await loadSharedAccountUpdate(); await loadCreditCards(); await loadDashboard();
+    await loadUpdateBalances(); await loadNwHistory();
+    goToPage('nwhistory');
+  }
+
+  async function loadNwHistory() {
+    const panel = document.getElementById('nwh-panel'); if (!panel) return;
+    const { data, error } = await sb.from('net_worth_snapshots').select('*').order('as_of').order('created_at');
+    if (error) { panel.innerHTML = `<div class="ledger-hint" style="margin:0;">Run Migration 030 in Supabase to start Net Worth History.</div>`; return; }
+    const snaps = data || [];
+    const takeBtn = `<button type="button" class="btn-ghost" id="nwh-take" style="width:auto; padding:9px 18px;">Record today's Net Worth</button>`;
+    if (!snaps.length) {
+      panel.innerHTML = `<div class="ledger-hint" style="margin:0 0 12px;">No points yet. The first one is saved with your opening balances; every Update Balances save adds another.</div>${BOOKS_START ? takeBtn : ''}`;
+      if (BOOKS_START) document.getElementById('nwh-take').addEventListener('click', nwhTake);
+      return;
+    }
+    // latest point per date for the chart
+    const byDate = new Map(); snaps.forEach(s => byDate.set(s.as_of, s));
+    const pts = [...byDate.values()];
+    const first = pts[0], last = pts[pts.length - 1];
+    const delta = Number(last.net_worth) - Number(first.net_worth);
+    const src = { update: 'Update', opening: 'Opening', manual: 'Recorded' };
+    const rows = [...snaps].reverse();
+    panel.innerHTML = `
+      <div class="summary-row" style="margin-bottom:14px;">
+        <div class="summary-cell"><div class="label">Net Worth</div><div class="value amber">${fmtINR2(last.net_worth)}</div><div class="sub">as of ${fmtDayMon(last.as_of)}</div></div>
+        <div class="summary-cell"><div class="label">Since ${fmtDayMon(first.as_of)}</div><div class="value" style="color:${delta >= 0 ? 'var(--green)' : 'var(--red)'};">${suFmtSigned(delta)}</div><div class="sub">${pts.length} point${pts.length === 1 ? '' : 's'}</div></div>
+      </div>
+      <div id="nwh-chart" style="position:relative; height:220px; border:1px solid var(--border); background:var(--panel); margin-bottom:14px;"></div>
+      <div class="ledger-scroll"><table class="ledger-table" style="min-width:640px;">
+        <thead><tr><th>Date</th><th class="num">Net Worth</th><th class="num">Change</th><th class="num">Accounts &amp; cards</th><th class="num">Debtors</th><th class="num">Creditors</th><th>Type</th></tr></thead>
+        <tbody>${rows.map((s, i) => {
+          const prev = rows[i + 1]; const ch = prev ? Number(s.net_worth) - Number(prev.net_worth) : null;
+          return `<tr class="nwh-row" data-id="${s.id}"><td>${fmtDayMon(s.as_of)}</td><td class="num">${fmtINR2(s.net_worth)}</td>
+            <td class="num" style="color:${ch === null ? '' : ch >= 0 ? 'var(--green)' : 'var(--red)'};">${ch === null ? '—' : suFmtSigned(ch)}</td>
+            <td class="num">${fmtINR2(s.accounts_total)}</td><td class="num">${fmtINR2(s.debtors)}</td><td class="num">${fmtINR2(s.creditors)}</td><td>${src[s.source] || s.source}</td></tr>
+            <tr class="nwh-detail" id="nwh-d-${s.id}" style="display:none;"><td colspan="7">${nwhDetail(s)}</td></tr>`;
+        }).join('')}</tbody></table></div>
+      <div style="margin-top:12px;">${takeBtn}</div>
+      <div class="ledger-hint" style="margin:6px 0 0;">Tap a row to see every balance on that date.</div>`;
+    panel.querySelectorAll('.nwh-row').forEach(r => r.addEventListener('click', () => {
+      const d = document.getElementById('nwh-d-' + r.dataset.id); d.style.display = d.style.display === 'none' ? '' : 'none';
+    }));
+    document.getElementById('nwh-take').addEventListener('click', nwhTake);
+    const chart = document.getElementById('nwh-chart');
+    const draw = () => {
+      const W = chart.clientWidth, H = chart.clientHeight, pad = 14, padL = 8;
+      if (!W) return;
+      const vals = pts.map(p => Number(p.net_worth));
+      let lo = Math.min(...vals), hi = Math.max(...vals); if (hi === lo) { hi += 1; lo -= 1; }
+      const x = (i) => pts.length === 1 ? W / 2 : padL + i * (W - padL - pad) / (pts.length - 1);
+      const y = (v) => pad + (hi - v) * (H - 2 * pad - 14) / (hi - lo);
+      const poly = pts.map((p, i) => `${x(i).toFixed(1)},${y(Number(p.net_worth)).toFixed(1)}`).join(' ');
+      chart.innerHTML = `<svg width="${W}" height="${H}" style="position:absolute; inset:0;">
+        <polyline points="${poly}" fill="none" stroke="var(--amber)" stroke-width="2"/>
+        ${pts.map((p, i) => `<circle cx="${x(i).toFixed(1)}" cy="${y(Number(p.net_worth)).toFixed(1)}" r="3.5" fill="var(--amber)"><title>${fmtDayMon(p.as_of)}: ${fmtINR2(p.net_worth)}</title></circle>`).join('')}
+        <text x="${padL}" y="${H - 4}" fill="var(--text-dim)" font-size="11" font-family="var(--font-mono)">${fmtDayMon(first.as_of)}</text>
+        ${pts.length > 1 ? `<text x="${W - pad}" y="${H - 4}" fill="var(--text-dim)" font-size="11" font-family="var(--font-mono)" text-anchor="end">${fmtDayMon(last.as_of)}</text>` : ''}
+      </svg>`;
+    };
+    if (window.__nwhRO) window.__nwhRO.disconnect();
+    window.__nwhRO = new ResizeObserver(draw); window.__nwhRO.observe(chart);
+    draw();
+  }
+
+  function nwhDetail(s) {
+    const lines = Array.isArray(s.lines) ? s.lines : [], changes = Array.isArray(s.changes) ? s.changes : [];
+    const acc = lines.filter(l => l.kind === 'account'), cards = lines.filter(l => l.kind === 'card'), ppl = lines.filter(l => l.kind === 'loan');
+    const li = (t) => `<div style="display:flex; justify-content:space-between; gap:12px; padding:2px 0;">${t}</div>`;
+    return `
+      ${changes.length ? `<div style="margin-bottom:8px;"><strong>Changed:</strong> ${changes.map(c => escHTML(c.label) + ' ' + (c.kind === 'loan' ? fmtDrCr(Number(c.old)) + ' → ' + fmtDrCr(Number(c.new)) : fmtINR2(c.old) + ' → ' + fmtINR2(c.new)) + (c.kind === 'card' ? ` (EMI ${fmtINR2(c.old_emi)} → ${fmtINR2(c.new_emi)})` : '')).join(' · ')}</div>` : ''}
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:4px 24px;">
+        ${acc.map(a => li(`<span>${escHTML(a.label)}${a.in_nw ? '' : ' (not in NW)'}</span><span>${fmtINR2(a.balance)}</span>`)).join('')}
+        ${cards.map(c => li(`<span>${escHTML(c.label)}</span><span>−${fmtINR2(Number(c.balance) + Number(c.emi || 0))}</span>`)).join('')}
+        ${ppl.map(p => li(`<span>${escHTML(p.label)}</span><span>${fmtDrCr(p.type === 'debtor' ? Number(p.balance) : -Number(p.balance))}</span>`)).join('')}
+        ${Number(s.investments) ? li(`<span>Investments</span><span>${fmtINR2(s.investments)}</span>`) : ''}
+        ${Number(s.emi_outstanding) ? li(`<span>EMI outstanding</span><span>−${fmtINR2(s.emi_outstanding)}</span>`) : ''}
+      </div>`;
+  }
+
+  async function nwhTake() {
+    const ex = await nwExtras();
+    const { error } = await sb.rpc('take_net_worth_snapshot', { p_as_of: todayISO(), p_source: 'manual', p_investments: ex.investments, p_emi_outstanding: ex.emiOutstanding, p_note: null });
+    if (error) { alert(error.message); return; }
+    await loadNwHistory(); await loadDashboard();
   }
 
   async function enterApp() {
@@ -2555,6 +2844,8 @@
     await loadBets();
     await loadSharedAccountUpdate();
     await loadOpeningBalances();
+    await loadUpdateBalances();
+    await loadNwHistory();
     await loadTrades();
     await loadCryptoTrades();
     await loadCapitalFlow('trading', 'trade');
@@ -5429,20 +5720,20 @@
       'investments', 'investment_lots', 'investment_sales', 'loans', 'loan_entries',
       'emi_plans', 'emi_schedule', 'rewards', 'goals', 'documents', 'account_reconciliations',
       'cc_statements', 'balance_updates', 'pool_openings',
-      'opening_resets', 'opening_reset_lines'
+      'opening_resets', 'opening_reset_lines', 'net_worth_snapshots'
     ];
 
     const exportedAt = new Date().toISOString();
     const backup = {
       metadata: {
         backup_version: '2.0',
-        schema_version: 'migration_029',
+        schema_version: 'migration_030',
         exported_at: exportedAt,
         table_count: TABLES.length,
         notes: [
           'documents table contains metadata/links only — actual files are NOT backed up',
           'auth.users credentials are NOT included — login must be recreated separately',
-          'Restore in dependency order: profiles → accounts → investments → investment_lots → investment_sales → transactions → loans → loan_entries → bets → trades → crypto_trades → emi_plans → emi_schedule → rewards → goals → documents → account_reconciliations → cc_statements → balance_updates → pool_openings → opening_resets → opening_reset_lines (history only — insert as-is, do NOT re-run apply_balance_update)',
+          'Restore in dependency order: profiles → accounts → investments → investment_lots → investment_sales → transactions → loans → loan_entries → bets → trades → crypto_trades → emi_plans → emi_schedule → rewards → goals → documents → account_reconciliations → cc_statements → balance_updates → pool_openings → opening_resets → opening_reset_lines → net_worth_snapshots (history only — insert as-is, do NOT re-run apply_balance_update)',
           'cc_statements: restore with SET session_replication_role = replica (its trigger would otherwise overwrite card balances with older statements)',
           'loans.balance/type and loan-linked transactions are trigger-managed: restore with SET session_replication_role = replica so restored rows are inserted as-is (otherwise loan_entries would create duplicate bank transactions)'
         ]
@@ -5739,7 +6030,7 @@
       sb.from('loans').select('type, balance').eq('is_closed', false),
       sb.from('investments').select('id, current_price').eq('uses_lot_tracking', true),
       sb.from('investment_lots').select('investment_id, quantity, price_per_unit'),
-      sb.from('investment_sales').select('investment_id, cost_basis_removed, realized_pl'),
+      sb.from('investment_sales').select('investment_id, quantity_sold, cost_basis_removed, realized_pl'),
       sb.from('emi_schedule').select('emi_plan_id, principal_component, interest_component, gst_component').eq('payment_status', 'pending'),
       sb.from('transactions').select('*, accounts!transactions_account_id_fkey(name), to_account:accounts!transactions_to_account_id_fkey(name)').gte('txn_date', booksFrom()).order('txn_date', { ascending: false }).order('created_at', { ascending: false }),
       sb.from('bets').select('*'),
@@ -5773,18 +6064,7 @@
       if (!salesByHolding[s.investment_id]) salesByHolding[s.investment_id] = [];
       salesByHolding[s.investment_id].push(s);
     });
-    const investmentsTotal = Object.keys(holdingMap).reduce((sum, id) => {
-      const lots = lotsByHolding[id] || [];
-      const sales = salesByHolding[id] || [];
-      const boughtCost = lots.reduce((s, l) => s + Number(l.quantity) * Number(l.price_per_unit), 0);
-      const soldCost = sales.reduce((s, sale) => s + Number(sale.cost_basis_removed), 0);
-      const remainingCost = boughtCost - soldCost;
-      const boughtQty = lots.reduce((s, l) => s + Number(l.quantity), 0);
-      const soldQty = sales.reduce((s, sale) => s + Number(sale.quantity_sold || 0), 0);
-      const remainingQty = boughtQty - soldQty;
-      const price = holdingMap[id];
-      return sum + (price !== null && price !== undefined ? remainingQty * Number(price) : remainingCost);
-    }, 0);
+    const investmentsTotal = nwInvestmentsTotal(allHoldings, allLots, allSalesData);
     const emiOutstandingTotal = (emiPending || []).reduce((s, r) => s + Number(r.principal_component), 0);
     const netWorth = accountsTotal + debtorsTotal - creditorsTotal + investmentsTotal - emiOutstandingTotal;
 
@@ -5859,6 +6139,11 @@
     }
 
     document.getElementById('dash-net-worth').textContent = fmtINR(netWorth);
+    (async () => {
+      const el = document.getElementById('dash-nw-updated'); if (!el) return;
+      const { data: snap, error: snapErr } = await sb.from('net_worth_snapshots').select('as_of, created_at').order('created_at', { ascending: false }).limit(1);
+      el.textContent = snapErr ? '' : (snap && snap[0] ? `Balances last updated ${fmtDayMon(snap[0].as_of)}` : 'No balance update yet');
+    })();
     document.getElementById('dash-liquidity').textContent = fmtINR(liquidity);
     document.getElementById('dash-income').textContent = fmtINR(incomeTotal);
     document.getElementById('dash-income-sub').textContent = `${monthIncome.length} entries`;
@@ -6084,6 +6369,7 @@
 
   // Quick add: open Transactions and put the cursor in the amount box
   function openQuickAdd() {
+    if (SIMPLE_MODE) { goToPage('update'); return; }
     goToPage('transactions');
     const form = document.getElementById('txn-form');
     setTimeout(() => {
