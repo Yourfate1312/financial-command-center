@@ -40,7 +40,7 @@ button,select,input{font:inherit;color:inherit}
 .nav{display:flex;gap:4px;flex-wrap:wrap}
 .nav a{padding:8px 10px;border-radius:8px;text-decoration:none;color:var(--mute);font-weight:500;font-size:14px}
 .nav a:hover{background:var(--panel);color:var(--ink)}.nav a[aria-current=page]{background:var(--acc);color:#fff}
-body[data-view] .dash{display:none}body:not([data-view]) .view{display:none}
+body[data-view] .dash{display:none}body:not([data-view]) .view{display:none}body[data-view=timeline] #stocks,body[data-view=stocks] #timeline{display:none}
 .srch{margin-left:auto;position:relative}
 .srch input{width:220px;max-width:60vw;height:38px;border:1px solid var(--line);border-radius:9px;background:var(--panel);padding:0 12px;font-size:16px}
 .sres{position:absolute;right:0;top:44px;width:280px;background:var(--bg);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 32px #0003;display:none;max-height:340px;overflow:auto}
@@ -119,7 +119,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:30px}
       <button class="play" id="play" aria-label="Play rotation history">▶ Play</button>
       <span class="wkl" id="wkl"></span>
     </div>
-    <div class="fig" id="fig"><svg id="rrgsvg" role="img" aria-label="Relative rotation graph of 42 sectors"></svg><div class="tip" id="tip"></div></div>
+    <div class="fig" id="fig"><svg id="rrgsvg" role="img" aria-label="Relative rotation graph of NSE sectors"></svg><div class="tip" id="tip"></div></div>
     <input type="range" id="wk" aria-label="Week" min="0" max="51" value="51">
     <div class="note">X: RS-Ratio (trend of relative strength). Y: RS-Momentum (its rate of change). 100 = in line with Nifty 500. Click a dot for detail; ← → step weeks, space plays.</div>
   </div>
@@ -177,7 +177,7 @@ tbody tr:hover{background:var(--panel)}
 </style>
 <section class="dash band" id="board" style="background:var(--panel)"><div class="wrap">
   <h2>Leaderboard</h2>
-  <div class="tblbar"><label class="mute" for="qf" style="font-size:13px">Quadrant</label><select id="qf"><option value="">All 42</option><option value="L">Leading</option><option value="I">Improving</option><option value="W">Weakening</option><option value="G">Lagging</option></select><span class="mute" style="font-size:12.5px">Click any column to sort. Returns are equal-weight sector baskets.</span></div>
+  <div class="tblbar"><label class="mute" for="qf" style="font-size:13px">Quadrant</label><select id="qf"><option value="" id="qfall">All sectors</option><option value="L">Leading</option><option value="I">Improving</option><option value="W">Weakening</option><option value="G">Lagging</option></select><span class="mute" style="font-size:12.5px">Click any column to sort. Returns are equal-weight sector baskets.</span></div>
   <div class="scroll" style="background:var(--bg);border:1px solid var(--line);border-radius:12px"><table id="tbl"><thead></thead><tbody></tbody></table></div>
 </div></section>
 
@@ -202,7 +202,7 @@ tbody tr:hover{background:var(--panel)}
   <div>
     <h2>Method</h2>
     <h3>Universe and baskets</h3>
-    <p id="univ">42 hand-built sector baskets of 5–12 liquid NSE stocks each. Each sector is an equal-weight basket rebuilt from daily total-return closes; single-day moves are capped at ±25% so a bad print cannot distort a basket. Benchmark: Nifty 500.</p>
+    <p id="univ">Loading universe…</p>
     <h3>RS-Ratio and RS-Momentum</h3>
     <p>Weekly closes (last trading day of each week). <code>RS = 100 × Sector / Nifty 500</code>. Trend: <code>R = EMA10(RS) / EMA30(RS) − 1</code>. Momentum: <code>M = R(t) − R(t−4 weeks)</code>. Each is divided by its own 2-year RMS and centred on 100 (<code>100 + 2·x/σ</code>), so a volatile sector like Renewables is judged against its own history instead of swamping the chart.</p>
     <h3>Rotation score</h3>
@@ -227,7 +227,7 @@ tbody tr:hover{background:var(--panel)}
     </svg>
     <p>Sectors typically turn clockwise. A sector jumping straight from Improving to Lagging, or Weakening back to Leading, is a hook worth a second look.</p>
     <h3>Limits</h3>
-    <ul><li>Weekly data: RRG is a positioning map, not a timing signal.</li><li>Baskets are equal-weight and small, so one stock can move a niche sector.</li><li>Personal research tool. Not investment advice; not SEBI-registered research.</li></ul>
+    <ul><li>Weekly data: RRG is a positioning map, not a timing signal.</li><li>Sector tags come from Yahoo Finance industry data plus manual curation; a few diversified companies are judgement calls.</li><li>Weights use total shares outstanding, not free float, so promoter-heavy companies weigh a little more than in official NSE indices.</li><li>Personal research tool. Not investment advice; not SEBI-registered research.</li></ul>
   </div>
 </div></section>
 
@@ -273,7 +273,7 @@ footer{padding:22px max(4vw,16px);font-size:12.5px;color:var(--mute);border-top:
 <section class="view band" id="stocks"><div class="wrap">
   <div class="vhead"><div><h2>Top stocks</h2><p class="mute" style="margin:6px 0 0" id="stsub"></p></div></div>
   <div class="chips" id="stchips"></div>
-  <div class="filters"><select id="stsec" aria-label="Sector"><option value="">All sectors</option></select><select id="stq" aria-label="Sector quadrant"><option value="">Any sector quadrant</option><option value="L">In Leading sectors</option><option value="I">In Improving sectors</option><option value="W">In Weakening sectors</option><option value="G">In Lagging sectors</option></select><input id="stf" type="search" placeholder="Filter stock" aria-label="Filter stock"><span class="mute" id="stn" style="font-size:13px"></span></div>
+  <div class="filters"><select id="stsec" aria-label="Sector"><option value="">All sectors</option></select><select id="stq" aria-label="Sector quadrant"><option value="">Any sector quadrant</option><option value="L">In Leading sectors</option><option value="I">In Improving sectors</option><option value="W">In Weakening sectors</option><option value="G">In Lagging sectors</option></select><select id="stsz" aria-label="Size"><option value="">All sizes</option><option value="L">Large cap (top 100)</option><option value="M">Mid cap (101–250)</option><option value="S">Small cap (251–500)</option><option value="X">Micro cap (501+)</option></select><input id="stf" type="search" placeholder="Filter stock" aria-label="Filter stock"><span class="mute" id="stn" style="font-size:13px"></span></div>
   <div class="scroll" style="margin-top:12px;border:1px solid var(--line);border-radius:12px"><table id="sttbl"><thead></thead><tbody></tbody></table></div>
   <button class="more" id="stmore" hidden>Show all</button>
   <p class="note">Sector = the stock's most specific basket. "RS 1M" = stock's 1-month return minus the Nifty 500's. Not a buy list: it screens price strength only, with no fundamentals or volume.</p>
@@ -306,6 +306,7 @@ const QC={L:'var(--L)',I:'var(--I)',W:'var(--W)',G:'var(--G)'};
 const sc=v=>(v>0?'+':'')+v.toFixed(1);
 const fmt=(v,d=1)=>v==null?'–':(v>0?'+':'')+v.toFixed(d)+'%';
 const cls=v=>v==null?'mute':v>0?'up':v<0?'dn':'mute';
+const crf=v=>v==null?'–':v>=1e5?'₹'+(v/1e5).toFixed(2)+' L cr':'₹'+Math.round(v).toLocaleString('en-IN')+' cr';
 const num=(v,d=2)=>v==null?'–':v.toLocaleString('en-IN',{minimumFractionDigits:d,maximumFractionDigits:d});
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let D,S,names,watchS=new Set(store.get('srj-ws',[])),watchT=new Set(store.get('srj-wt',[]));
@@ -326,11 +327,11 @@ function hero(){const ranked=[...S].sort((a,b)=>b.score-a.score);const top=ranke
  $('#kick').textContent=`Sector rotation vs Nifty 500 · week ending ${dfmt(D.asof)}`;
  $('#headline').textContent=`${top[0].k} and ${top[1].k} lead; ${bot[0].k} and ${bot[1].k} trail`;
  const lb=S.filter(s=>s.q==='L'||s.q==='I').length;
- $('#lede').textContent=`${lb} of 42 sectors have positive relative momentum (Leading or Improving). ${Math.round(100*D.ab50/D.n)}% of ${D.n} tracked stocks close above their 50-day average.`;
+ $('#lede').textContent=`${lb} of ${S.length} sectors have positive relative momentum (Leading or Improving). ${Math.round(100*D.ab50/D.n)}% of ${D.n} tracked stocks close above their 50-day average.`;
  const vix=D.idx['India VIX'];
  $('#kpis').innerHTML=`<div class="kpi"><small>Stock A/D (last session)</small><strong>${D.adv}/${D.dec}</strong><em>${Math.round(100*D.adv/(D.adv+D.dec))}% of movers up</em></div>
  <div class="kpi"><small>Above 50-DMA</small><strong>${Math.round(100*D.ab50/D.n)}%</strong><em>${D.ab50} of ${D.n} stocks</em></div>
- <div class="kpi"><small>Sector breadth</small><strong>${lb}/42</strong><em>momentum above 100</em></div>
+ <div class="kpi"><small>Sector breadth</small><strong>${lb}/${S.length}</strong><em>momentum above 100</em></div>
  <div class="kpi"><small>India VIX</small><strong>${num(vix[0],2)}</strong><em class="${cls(-vix[1])}">${fmt(vix[1],2)} on the day</em></div>
  <div class="qcount">${'LIWG'.split('').map(q=>`<button data-q="${q}" aria-pressed="${!!qOn[q]}" title="Show or hide ${QN[q]} on the chart"><b style="color:${QC[q]}">${cnt[q]}</b><span><span class="dot" style="background:${QC[q]}"></span>${QN[q]}</span></button>`).join('')}</div>`;
  document.querySelectorAll('.qcount button').forEach(b=>b.onclick=()=>{const q=b.dataset.q;qOn[q]=qOn[q]?0:1;b.setAttribute('aria-pressed',!!qOn[q]);draw()});
@@ -360,7 +361,7 @@ function draw(){const W=sv.clientWidth,H=sv.clientHeight;if(!W||!S)return;const 
   h+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${hover===s.k?7:5}" fill="${c}" stroke="var(--bg)" stroke-width="1.5" opacity="${dim?.25:1}"/>`;});
  // labels with greedy collision avoidance
  const lab=[...pts].sort((a,b)=>Math.abs(b.s.score)-Math.abs(a.s.score));
- lab.forEach(o=>{const w=o.s.k.length*fs*.56+4,hh=fs+2;const cand=[[o.x+8,o.y-hh/2],[o.x-8-w,o.y-hh/2],[o.x-w/2,o.y-10-hh],[o.x-w/2,o.y+8]];
+ lab.forEach(o=>{const w=o.s.k.length*fs*.62+6,hh=fs+4;const cand=[[o.x+8,o.y-hh/2],[o.x-8-w,o.y-hh/2],[o.x-w/2,o.y-10-hh],[o.x-w/2,o.y+8]];
   if(hover===o.s.k)cand.unshift(cand[0]);
   for(const [lx,ly] of cand){if(lx<m.l||lx+w>W-m.r||ly<m.t||ly+hh>H-m.b)continue;
    if(hover!==o.s.k&&boxes.some(b=>lx<b[0]+b[2]&&lx+w>b[0]&&ly<b[1]+b[3]&&ly+hh>b[1]))continue;
@@ -409,14 +410,14 @@ function quads(){$('#qgrid').innerHTML='LIWG'.split('').map(q=>{const a=S.filter
   return`<button class="qi" data-k="${esc(s.k)}"><div class="r1"><span>${esc(s.k)}</span><span>${sc(s.score)}</span></div><div class="r2"><span>RS ${s.t[51][0].toFixed(1)} · Mom ${s.t[51][1].toFixed(1)}</span><span>${s.wk}w here</span><span>${esc(s.top)} <span class="${cls(t&&t[4])}">${fmt(t&&t[4])}</span></span></div></button>`}).join('')||'<div class="qi mute">None this week</div>'}</div>`}).join('');
  $('#qgrid').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>openSector(b.dataset.k));}
 
-const COLS=[['rank','#'],['k','Sector','l'],['q','Quadrant','l'],['score','Score'],['rs','RS-Ratio'],['mom','RS-Mom'],['d1','1D'],['w1','1W'],['m1','1M'],['m3','3M'],['m6','6M'],['y1','1Y'],['b50','% >50DMA'],['top','Best 1M stock','l'],['sp','30-day trend','l'],['star','Watch']];
+const COLS=[['rank','#'],['k','Sector','l'],['q','Quadrant','l'],['score','Score'],['rs','RS-Ratio'],['mom','RS-Mom'],['d1','1D'],['w1','1W'],['m1','1M'],['m3','3M'],['m6','6M'],['y1','1Y'],['b50','% >50DMA'],['nm','Stocks'],['mcap','Mcap'],['top','Best 1M stock','l'],['sp','30-day trend','l'],['star','Watch']];
 function table(){const thead=$('#tbl thead');thead.innerHTML='<tr>'+COLS.map(([k,l,c])=>`<th class="${c||''}" data-k="${k}" ${sortK===k?`aria-sort="${sortDir>0?'ascending':'descending'}"`:''}>${l}</th>`).join('')+'</tr>';
  thead.querySelectorAll('th').forEach(th=>th.onclick=()=>{const k=th.dataset.k;if(['sp','star','rank'].includes(k))return;if(sortK===k)sortDir*=-1;else{sortK=k;sortDir=['k','q','top'].includes(k)?1:-1}table()});
- const f=$('#qf').value;const rows=S.filter(s=>!f||s.q===f).map(s=>({...s,rs:s.t[51][0],mom:s.t[51][1]}));
+ const f=$('#qf').value;const rows=S.filter(s=>!f||s.q===f).map(s=>({...s,rs:s.t[51][0],mom:s.t[51][1],nm:s.mem.length}));
  const rk=[...S].sort((a,b)=>b.score-a.score).map(s=>s.k);
  rows.sort((a,b)=>{const x=a[sortK],y=b[sortK];if(x==null)return 1;if(y==null)return-1;return(typeof x==='string'?x.localeCompare(y):x-y)*sortDir});
  $('#tbl tbody').innerHTML=rows.map(s=>{const t=D.stocks[s.top];return`<tr><td class="mute">${rk.indexOf(s.k)+1}</td><td class="l"><button class="sb" data-k="${esc(s.k)}">${esc(s.k)}</button></td><td class="l"><span class="pill" style="background:${QC[s.q]}">${QN[s.q]}</span></td><td><b class="${cls(s.score)}">${s.score>0?'+':''}${s.score.toFixed(1)}</b></td><td>${s.rs.toFixed(1)}</td><td>${s.mom.toFixed(1)}</td>
- ${['d1','w1','m1','m3','m6','y1'].map(k=>`<td class="${cls(s[k])}">${fmt(s[k])}</td>`).join('')}<td>${s.b50??'–'}%</td><td class="l">${esc(s.top)} <span class="${cls(t&&t[4])}">${fmt(t&&t[4])}</span></td><td class="l">${spark(s.sp)}</td><td><button class="star" data-w="${esc(s.k)}" aria-pressed="${watchS.has(s.k)}" aria-label="Watch ${esc(s.k)}">★</button></td></tr>`}).join('');
+ ${['d1','w1','m1','m3','m6','y1'].map(k=>`<td class="${cls(s[k])}">${fmt(s[k])}</td>`).join('')}<td>${s.b50??'–'}%</td><td>${s.mem.length}</td><td>${crf(s.mcap)}</td><td class="l">${esc(s.top)} <span class="${cls(t&&t[4])}">${fmt(t&&t[4])}</span></td><td class="l">${spark(s.sp)}</td><td><button class="star" data-w="${esc(s.k)}" aria-pressed="${watchS.has(s.k)}" aria-label="Watch ${esc(s.k)}">★</button></td></tr>`}).join('');
  $('#tbl tbody').querySelectorAll('.sb').forEach(b=>b.onclick=()=>openSector(b.dataset.k));
  $('#tbl tbody').querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{toggleS(b.dataset.w);b.setAttribute('aria-pressed',watchS.has(b.dataset.w))});}
 $('#qf').onchange=table;
@@ -435,13 +436,13 @@ function openSector(k){const s=S.find(x=>x.k===k);if(!s)return;lastFocus=documen
  $('#dkick').innerHTML=`<span class="pill" style="background:${QC[s.q]}">${QN[s.q]}</span> <span class="mute">${s.wk} week${s.wk>1?'s':''} in quadrant · was ${QN[s.qPrev]} last week</span>`;
  $('#dtitle').textContent=k;
  const p=s.t[51];
- const mem=[...s.mem].sort((a,b)=>(D.stocks[b][4]??-999)-(D.stocks[a][4]??-999));
+ const mem=[...s.mem].sort((a,b)=>(D.stocks[b][10]??0)-(D.stocks[a][10]??0));const memShow=mem.slice(0,40);
  $('#dbody').innerHTML=`<div class="rg"><div><small>Score</small><b class="${cls(s.score)}">${sc(s.score)}</b></div><div><small>RS-Ratio</small><b>${p[0].toFixed(1)}</b></div><div><small>RS-Momentum</small><b>${p[1].toFixed(1)}</b></div><div><small>% above 50-DMA</small><b>${s.b50}%</b></div>
- ${['d1','w1','m1','m3','m6','y1'].map((x,i)=>`<div><small>${['1D','1W','1M','3M','6M','1Y'][i]}</small><b class="${cls(s[x])}">${fmt(s[x])}</b></div>`).join('')}<div><small>Rank</small><b>${[...S].sort((a,b)=>b.score-a.score).findIndex(x=>x.k===k)+1}/42</b></div><div><small>Watch</small><b><button class="star" id="dws" aria-pressed="${watchS.has(k)}" aria-label="Watch sector">★</button></b></div></div>
+ ${['d1','w1','m1','m3','m6','y1'].map((x,i)=>`<div><small>${['1D','1W','1M','3M','6M','1Y'][i]}</small><b class="${cls(s[x])}">${fmt(s[x])}</b></div>`).join('')}<div><small>Rank</small><b>${[...S].sort((a,b)=>b.score-a.score).findIndex(x=>x.k===k)+1}/${S.length}</b></div><div><small>Watch</small><b><button class="star" id="dws" aria-pressed="${watchS.has(k)}" aria-label="Watch sector">★</button></b></div></div>
  <h3 style="font-size:15px">52-week rotation path</h3><div class="mini"><svg id="minisvg" role="img" aria-label="52-week RRG path for ${esc(k)}"></svg></div>
- <h3 style="font-size:15px;margin:14px 0 6px">Constituents (${mem.length}) · equal weight</h3>
- <div class="scroll"><table><thead><tr><th class="l">Stock</th><th>Price ₹</th><th>1D</th><th>1W</th><th>1M</th><th>3M</th><th>1Y</th><th>vs 52W high</th><th>50DMA</th><th>★</th></tr></thead><tbody>
- ${mem.map(m=>{const v=D.stocks[m];return`<tr><td class="l"><b>${esc(m)}</b><br><span class="mute" style="font-size:11.5px">${esc(v[0])}</span></td><td>${num(v[1],1)}</td>${[2,3,4,5,6].map(i=>`<td class="${cls(v[i])}">${fmt(v[i])}</td>`).join('')}<td class="${cls(v[9])}">${fmt(v[9])}</td><td>${v[7]?'<span class="up">above</span>':'<span class="dn">below</span>'}</td><td><button class="star" data-t="${esc(m)}" aria-pressed="${watchT.has(m)}" aria-label="Watch ${esc(m)}">★</button></td></tr>`}).join('')}</tbody></table></div>`;
+ <h3 style="font-size:15px;margin:14px 0 6px">Constituents (${mem.length}) · market-cap weighted, 20% cap${mem.length>40?' · largest 40 shown':''}</h3>
+ <div class="scroll"><table><thead><tr><th class="l">Stock</th><th>Price ₹</th><th>Mcap</th><th>1D</th><th>1W</th><th>1M</th><th>3M</th><th>1Y</th><th>vs 52W high</th><th>50DMA</th><th>★</th></tr></thead><tbody>
+ ${memShow.map(m=>{const v=D.stocks[m];return`<tr><td class="l"><b>${esc(m)}</b><br><span class="mute" style="font-size:11.5px">${esc(v[0])}</span></td><td>${num(v[1],1)}</td><td>${crf(v[10])}</td>${[2,3,4,5,6].map(i=>`<td class="${cls(v[i])}">${fmt(v[i])}</td>`).join('')}<td class="${cls(v[9])}">${fmt(v[9])}</td><td>${v[7]?'<span class="up">above</span>':'<span class="dn">below</span>'}</td><td><button class="star" data-t="${esc(m)}" aria-pressed="${watchT.has(m)}" aria-label="Watch ${esc(m)}">★</button></td></tr>`}).join('')}</tbody></table></div>${mem.length>40?`<p class="note">${mem.length-40} smaller constituents not shown. See them all on Top Stocks with this sector selected.</p>`:''}`;
  $('#dws').onclick=e=>{toggleS(k);e.currentTarget.setAttribute('aria-pressed',watchS.has(k));table()};
  $('#dbody').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{toggleT(b.dataset.t);b.setAttribute('aria-pressed',watchT.has(b.dataset.t))});
  $('#drawer').classList.add('open');$('#ov').classList.add('open');document.body.style.overflow='hidden';
@@ -468,8 +469,7 @@ function search(){const inp=$('#q'),box=$('#sres');let sel=0,items=[];
  inp.addEventListener('input',render);inp.addEventListener('blur',()=>setTimeout(()=>box.style.display='none',120));
  inp.addEventListener('keydown',e=>{const bs=box.querySelectorAll('button');if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();sel=(sel+(e.key==='ArrowDown'?1:-1)+bs.length)%Math.max(1,bs.length);bs.forEach((b,i)=>b.classList.toggle('on',i===sel))}else if(e.key==='Enter'){e.preventDefault();go(sel)}else if(e.key==='Escape'){inp.blur()}});}
 
-function method(){const tot=Object.values(D.sectors).reduce((a,s)=>a+s.mem.length,0);
- $('#univ').textContent=`42 hand-built sector baskets covering ${D.n} unique NSE stocks (${tot} sector memberships; a stock such as DIVISLAB can sit in CDMO, Pharma and Healthcare). Each sector is an equal-weight basket chained from daily adjusted closes; single-day moves are capped at ±25% so one bad print cannot distort a basket. Benchmark: Nifty 500.`;
+function method(){ $('#univ').textContent=`${D.n} NSE mainboard stocks (SME excluded) in ${S.length} sector baskets. The list starts from every NSE stock with market cap above ₹1,000 cr; at each refresh a stock must also trade at least ₹${D.minAdtvCr||1} cr a day on average over 60 sessions, which this time left ${D.n} of ${D.universe||D.n}. Each sector is a market-cap-weighted basket (shares × previous close), with any single stock capped at 20% so a giant like HDFC Bank or Reliance cannot become the whole sector. Single-day moves are capped at ±25% to stop a bad print distorting a basket. A few curated baskets (CDMO, Healthcare, Banks, Financial Services) let one stock sit in more than one sector. Benchmark: Nifty 500.`;
  $('#datanote').textContent=`End-of-day prices from Yahoo Finance, last session ${dfmt(D.asof)}. Data refreshes after market close on trading days only, so weekend and holiday views show the last close rather than "today". Dropped for missing data: ${D.dropped.join(', ')||'none'}.`;
  $('#foot').textContent=`Sector Radar-J · data as of ${dfmt(D.asof)} close · Yahoo Finance EOD · personal research dashboard, not investment advice`;}
 
@@ -496,19 +496,20 @@ function stocksInit(){Object.keys(D.sectors).forEach(k=>D.sectors[k].mem.forEach
  $('#stchips').innerHTML=Object.entries(PRE).map(([k,v])=>`<button data-p="${k}" aria-pressed="${k===stPreset}">${v[0]}</button>`).join('');
  $('#stchips').querySelectorAll('button').forEach(b=>b.onclick=()=>{stPreset=b.dataset.p;store.set('srj-stp',stPreset);const P=PRE[stPreset];stSort=P[2];stDir=P[3]||-1;stAll=false;$('#stchips').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));stocks()});
  const P=PRE[stPreset];stSort=P[2];stDir=P[3]||-1;
- ['#stsec','#stq'].forEach(id=>$(id).onchange=()=>{stAll=false;stocks()});$('#stf').oninput=()=>{stAll=false;stocks()};$('#stmore').onclick=()=>{stAll=true;stocks()};
+ ['#stsec','#stq','#stsz'].forEach(id=>$(id).onchange=()=>{stAll=false;stocks()});$('#stf').oninput=()=>{stAll=false;stocks()};$('#stmore').onclick=()=>{stAll=true;stocks()};
+ window.__rk={};Object.entries(D.stocks).sort((a,b)=>(b[1][10]||0)-(a[1][10]||0)).forEach(([k],i)=>window.__rk[k]=i+1);
  const n5=D.idx['Nifty 500'][2];window.__n5m1=100*(n5[n5.length-1]/n5[n5.length-22]-1);
- $('#stsub').textContent=`Screens all ${D.n} tracked stocks on price strength. Breakout candidates: within 5% of the 52-week high, above both 50- and 200-DMA, positive 1M return, in a Leading or Improving sector.`;}
-const SC=[['sym','Stock','l'],['sec','Sector','l'],['p','Price ₹'],['d1','1D'],['w1','1W'],['m1','1M'],['rs','RS 1M'],['m3','3M'],['y1','1Y'],['hi','vs 52W high'],['dma','50 / 200 DMA'],['star','★']];
-function stocks(){const sec=$('#stsec').value,q=$('#stq').value,f=$('#stf').value.trim().toLowerCase();const P=PRE[stPreset];
- let rows=Object.entries(D.stocks).map(([sym,v])=>{const k=home[sym];return{sym,n:v[0],p:v[1],d1:v[2],w1:v[3],m1:v[4],m3:v[5],y1:v[6],a50:v[7],a200:v[8],hi:v[9],sec:k,q:D.sectors[k].q,rs:v[4]==null?null:+(v[4]-window.__n5m1).toFixed(2),dma:v[7]+v[8]}});
- rows=rows.filter(P[1]).filter(v=>(!sec||D.sectors[sec].mem.includes(v.sym))&&(!q||v.q===q)&&(!f||v.sym.toLowerCase().includes(f)||v.n.toLowerCase().includes(f)));
+ $('#stsub').textContent=`Screens all ${D.n} liquid NSE stocks on price strength. Breakout candidates: within 5% of the 52-week high, above both 50- and 200-DMA, positive 1M return, in a Leading or Improving sector.`;}
+const SC=[['sym','Stock','l'],['sec','Sector','l'],['p','Price ₹'],['mcap','Mcap'],['d1','1D'],['w1','1W'],['m1','1M'],['rs','RS 1M'],['m3','3M'],['y1','1Y'],['hi','vs 52W high'],['dma','50 / 200 DMA'],['star','★']];
+function stocks(){const sz=$('#stsz').value,sec=$('#stsec').value,q=$('#stq').value,f=$('#stf').value.trim().toLowerCase();const P=PRE[stPreset];
+ let rows=Object.entries(D.stocks).map(([sym,v])=>{const k=home[sym];return{sym,n:v[0],p:v[1],d1:v[2],w1:v[3],m1:v[4],m3:v[5],y1:v[6],a50:v[7],a200:v[8],hi:v[9],sec:k,q:D.sectors[k].q,rs:v[4]==null?null:+(v[4]-window.__n5m1).toFixed(2),dma:v[7]+v[8],mcap:v[10],rk:window.__rk[sym]}});
+ rows=rows.filter(P[1]).filter(v=>(!sz||(sz==='L'?v.rk<=100:sz==='M'?v.rk>100&&v.rk<=250:sz==='S'?v.rk>250&&v.rk<=500:v.rk>500))&&(!sec||D.sectors[sec].mem.includes(v.sym))&&(!q||v.q===q)&&(!f||v.sym.toLowerCase().includes(f)||v.n.toLowerCase().includes(f)));
  rows.sort((a,b)=>{const x=a[stSort],y=b[stSort];if(x==null)return 1;if(y==null)return-1;return(typeof x==='string'?x.localeCompare(y):x-y)*stDir});
  $('#stn').textContent=`${rows.length} stock${rows.length===1?'':'s'}`;
  const th=$('#sttbl thead');th.innerHTML='<tr><th>#</th>'+SC.map(([k,l,c])=>`<th class="${c||''}" data-k="${k}" ${stSort===k?`aria-sort="${stDir>0?'ascending':'descending'}"`:''}>${l}</th>`).join('')+'</tr>';
  th.querySelectorAll('th[data-k]').forEach(t=>t.onclick=()=>{const k=t.dataset.k;if(k==='star')return;if(stSort===k)stDir*=-1;else{stSort=k;stDir=['sym','sec'].includes(k)?1:-1}stocks()});
  const show=stAll?rows:rows.slice(0,60);$('#stmore').hidden=stAll||rows.length<=60;$('#stmore').textContent=`Show all ${rows.length}`;
- $('#sttbl tbody').innerHTML=show.length?show.map((v,i)=>`<tr><td class="mute">${i+1}</td><td class="l"><button class="sb" data-k="${esc(v.sec)}">${esc(v.sym)}</button><span class="sm">${esc(v.n)}</span></td><td class="l">${esc(v.sec)} <span class="pill" style="background:${QC[v.q]}">${QN[v.q]}</span></td><td>${num(v.p,1)}</td>${['d1','w1','m1','rs','m3','y1','hi'].map(k=>`<td class="${cls(v[k])}">${fmt(v[k])}</td>`).join('')}<td>${v.a50?'<span class="up">▲</span>':'<span class="dn">▼</span>'} / ${v.a200?'<span class="up">▲</span>':'<span class="dn">▼</span>'}</td><td><button class="star" data-t="${esc(v.sym)}" aria-pressed="${watchT.has(v.sym)}" aria-label="Watch ${esc(v.sym)}">★</button></td></tr>`).join(''):`<tr><td colspan="13" class="l mute" style="padding:18px">No stocks match. Try another preset or clear the filters.</td></tr>`;
+ $('#sttbl tbody').innerHTML=show.length?show.map((v,i)=>`<tr><td class="mute">${i+1}</td><td class="l"><button class="sb" data-k="${esc(v.sec)}">${esc(v.sym)}</button><span class="sm">${esc(v.n)}</span></td><td class="l">${esc(v.sec)} <span class="pill" style="background:${QC[v.q]}">${QN[v.q]}</span></td><td>${num(v.p,1)}</td><td>${crf(v.mcap)}</td>${['d1','w1','m1','rs','m3','y1','hi'].map(k=>`<td class="${cls(v[k])}">${fmt(v[k])}</td>`).join('')}<td>${v.a50?'<span class="up">▲</span>':'<span class="dn">▼</span>'} / ${v.a200?'<span class="up">▲</span>':'<span class="dn">▼</span>'}</td><td><button class="star" data-t="${esc(v.sym)}" aria-pressed="${watchT.has(v.sym)}" aria-label="Watch ${esc(v.sym)}">★</button></td></tr>`).join(''):`<tr><td colspan="14" class="l mute" style="padding:18px">No stocks match. Try another preset or clear the filters.</td></tr>`;
  $('#sttbl tbody').querySelectorAll('.sb').forEach(b=>b.onclick=()=>openSector(b.dataset.k));
  $('#sttbl tbody').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{toggleT(b.dataset.t);b.setAttribute('aria-pressed',watchT.has(b.dataset.t))});}
 
@@ -556,7 +557,7 @@ async function rRun(){const b=$('#rgo');b.disabled=true;b.textContent='Starting�
 fetch('data.json?t='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{D=d;
  names=Object.fromEntries(Object.entries(D.stocks).map(([k,v])=>[k,v[0]]));
  S=Object.entries(D.sectors).map(([k,v])=>({k,...v}));wkPos=D.weeks.length-1;
- strip();hero();trailCtl();draw();insights();quads();table();watch();search();method();timeline();stocksInit();stocks();route();$('#rasof').textContent=sfmt(D.asof);
+ strip();hero();trailCtl();draw();insights();quads();table();watch();search();method();$('#qfall').textContent=`All ${S.length}`;timeline();stocksInit();stocks();route();$('#rasof').textContent=sfmt(D.asof);
 }).catch(e=>{$('#headline').textContent='Could not load market data';$('#lede').textContent='data.json failed to load ('+e.message+'). Reload the page.';});
 }
 </script>
