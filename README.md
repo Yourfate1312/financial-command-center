@@ -1,6 +1,6 @@
 # Sector Radar-J
 
-Sector rotation and Relative Rotation Graph (RRG) dashboard for 48 NSE sector baskets covering ~1,300 liquid mainboard stocks (market cap above Rs 1,000 cr, 60-day average traded value above Rs 1 cr), benchmarked to the Nifty 500. Baskets are market-cap weighted with a 20% cap per stock.
+Sector rotation and Relative Rotation Graph (RRG) dashboard for 34 NSE sector baskets covering ~1,300 liquid mainboard stocks (market cap above Rs 1,000 cr, 60-day average traded value above Rs 1 cr), benchmarked to the Nifty 500. Baskets are market-cap weighted with a 20% cap per stock.
 
 - `index.html`: the whole site (vanilla HTML/CSS/JS, no build step)
 - `data.json`: end-of-day dataset (Yahoo Finance EOD), as of the date inside the file
