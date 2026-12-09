@@ -1,5 +1,12 @@
 # FCC CHANGELOG
 
+## 2026-12-09 — FCC as a Claude artifact (parallel run, v1)
+- New `artifact/` folder: builds a copy of FCC that runs inside Claude on artifact storage. The live site and Supabase are unchanged and remain the system of record.
+- Storage layer re-implements the Supabase rules (balance triggers, D&C ledger and linked bank side, card statements, Stake pool RPCs, books-start guard and opening reset, EMI RPCs). Balances are derived (base + effects), so most actions are one write.
+- Settings → Import From FCC (Supabase) Backup: copies every table and matches each account balance to the backup to the rupee; checks D&C balances.
+- Tested with simulated storage: import, Net Worth, expenses, D&C double entry, Stake result + pay-out, statements, guards (duplicate statement, settle at non-zero, delete in-use account, direct D&C transaction delete, back-dated entry), reload persistence, opening reset, backup save.
+- `.vercelignore` keeps `artifact/` off the live site.
+
 ## 2026-12-06 — Books Start: Undo removed from the app
 - At the user's request the Settings screen no longer offers "Undo opening reset". The opening is final once saved; the confirmation says so. Corrections go in as entries dated on/after books start.
 - `undo_opening_reset` stays in Migration 029 as an emergency recovery, callable only from the Supabase SQL editor (while nothing is dated on/after books start).
