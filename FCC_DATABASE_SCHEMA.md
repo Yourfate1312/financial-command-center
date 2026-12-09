@@ -577,6 +577,17 @@ One-time opening reset. While `profiles.books_start` is NULL nothing changes (no
 - **FUNCTION `undo_opening_reset(p_reset_id)`** — only while nothing is dated on/after books start; restores every figure from the audit, clears `books_start`, checks Net Worth = before.
 - **App:** every list/report reads `>= books_start` (transactions, reports, CSV, dashboard, reconciliation, Stake history, statements); date pickers have `min = books_start`; the Stake "Opening Allocation" tab is hidden after the reset. Settings → Books Start / Opening Balances runs the reset (Save unlocks only after a backup in the same session) and shows the changed lines afterwards. No Undo in the app; `undo_opening_reset` is SQL-editor-only emergency recovery.
 
+## NET WORTH SNAPSHOTS (Migration 030)
+
+- **TABLE `net_worth_snapshots`** (id, user_id, as_of, net_worth, accounts_total, debtors, creditors, investments, emi_outstanding, liquidity, lines jsonb, changes jsonb, source `update`|`opening`|`manual`, note, created_at). RLS: owner select/insert/delete. Feeds the Net Worth History screen.
+- `profiles.simple_mode boolean not null default true` — short menu (Dashboard, Update Balances, Net Worth History, Accounts, D&C, Stake, Cards, Settings) and a Net Worth–only dashboard.
+- **FUNCTION `take_net_worth_snapshot(p_as_of, p_source, p_investments, p_emi_outstanding, p_note, p_changes)`** — accounts total, debtors, creditors, liquidity and line detail computed in the database; investments and EMI-engine outstanding are passed in by the app (same figures the Dashboard uses). Called after the opening reset (`opening`) and from History → Take snapshot (`manual`).
+- **FUNCTION `apply_balance_snapshot(p_date, p_lines jsonb, p_investments, p_emi_outstanding, p_note)`** — SECURITY INVOKER, all-or-nothing. Needs books start; date between books start and today (IST). Lines `{entity, id, value, extra?}`:
+  - account → Stake pool account goes through `apply_balance_update` (difference = result, own share when no splits); others set `accounts.balance`.
+  - card → a `cc_statements` row on that date (note "Balance update"), replacing one on the same date; refused if a later statement exists.
+  - loan → one single-entry `loan_entries` row for the difference (Dr if up). Refused for closed people or dates before their opening.
+  - Refuses "Nothing changed"; then writes an `update` snapshot listing the changes.
+
 ---
 
 ## TABLE: account_reconciliations
@@ -648,8 +659,9 @@ Net Worth =
   Σ signedAccountBalance(a) for accounts WHERE include_in_net_worth = true
   + Σ balance for loans WHERE type = 'debtor' AND is_closed = false
   - Σ balance for loans WHERE type = 'creditor' AND is_closed = false
-  + (Σ quantity × price_per_unit from investment_lots)
-  - (Σ cost_basis_removed from investment_sales)
+  + investments: per holding, (lots qty − sold qty) × current_price if a price is set,
+    else Σ lot cost − Σ cost_basis_removed
+  - EMI-engine outstanding principal (cards with statements excluded — EMI is in the card figure)
 
 where signedAccountBalance(a) = 
   credit_card → -balance
@@ -693,8 +705,9 @@ Note: labelled "Accounts Total" in UI. Matches Master Spec definition of Liquidi
 
 | cc_statements, balance_updates, pool_openings | ✅ (M025–M028) |
 | opening_resets, opening_reset_lines | ✅ (M029) |
+| net_worth_snapshots | ✅ (M030) |
 
-Coverage: 22/22 tables after M029 (17/17 after M024 (was ❌ for the last 7 rows as of 2026-08-12)).
+Coverage: 23/23 tables after M030; 22/22 after M029 (17/17 after M024 (was ❌ for the last 7 rows as of 2026-08-12)).
 
 ---
 
