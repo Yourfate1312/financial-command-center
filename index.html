@@ -102,6 +102,8 @@ body[data-view] .dash{display:none}body:not([data-view]) .view{display:none}body
 input[type=range]{width:100%;accent-color:var(--acc);height:30px}
 .tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12.5px;box-shadow:0 8px 24px #0003;display:none;z-index:5;white-space:nowrap}
 .note{font-size:12.5px;color:var(--mute);margin-top:6px}
+.chipbar{display:flex;gap:8px;align-items:center;margin-top:8px}.chipbar button{border:1px solid var(--line);background:none;border-radius:8px;padding:4px 10px;cursor:pointer;font-size:12.5px;min-height:32px}
+.schips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.schips button{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:none;border-radius:99px;padding:3px 10px 3px 8px;cursor:pointer;font-size:12.5px;min-height:30px}.schips button[aria-pressed=false]{opacity:.38;text-decoration:line-through}
 @media(max-width:600px){.bar{position:static}.rbtn{margin-left:0}.srch{margin-left:0;width:100%}.srch input{width:100%;max-width:none}.sres{width:100%}}
 @media(max-width:900px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.fig{height:440px}}
 </style>
@@ -121,6 +123,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:30px}
     </div>
     <div class="fig" id="fig"><svg id="rrgsvg" role="img" aria-label="Relative rotation graph of NSE sectors"></svg><div class="tip" id="tip"></div></div>
     <input type="range" id="wk" aria-label="Week" min="0" max="51" value="51">
+    <div class="chipbar"><span class="mute" style="font-size:12.5px">Sectors <b id="shown"></b></span><button id="sall">Show all</button><button id="snone">Hide all</button></div><div class="schips" id="schips"></div>
     <div class="note">X: RS-Ratio (trend of relative strength). Y: RS-Momentum (its rate of change). 100 = in line with Nifty 500. Click a dot for detail; ← → step weeks, space plays.</div>
   </div>
 </div></section>
@@ -310,7 +313,7 @@ const crf=v=>v==null?'–':v>=1e5?'₹'+(v/1e5).toFixed(2)+' L cr':'₹'+Math.ro
 const num=(v,d=2)=>v==null?'–':v.toLocaleString('en-IN',{minimumFractionDigits:d,maximumFractionDigits:d});
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let D,S,names,watchS=new Set(store.get('srj-ws',[])),watchT=new Set(store.get('srj-wt',[]));
-let trailLen=store.get('srj-trail',8),wkPos=51,qOn={L:1,I:1,W:1,G:1},hover=null,timer=null,sortK='score',sortDir=-1;
+let hid=new Set(store.get('srj-hid',[])),trailLen=store.get('srj-trail',8),wkPos=51,qOn={L:1,I:1,W:1,G:1},hover=null,timer=null,sortK='score',sortDir=-1;
 
 function spark(a,w=90,h=24){if(!a||a.length<2)return'';const mn=Math.min(...a),mx=Math.max(...a),r=mx-mn||1;
  const p=a.map((v,i)=>`${(i/(a.length-1)*w).toFixed(1)},${(h-2-(v-mn)/r*(h-4)).toFixed(1)}`).join(' ');
@@ -340,7 +343,7 @@ function hero(){const ranked=[...S].sort((a,b)=>b.score-a.score);const top=ranke
 const sv=$('#rrgsvg'),fig=$('#fig'),tip=$('#tip');let pts=[];
 function draw(){const W=sv.clientWidth,H=sv.clientHeight;if(!W||!S)return;const small=W<520;
  const end=wkPos,start=Math.max(0,end-trailLen+1);
- const vis=S.filter(s=>qOn[qOf(s.t[end])]);
+ const vis=S.filter(s=>qOn[qOf(s.t[end])]&&!hid.has(s.k));
  let ax=[],ay=[];vis.forEach(s=>{for(let i=start;i<=end;i++){ax.push(s.t[i][0]);ay.push(s.t[i][1])}});
  const sx=Math.max(3,...ax.map(v=>Math.abs(v-100)))*1.12,sy=Math.max(3,...ay.map(v=>Math.abs(v-100)))*1.12;
  const m={l:small?28:40,r:12,t:12,b:small?26:34};
@@ -353,19 +356,26 @@ function draw(){const W=sv.clientWidth,H=sv.clientHeight;if(!W||!S)return;const 
  if(!small){const st=sx>6?2:1;for(let v=Math.ceil(100-sx);v<=100+sx;v+=st)h+=`<text x="${X(v)}" y="${H-m.b+16}" font-size="${fs}" text-anchor="middle" fill="var(--mute)">${v}</text>`;
   const sty=sy>6?2:1;for(let v=Math.ceil(100-sy);v<=100+sy;v+=sty)h+=`<text x="${m.l-6}" y="${Y(v)+4}" font-size="${fs}" text-anchor="end" fill="var(--mute)">${v}</text>`;}
  h+=`<text x="${W-m.r}" y="${H-4}" font-size="${fs}" text-anchor="end" fill="var(--mute)">RS-Ratio →</text><text x="${m.l}" y="${H-4}" font-size="${fs}" fill="var(--mute)">↑ RS-Momentum</text>`;
- pts=[];const boxes=[];
+ pts=[];
  vis.forEach(s=>{const tr=s.t.slice(start,end+1);const q=qOf(tr[tr.length-1]);const c=QC[q];const dim=hover&&hover!==s.k;
   if(tr.length>1){h+=`<polyline points="${tr.map(p=>X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join(' ')}" fill="none" stroke="${c}" stroke-width="${hover===s.k?2.6:1.4}" opacity="${dim?.12:.55}" stroke-linejoin="round"/>`;
    tr.slice(0,-1).forEach(p=>h+=`<circle cx="${X(p[0]).toFixed(1)}" cy="${Y(p[1]).toFixed(1)}" r="1.8" fill="${c}" opacity="${dim?.1:.45}"/>`);}
   const p=tr[tr.length-1],x=X(p[0]),y=Y(p[1]);pts.push({s,x,y});
   h+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${hover===s.k?7:5}" fill="${c}" stroke="var(--bg)" stroke-width="1.5" opacity="${dim?.25:1}"/>`;});
- // labels with greedy collision avoidance
- const lab=[...pts].sort((a,b)=>Math.abs(b.s.score)-Math.abs(a.s.score));
- lab.forEach(o=>{const w=o.s.k.length*fs*.62+6,hh=fs+4;const cand=[[o.x+8,o.y-hh/2],[o.x-8-w,o.y-hh/2],[o.x-w/2,o.y-10-hh],[o.x-w/2,o.y+8]];
-  if(hover===o.s.k)cand.unshift(cand[0]);
-  for(const [lx,ly] of cand){if(lx<m.l||lx+w>W-m.r||ly<m.t||ly+hh>H-m.b)continue;
-   if(hover!==o.s.k&&boxes.some(b=>lx<b[0]+b[2]&&lx+w>b[0]&&ly<b[1]+b[3]&&ly+hh>b[1]))continue;
-   if(!hover||hover===o.s.k||!small){boxes.push([lx,ly,w,hh]);h+=`<text x="${lx.toFixed(1)}" y="${(ly+hh-3).toFixed(1)}" font-size="${fs}" font-weight="${hover===o.s.k?700:500}" fill="var(--ink)" opacity="${hover&&hover!==o.s.k?.3:.9}">${esc(o.s.k)}</text>`}break;}});
+ // label every visible sector: try 8 directions at growing distances, avoid other labels and dots; leader line when pushed out
+ const boxes=[],dots=pts.map(o=>[o.x-6,o.y-6,12,12]);const hit=(b,x,y,w,hh)=>x<b[0]+b[2]&&x+w>b[0]&&y<b[1]+b[3]&&y+hh>b[1];
+ const lab=[...pts].sort((a,b)=>(hover===b.s.k)-(hover===a.s.k)||Math.abs(b.s.score)-Math.abs(a.s.score));let lines='',texts='';
+ lab.forEach(o=>{const name=small&&o.s.k.length>14?o.s.k.split(/ & | /)[0]:o.s.k;const w=name.length*fs*.6+4,hh=fs+3;let best=null,bestPen=1e9;
+  for(const r of [7,16,28,42,58]){for(const a of [0,180,-45,45,-135,135,-90,90]){const rad=a*Math.PI/180,cx2=o.x+Math.cos(rad)*r,cy2=o.y-Math.sin(rad)*r;
+    let lx=Math.cos(rad)>.3?cx2:Math.cos(rad)<-.3?cx2-w:cx2-w/2,ly=Math.sin(rad)>.3?cy2-hh:Math.sin(rad)<-.3?cy2:cy2-hh/2;
+    if(lx<m.l+2||lx+w>W-m.r-2||ly<m.t+2||ly+hh>H-m.b-2)continue;
+    const pen=boxes.filter(b=>hit(b,lx,ly,w,hh)).length*10+dots.filter(b=>hit(b,lx,ly,w,hh)).length*3+r/20;
+    if(pen<bestPen){bestPen=pen;best=[lx,ly,r,cx2,cy2]}}if(bestPen<1)break}
+  if(!best)best=[Math.min(Math.max(o.x+7,m.l),W-m.r-w),o.y-hh/2,7,o.x,o.y];
+  const [lx,ly,r]=best;boxes.push([lx,ly,w,hh]);const on=!hover||hover===o.s.k;
+  if(r>7){const ex=Math.min(Math.max(o.x,lx),lx+w),ey=Math.min(Math.max(o.y,ly),ly+hh);lines+=`<line x1="${o.x.toFixed(1)}" y1="${o.y.toFixed(1)}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}" stroke="var(--mute)" stroke-width=".7" opacity="${on?.7:.2}"/>`}
+  texts+=`<text x="${lx.toFixed(1)}" y="${(ly+hh-3).toFixed(1)}" font-size="${fs}" font-weight="${hover===o.s.k?700:500}" fill="var(--ink)" opacity="${on?.92:.3}" paint-order="stroke" stroke="var(--bg)" stroke-width="3" stroke-linejoin="round">${esc(name)}</text>`});
+ h+=lines+texts;
  sv.innerHTML=h;
  $('#wkl').textContent=`Week ending ${sfmt(D.weeks[end])}${end===51?' (latest)':''}`;
  $('#wk').value=end;}
@@ -388,6 +398,12 @@ document.addEventListener('keydown',e=>{if(e.target.matches('input,select,textar
  else if(inView&&e.key==='ArrowLeft'){wkPos=Math.max(0,wkPos-1);stop();draw()}
  else if(inView&&e.key==='ArrowRight'){wkPos=Math.min(51,wkPos+1);stop();draw()}
  else if(inView&&e.key===' '&&e.target===document.body){e.preventDefault();play()}});
+function chips(){const order=[...S].sort((a,b)=>a.k.localeCompare(b.k));
+ $('#schips').innerHTML=order.map(x=>`<button data-k="${esc(x.k)}" aria-pressed="${!hid.has(x.k)}"><span class="dot" style="background:${QC[qOf(x.t[wkPos])]};margin:0"></span>${esc(x.k)}</button>`).join('');
+ $('#shown').textContent=`${S.length-hid.size}/${S.length}`;
+ $('#schips').querySelectorAll('button').forEach(b=>{b.onclick=()=>{const k=b.dataset.k;hid.has(k)?hid.delete(k):hid.add(k);store.set('srj-hid',[...hid]);chips();draw()};
+  b.onmouseenter=()=>{hover=b.dataset.k;draw()};b.onmouseleave=()=>{hover=null;draw()}});}
+$('#sall').onclick=()=>{hid.clear();store.set('srj-hid',[]);chips();draw()};$('#snone').onclick=()=>{S.forEach(x=>hid.add(x.k));store.set('srj-hid',[...hid]);chips();draw()};
 function trailCtl(){$('#trail').innerHTML=[4,8,13,26,52].map(n=>`<button data-n="${n}" aria-pressed="${n===trailLen}">${n}W</button>`).join('');
  $('#trail').querySelectorAll('button').forEach(b=>b.onclick=()=>{trailLen=+b.dataset.n;store.set('srj-trail',trailLen);trailCtl();draw()})}
 
@@ -557,7 +573,7 @@ async function rRun(){const b=$('#rgo');b.disabled=true;b.textContent='Starting�
 fetch('data.json?t='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{D=d;
  names=Object.fromEntries(Object.entries(D.stocks).map(([k,v])=>[k,v[0]]));
  S=Object.entries(D.sectors).map(([k,v])=>({k,...v}));wkPos=D.weeks.length-1;
- strip();hero();trailCtl();draw();insights();quads();table();watch();search();method();$('#qfall').textContent=`All ${S.length}`;timeline();stocksInit();stocks();route();$('#rasof').textContent=sfmt(D.asof);
+ hid=new Set([...hid].filter(k=>D.sectors[k]));strip();hero();trailCtl();chips();draw();insights();quads();table();watch();search();method();$('#qfall').textContent=`All ${S.length}`;timeline();stocksInit();stocks();route();$('#rasof').textContent=sfmt(D.asof);
 }).catch(e=>{$('#headline').textContent='Could not load market data';$('#lede').textContent='data.json failed to load ('+e.message+'). Reload the page.';});
 }
 </script>
