@@ -1,5 +1,9 @@
 # FCC CHANGELOG
 
+## 2026-12-09 — Ready for GitHub Pages (second address)
+- Manifest, icons and service worker now use relative paths, so FCC works both at the Vercel root and at `https://yourfate1312.github.io/financial-command-center/`. Service worker cache bumped to `fcc-shell-v2`. `.nojekyll` added. Same Supabase backend and login on both addresses — no data difference.
+- To switch on: GitHub → repo Settings → Pages → Deploy from a branch → `main` / `(root)`.
+
 ## 2026-12-09 — FCC as a Claude artifact (parallel run, v1)
 - New `artifact/` folder: builds a copy of FCC that runs inside Claude on artifact storage. The live site and Supabase are unchanged and remain the system of record.
 - Storage layer re-implements the Supabase rules (balance triggers, D&C ledger and linked bank side, card statements, Stake pool RPCs, books-start guard and opening reset, EMI RPCs). Balances are derived (base + effects), so most actions are one write.

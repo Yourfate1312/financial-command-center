@@ -5,8 +5,10 @@
 //    so balances are always live and nothing financial is stored by the worker.
 //  * Network-first: a new deploy is picked up on the next open; the cached copy
 //    is only used when the phone is offline (shows the shell, data needs a connection).
-const CACHE = 'fcc-shell-v1';
-const SHELL = ['/', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/apple-touch-icon.png'];
+const CACHE = 'fcc-shell-v2';
+// Paths are relative to where FCC is served (site root on Vercel, /financial-command-center/ on GitHub Pages)
+const BASE = new URL('./', self.location).pathname;
+const SHELL = ['', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'].map((p) => BASE + p);
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -31,10 +33,10 @@ self.addEventListener('fetch', (event) => {
       .then((res) => {
         if (res.ok && (req.mode === 'navigate' || SHELL.includes(url.pathname))) {
           const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put(req.mode === 'navigate' ? '/' : req, copy));
+          caches.open(CACHE).then((c) => c.put(req.mode === 'navigate' ? BASE : req, copy));
         }
         return res;
       })
-      .catch(() => caches.match(req.mode === 'navigate' ? '/' : req).then((r) => r || Response.error()))
+      .catch(() => caches.match(req.mode === 'navigate' ? BASE : req).then((r) => r || Response.error()))
   );
 });
