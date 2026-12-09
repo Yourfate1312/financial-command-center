@@ -15,7 +15,7 @@
     { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "shortcuts": [
-    { "name": "Add transaction", "short_name": "Add", "url": "./?action=add-txn", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
-    { "name": "Debtors & Creditors", "short_name": "Ledger", "url": "./?page=loans", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+    { "name": "Update balances", "short_name": "Update", "url": "./?page=update", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Ledger", "short_name": "Ledger", "url": "./?page=ledger", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
   ]
 }
