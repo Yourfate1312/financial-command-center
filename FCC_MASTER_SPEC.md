@@ -50,7 +50,21 @@ Both websites use the same Supabase project and login, so they show the same dat
 
 ---
 
-## 2.1 TOTAL NET WORTH — DASHBOARD
+## SIMPLE FCC (2026-12-10, Migration 031) — CURRENT APP
+
+FCC tracks **Net Worth only**. The app (`index.html`) has five screens: **Home · Update · Sessions · Ledger · Settings**. The old full app (transactions, trading, EMI engine, reports, etc.) is kept unlinked as `legacy-full.html` for emergencies only.
+
+- **Net Worth** = accounts counted in Net Worth (credit cards −(outstanding + EMI outstanding)) + open debtors − open creditors (`fcc_reset_nw`). Investment lots and the EMI engine no longer count.
+- **Every balance change is written to `balance_ledger` by database triggers** (opening, updates, FD interest, FD closure, sessions, settings, direct edits). Rows are permanent; corrections are new updates.
+- **Update templates (per account, Settings → Accounts):**
+  - Bank / cash / gaming wallets (incl. Stake, balance only — no pool shares): new balance or change (+/−).
+  - Credit card: statement date + outstanding (excl. EMI) + EMI outstanding.
+  - Investments (Groww) and crypto: **at cost** — added / withdrawn, optionally from/to a bank account. Cost = Σ added − Σ withdrawn.
+  - Fixed deposit: principal, start, maturity date, maturity amount. Value accrues **straight-line daily** = principal + (maturity − principal) × days elapsed ÷ total days (posted each time FCC opens). Close as matured / broken: should-have-received vs actually received (difference = penal interest), TDS → TDS Receivable (asset), remainder to a bank account and/or renewed into a new FD.
+  - Debtors & creditors: new figure Dr / Cr; new people (incl. non-card loans) added on the Update screen.
+  - Poker / snooker: sessions (put in, took out) posted to the chosen account.
+
+## 2.1 TOTAL NET WORTH — DASHBOARD (legacy app — superseded by SIMPLE FCC above)
 
 The Dashboard's primary financial figure is:
 

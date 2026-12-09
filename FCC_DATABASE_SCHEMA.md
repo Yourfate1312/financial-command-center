@@ -588,6 +588,15 @@ One-time opening reset. While `profiles.books_start` is NULL nothing changes (no
   - loan → one single-entry `loan_entries` row for the difference (Dr if up). Refused for closed people or dates before their opening.
   - Refuses "Nothing changed"; then writes an `update` snapshot listing the changes.
 
+## SIMPLE FCC (Migration 031)
+
+- `account_type` gains `'receivable'` (TDS Receivable).
+- **accounts** new columns: `tmpl` (`balance`|`fd`|`card`|`cost`|`receivable`; default from type, card ⇔ credit_card, fd ⇔ fd), `entry_style` (`balance`|`change`), `default_note`, `link_account_id`, `remind_days`, `sort_order`, `closed_on`, `fd_principal`, `fd_start` (+ `maturity_date`, `maturity_amount` if missing). First run sets trading/crypto to `cost` and counts them in Net Worth.
+- **TABLE `balance_ledger`** (id bigserial, user_id, as_of, entity `account`|`card`|`loan`, entity_id, label, old/new_value, old/new_extra (card EMI), change = Net Worth effect, nw_after, source, note, batch, created_at). RLS select-own only; no insert/update/delete for users; trigger blocks update/delete.
+  - Written by SECURITY DEFINER triggers: `fcc_ledger_accounts` (accounts insert/update/delete of balance, EMI or Net Worth inclusion), `fcc_ledger_loans` (loans), `fcc_ledger_opening` (one row per opening_reset_lines line). Context from session settings `fcc.source`, `fcc.note`, `fcc.date`, `fcc.batch` (default source `direct`); `fcc.ledger = off` skips (used for 0-balance account creation).
+- **TABLE `game_sessions`** (id, user_id, session_date, game `poker`|`snooker`, put_in, took_out, result generated, account_id, note). Insert/delete move the account balance by the result (trigger `game_sessions_apply`); no update; books-start guard.
+- **Functions** (SECURITY INVOKER unless noted): `fcc_today()` (IST), `fcc_open_books(date, lines, note)` (opening; zeroes Stake pool shares, then `apply_opening_reset`), `fcc_update(date, lines, note)` (lines `account` / `cost` / `card` / `loan` / `new_loan`; all-or-nothing; refuses "Nothing changed"), `fcc_fd_value`, `fcc_fd_accrue(date)`, `fcc_fd_terms`, `fcc_fd_new`, `fcc_fd_close` (matured/broken, expected vs received, TDS, payout, renewal), `fcc_account_add`, `fcc_account_settings`, `fcc_account_close` (only at ₹0).
+
 ---
 
 ## TABLE: account_reconciliations
@@ -654,6 +663,9 @@ One-time opening reset. While `profiles.books_start` is NULL nothing changes (no
 
 ## NET WORTH FORMULA (verified from code)
 
+**From Migration 031 (simple app):** Net Worth = `fcc_reset_nw` = Σ accounts in Net Worth (credit card −(balance + emi_liability)) + open debtors − open creditors. The formula below is the legacy dashboard.
+
+
 ```
 Net Worth = 
   Σ signedAccountBalance(a) for accounts WHERE include_in_net_worth = true
@@ -706,8 +718,9 @@ Note: labelled "Accounts Total" in UI. Matches Master Spec definition of Liquidi
 | cc_statements, balance_updates, pool_openings | ✅ (M025–M028) |
 | opening_resets, opening_reset_lines | ✅ (M029) |
 | net_worth_snapshots | ✅ (M030) |
+| balance_ledger, game_sessions | ✅ (M031) |
 
-Coverage: 23/23 tables after M030; 22/22 after M029 (17/17 after M024 (was ❌ for the last 7 rows as of 2026-08-12)).
+Coverage: 25/25 tables after M031; 23/23 after M030; 22/22 after M029 (17/17 after M024 (was ❌ for the last 7 rows as of 2026-08-12)).
 
 ---
 

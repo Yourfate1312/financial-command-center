@@ -1,5 +1,13 @@
 # FCC CHANGELOG
 
+## 2026-12-10 — Simple FCC: Net Worth only, with a full ledger (Migration 031)
+- New app with five screens: Home (Net Worth, trend, breakdown, alerts), Update, Sessions (poker / snooker), Ledger, Settings. The full menu is dropped; the old app is kept unlinked as `legacy-full.html`.
+- Every balance change is recorded automatically in `balance_ledger` by database triggers: before → after, Net Worth effect, Net Worth after, source, note. Filter by item or month; CSV export. Permanent rows.
+- Per-account templates: bank/cash/Stake (new balance or +/− change), credit card (statement date + outstanding + EMI), Groww/crypto at cost (added / withdrawn, optional bank link), FD (daily straight-line accrual; close as matured or broken with expected vs received = penal interest, TDS to TDS Receivable, payout and/or renewal), D&C (Dr/Cr figure, new people incl. non-card loans).
+- Settings: opening (backup first), account templates, default note, linked account, update reminders, order, count in Net Worth, add / close accounts, backup (25 tables), app lock.
+- Net Worth now = accounts + D&C. Investment lots and the EMI engine no longer count; trading/crypto accounts now count at cost.
+- Tested on local Postgres (opening, accrual, updates, at-cost, sessions, FD break with penal + TDS + renewal, matured FD, refusals, read-only ledger, single-transaction run, re-run) and end-to-end in the browser against the real functions (desktop + mobile, no overflow, screen Net Worth = database Net Worth at every step).
+
 ## 2026-12-09 — Update Balances, Net Worth History, Simple menu (Migration 030) — built, run before the opening
 - **Update Balances** screen: one form with every account, card (non-EMI + EMI) and open person (Dr/Cr). Type only what changed; current figure shown as a hint; live Net Worth now → after; confirmation lists the changed lines. Saves in one go via `apply_balance_snapshot` (cards as a dated statement, D&C as one balancing entry, Stake pool through the pool result rule).
 - **Net Worth History**: a snapshot after every update, at the opening, or on demand. Line chart, table with change vs previous, click a row to see each line and what changed.
