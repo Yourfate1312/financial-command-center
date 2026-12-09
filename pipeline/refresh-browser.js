@@ -10,10 +10,10 @@
   const CAP = 0.20;           // max weight of one stock inside a sector basket
   const syms = [...new Set(Object.values(U.S).flat().map(s => s + '.NS')), ...Object.keys(U.IDX)];
   const D = {}, ERR = [];
-  let i = 0;
+  let i = 0, list = syms;
   async function worker() {
-    while (i < syms.length) {
-      const s = syms[i++];
+    while (i < list.length) {
+      const s = list[i++];
       try {
         const j = await (await fetch('/v8/finance/chart/' + encodeURIComponent(s) + '?range=2y&interval=1d')).json();
         const res = j.chart.result[0], off = res.meta.gmtoffset || 19800, q = res.indicators.quote[0];
@@ -29,7 +29,13 @@
       } catch (e) { ERR.push(s.replace('.NS', '')); }
     }
   }
-  await Promise.all(Array.from({ length: 8 }, worker));
+  await Promise.all(Array.from({ length: 6 }, worker));
+  // second, slower pass for anything that failed (usually rate limiting)
+  if (ERR.length) {
+    list = ERR.map(e => U.IDX[e] !== undefined || e.startsWith('^') || e.includes('.') ? e : e + '.NS'); ERR.length = 0; i = 0;
+    await new Promise(r => setTimeout(r, 5000));
+    await Promise.all(Array.from({ length: 2 }, worker));
+  }
 
   const cal = Object.keys(D['^CRSLDX'].c).sort(), N = cal.length;
   const ff = c => { let l = null; return cal.map(d => { if (c[d] != null) l = c[d]; return l; }); };
