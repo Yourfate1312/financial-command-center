@@ -39,6 +39,18 @@ Do not add complexity merely for the sake of adding features.
 
 # 2. PRIMARY FINANCIAL METRICS
 
+## HOSTING (2026-12-09)
+
+| Role | Address | Deployed by |
+|---|---|---|
+| **Main** | https://yourfate1312.github.io/financial-command-center/ | GitHub Pages, from `main` / root (auto, ~1 min) |
+| Backup | https://financial-command-center-phi.vercel.app | Vercel, from `main` (auto) |
+| Parallel-run copy | Claude artifact (see `artifact/README.md`) | Manual rebuild + publish |
+
+Both websites use the same Supabase project and login, so they show the same data. Paths in index.html, manifest and sw.js are relative so the app works in the `/financial-command-center/` sub-folder.
+
+---
+
 ## 2.1 TOTAL NET WORTH — DASHBOARD
 
 The Dashboard's primary financial figure is:
