@@ -45,7 +45,6 @@ Do not add complexity merely for the sake of adding features.
 |---|---|---|
 | **Main** | https://yourfate1312.github.io/financial-command-center/ | GitHub Pages, from `main` / root (auto, ~1 min) |
 | Backup | https://financial-command-center-phi.vercel.app | Vercel, from `main` (auto) |
-| Parallel-run copy | Claude artifact (see `artifact/README.md`) | Manual rebuild + publish |
 
 Both websites use the same Supabase project and login, so they show the same data. Paths in index.html, manifest and sw.js are relative so the app works in the `/financial-command-center/` sub-folder.
 

@@ -1,5 +1,8 @@
 # FCC CHANGELOG
 
+## 2026-12-09 — Claude artifact version removed
+- At the user's request the Claude artifact copy of FCC was deleted (it held no data) and the `artifact/` build folder and `.vercelignore` were removed. GitHub Pages (main) and Vercel (backup) are unchanged.
+
 ## 2026-12-09 — GitHub Pages is the main address
 - Main: https://yourfate1312.github.io/financial-command-center/ (GitHub Pages, `main` / root). Vercel stays live as the backup address. Same Supabase data on both. Hosting table added to FCC_MASTER_SPEC.md.
 
