@@ -60,7 +60,6 @@
    "PFIZER",
    "NATCOPHARM",
    "GRANULES",
-   "JBCHEPHARM",
    "ERIS",
    "WOCKPHARMA",
    "ASTRAZEN",
@@ -265,7 +264,6 @@
    "DBCORP",
    "HATHWAY",
    "DEN",
-   "PRIMEFOCUS",
    "HTMEDIA",
    "JAGRAN"
   ],
@@ -575,8 +573,7 @@
    "ALOKINDS",
    "KITEX",
    "NITINSPIN",
-   "SIYSIL",
-   "INDOCOUNT"
+   "SIYSIL"
   ],
   "Railways": [
    "IRCTC",
@@ -648,7 +645,6 @@
    "ACMESOLAR",
    "SWSOLAR",
    "WEBELSOLAR",
-   "VIKRAMSOLAR",
    "INOXGREEN"
   ]
  },
