@@ -490,7 +490,7 @@ function timeline(){const k=$('#tls').value;const rows=S.map(s=>{const sc=s.t.ma
 $('#tls').onchange=timeline;
 
 let stPreset=store.get('srj-stp','brk'),stSort='m1',stDir=-1,stAll=false,home={};
-const PRE={brk:['Breakout candidates',v=>v.hi>=-5&&v.a50&&v.a200&&(v.q==='L'||v.q==='I')&&v.m1>0,'m1'],gain:['1M gainers',v=>v.m1>0,'m1'],lose:['1M losers',v=>v.m1!=null&&v.m1<0,'m1',1],high:['Near 52W high',v=>v.hi!=null&&v.hi>=-3,'hi'],trend:['Above 50 & 200 DMA',v=>v.a50&&v.a200,'rs'],all:['All 308',v=>true,'m1']};
+const PRE={brk:['Breakout candidates',v=>v.hi>=-5&&v.a50&&v.a200&&(v.q==='L'||v.q==='I')&&v.m1>0,'m1'],gain:['1M gainers',v=>v.m1>0,'m1'],lose:['1M losers',v=>v.m1!=null&&v.m1<0,'m1',1],high:['Near 52W high',v=>v.hi!=null&&v.hi>=-3,'hi'],trend:['Above 50 & 200 DMA',v=>v.a50&&v.a200,'rs'],all:['All stocks',v=>true,'m1']};
 function stocksInit(){Object.keys(D.sectors).forEach(k=>D.sectors[k].mem.forEach(m=>{if(!home[m])home[m]=k}));
  $('#stsec').innerHTML+=Object.keys(D.sectors).sort().map(k=>`<option>${esc(k)}</option>`).join('');
  $('#stchips').innerHTML=Object.entries(PRE).map(([k,v])=>`<button data-p="${k}" aria-pressed="${k===stPreset}">${v[0]}</button>`).join('');

@@ -9,7 +9,13 @@
    "SAILIFE",
    "COHANCE",
    "JUBLPHARMA",
-   "ANTHEM"
+   "ANTHEM",
+   "GLAND",
+   "CONCORDBIO",
+   "BLUEJET",
+   "ACUTAAS",
+   "SUPRIYA",
+   "AARTIDRUGS"
   ],
   "Auto Ancillary": [
    "BOSCHLTD",
@@ -20,7 +26,19 @@
    "ENDURANCE",
    "SCHAEFFLER",
    "EXIDEIND",
-   "TIINDIA"
+   "TIINDIA",
+   "SUNDRMFAST",
+   "ZFCVINDIA",
+   "CRAFTSMAN",
+   "ASAHIINDIA",
+   "MINDACORP",
+   "SUPRAJIT",
+   "LUMAXTECH",
+   "GABRIEL",
+   "ARE&M",
+   "JBMA",
+   "VARROC",
+   "SHARDAMOTR"
   ],
   "Pharma": [
    "SUNPHARMA",
@@ -34,7 +52,19 @@
    "ALKEM",
    "MANKIND",
    "GLENMARK",
-   "BIOCON"
+   "BIOCON",
+   "AJANTPHARM",
+   "IPCALAB",
+   "ABBOTINDIA",
+   "GLAXO",
+   "PFIZER",
+   "NATCOPHARM",
+   "GRANULES",
+   "JBCHEPHARM",
+   "ERIS",
+   "WOCKPHARMA",
+   "ASTRAZEN",
+   "SANOFI"
   ],
   "Hospital": [
    "APOLLOHOSP",
@@ -44,7 +74,11 @@
    "MEDANTA",
    "KIMS",
    "RAINBOW",
-   "ASTERDM"
+   "ASTERDM",
+   "HCG",
+   "YATHARTH",
+   "SHALBY",
+   "JLHL"
   ],
   "Chemicals": [
    "PIDILITIND",
@@ -56,7 +90,18 @@
    "ATUL",
    "CLEAN",
    "VINATIORGA",
-   "FLUOROCHEM"
+   "FLUOROCHEM",
+   "GALAXYSURF",
+   "FINEORG",
+   "ALKYLAMINE",
+   "BALAMINES",
+   "NOCIL",
+   "SUDARSCHEM",
+   "ROSSARI",
+   "ANURAS",
+   "PCBL",
+   "HSCL",
+   "GHCL"
   ],
   "Healthcare Services": [
    "LALPATHLAB",
@@ -64,7 +109,10 @@
    "VIJAYA",
    "THYROCARE",
    "KRSNAA",
-   "POLYMED"
+   "POLYMED",
+   "MEDPLUS",
+   "INDGN",
+   "SAGILITY"
   ],
   "Defence": [
    "HAL",
@@ -77,7 +125,13 @@
    "BEML",
    "ASTRAMICRO",
    "SOLARINDS",
-   "PARAS"
+   "PARAS",
+   "ZENTEC",
+   "MTARTECH",
+   "HBLENGINE",
+   "IDEAFORGE",
+   "DCXINDIA",
+   "APOLLO"
   ],
   "Capital Goods": [
    "LT",
@@ -88,7 +142,18 @@
    "THERMAX",
    "CGPOWER",
    "KEC",
-   "KPIL"
+   "KPIL",
+   "HONAUT",
+   "AIAENG",
+   "GRINDWELL",
+   "ELGIEQUIP",
+   "TRITURBINE",
+   "KIRLOSENG",
+   "SCHNEIDER",
+   "GVT&D",
+   "POWERINDIA",
+   "TIMKEN",
+   "CARBORUNIV"
   ],
   "New Age Internet": [
    "ETERNAL",
@@ -98,7 +163,16 @@
    "POLICYBZR",
    "NAUKRI",
    "IXIGO",
-   "CARTRADE"
+   "CARTRADE",
+   "JUSTDIAL",
+   "MAPMYINDIA",
+   "EASEMYTRIP",
+   "HONASA",
+   "URBANCO",
+   "LENSKART",
+   "GROWW",
+   "PINELABS",
+   "MEESHO"
   ],
   "PSU Banks": [
    "SBIN",
@@ -108,7 +182,11 @@
    "UNIONBANK",
    "INDIANB",
    "BANKINDIA",
-   "MAHABANK"
+   "MAHABANK",
+   "CENTRALBK",
+   "IOB",
+   "UCOBANK",
+   "PSB"
   ],
   "Healthcare": [
    "SUNPHARMA",
@@ -126,7 +204,9 @@
    "SENCO",
    "PCJEWELLER",
    "THANGAMAYL",
-   "PNGJL"
+   "PNGJL",
+   "SKYGOLD",
+   "MOTISONS"
   ],
   "Real Estate": [
    "DLF",
@@ -136,7 +216,13 @@
    "LODHA",
    "PHOENIXLTD",
    "BRIGADE",
-   "SOBHA"
+   "SOBHA",
+   "MAHLIFE",
+   "SUNTECK",
+   "KOLTEPATIL",
+   "PURVA",
+   "ANANTRAJ",
+   "SIGNATURE"
   ],
   "Private Banks": [
    "HDFCBANK",
@@ -147,7 +233,14 @@
    "IDFCFIRSTB",
    "FEDERALBNK",
    "BANDHANBNK",
-   "RBLBANK"
+   "RBLBANK",
+   "YESBANK",
+   "KARURVYSYA",
+   "CUB",
+   "DCBBANK",
+   "SOUTHBANK",
+   "KTKBANK",
+   "AUBANK"
   ],
   "Banks": [
    "HDFCBANK",
@@ -169,7 +262,12 @@
    "SAREGAMA",
    "TIPSMUSIC",
    "NETWORK18",
-   "DBCORP"
+   "DBCORP",
+   "HATHWAY",
+   "DEN",
+   "PRIMEFOCUS",
+   "HTMEDIA",
+   "JAGRAN"
   ],
   "Hotels": [
    "INDHOTEL",
@@ -178,7 +276,13 @@
    "LEMONTREE",
    "ITCHOTELS",
    "SAMHI",
-   "MHRIL"
+   "MHRIL",
+   "ITDC",
+   "TAJGVK",
+   "JUNIPER",
+   "VENTIVE",
+   "PARKHOTELS",
+   "THELEELA"
   ],
   "IT": [
    "TCS",
@@ -188,7 +292,8 @@
    "TECHM",
    "PERSISTENT",
    "COFORGE",
-   "MPHASIS"
+   "MPHASIS",
+   "LTM"
   ],
   "Auto": [
    "MARUTI",
@@ -197,7 +302,13 @@
    "EICHERMOT",
    "HEROMOTOCO",
    "TVSMOTOR",
-   "ASHOKLEY"
+   "ASHOKLEY",
+   "TMPV",
+   "TMCV",
+   "FORCEMOT",
+   "ESCORTS",
+   "OLAELEC",
+   "ATHERENERG"
   ],
   "IT Midcap": [
    "PERSISTENT",
@@ -208,7 +319,16 @@
    "OFSS",
    "TATAELXSI",
    "CYIENT",
-   "SONATSOFTW"
+   "SONATSOFTW",
+   "BSOFT",
+   "ZENSARTECH",
+   "NEWGEN",
+   "MASTEK",
+   "HAPPSTMNDS",
+   "INTELLECT",
+   "TANLA",
+   "LATENTVIEW",
+   "ECLERX"
   ],
   "Metal": [
    "TATASTEEL",
@@ -219,7 +339,16 @@
    "JINDALSTEL",
    "NMDC",
    "NATIONALUM",
-   "HINDZINC"
+   "HINDZINC",
+   "APLAPOLLO",
+   "JSL",
+   "RATNAMANI",
+   "WELCORP",
+   "HINDCOPPER",
+   "MOIL",
+   "GPIL",
+   "LLOYDSME",
+   "SHYAMMETL"
   ],
   "Insurance": [
    "SBILIFE",
@@ -229,7 +358,9 @@
    "ICICIGI",
    "STARHEALTH",
    "NIVABUPA",
-   "GODIGIT"
+   "GODIGIT",
+   "NIACL",
+   "GICRE"
   ],
   "Cables & Wires": [
    "POLYCAB",
@@ -237,7 +368,9 @@
    "FINCABLES",
    "RRKABEL",
    "UNIVCABLES",
-   "PARACABLES"
+   "PARACABLES",
+   "PRECWIRE",
+   "DIACABS"
   ],
   "FMCG": [
    "HINDUNILVR",
@@ -249,7 +382,18 @@
    "MARICO",
    "TATACONSUM",
    "COLPAL",
-   "VBL"
+   "VBL",
+   "EMAMILTD",
+   "JYOTHYLAB",
+   "ZYDUSWELL",
+   "GILLETTE",
+   "PGHH",
+   "RADICO",
+   "UBL",
+   "UNITDSPR",
+   "AWL",
+   "PATANJALI",
+   "BIKAJI"
   ],
   "Tyres": [
    "MRF",
@@ -257,13 +401,15 @@
    "BALKRISIND",
    "CEATLTD",
    "JKTYRE",
-   "TVSSRICHAK"
+   "TVSSRICHAK",
+   "GOODYEAR"
   ],
   "Paints": [
    "ASIANPAINT",
    "BERGEPAINT",
    "KANSAINER",
-   "INDIGOPNTS"
+   "INDIGOPNTS",
+   "SIRCA"
   ],
   "Oil & Gas": [
    "RELIANCE",
@@ -273,7 +419,13 @@
    "HINDPETRO",
    "OIL",
    "GAIL",
-   "PETRONET"
+   "PETRONET",
+   "CASTROLIND",
+   "MRPL",
+   "CHENNPETRO",
+   "GULFOILLUB",
+   "AEGISLOG",
+   "HINDOILEXP"
   ],
   "Telecom": [
    "BHARTIARTL",
@@ -282,7 +434,10 @@
    "TATACOMM",
    "HFCL",
    "ROUTE",
-   "TEJASNET"
+   "TEJASNET",
+   "STLTECH",
+   "ITI",
+   "BHARTIHEXA"
   ],
   "NBFC": [
    "BAJFINANCE",
@@ -294,7 +449,21 @@
    "PFC",
    "RECLTD",
    "M&MFIN",
-   "POONAWALLA"
+   "POONAWALLA",
+   "ABCAPITAL",
+   "SUNDARMFIN",
+   "LTF",
+   "HUDCO",
+   "IIFL",
+   "MANAPPURAM",
+   "CREDITACC",
+   "AAVAS",
+   "HOMEFIRST",
+   "APTUS",
+   "BAJAJHFL",
+   "PNBHOUSING",
+   "CANFINHOME",
+   "JIOFIN"
   ],
   "Consumer Durables": [
    "TITAN",
@@ -304,7 +473,14 @@
    "CROMPTON",
    "WHIRLPOOL",
    "VGUARD",
-   "BATAINDIA"
+   "BATAINDIA",
+   "KAJARIACER",
+   "CERA",
+   "SYMPHONY",
+   "TTKPRESTIG",
+   "RELAXO",
+   "CAMPUS",
+   "EUREKAFORB"
   ],
   "Retail": [
    "DMART",
@@ -313,7 +489,14 @@
    "SHOPERSTOP",
    "ABFRL",
    "MANYAVAR",
-   "METROBRAND"
+   "METROBRAND",
+   "JUBLFOOD",
+   "DEVYANI",
+   "WESTLIFE",
+   "SAPPHIRE",
+   "ETHOSLTD",
+   "REDTAPE",
+   "GOCOLORS"
   ],
   "Financial Services": [
    "HDFCBANK",
@@ -325,7 +508,17 @@
    "BSE",
    "ANGELONE",
    "MCX",
-   "CAMS"
+   "CAMS",
+   "NAM-INDIA",
+   "UTIAMC",
+   "ABSLAMC",
+   "KFINTECH",
+   "NUVAMA",
+   "MOTILALOFS",
+   "360ONE",
+   "CRISIL",
+   "ICRA",
+   "CARERATING"
   ],
   "Logistics": [
    "DELHIVERY",
@@ -335,20 +528,27 @@
    "GATEWAY",
    "ALLCARGO",
    "ADANIPORTS",
-   "VRLLOG"
+   "VRLLOG",
+   "JSWINFRA",
+   "MAHLOG",
+   "TCIEXP",
+   "SCI",
+   "GESHIP"
   ],
   "Utilities": [
    "POWERGRID",
    "ADANIENSOL",
    "TORNTPOWER",
    "CESC",
-   "IEX"
+   "IEX",
+   "PTC"
   ],
   "Gas Distribution": [
    "IGL",
    "MGL",
    "ATGL",
-   "GAIL"
+   "GAIL",
+   "AEGISVOPAK"
   ],
   "EMS": [
    "DIXON",
@@ -357,7 +557,11 @@
    "AMBER",
    "AVALON",
    "CYIENTDLM",
-   "PGEL"
+   "PGEL",
+   "ELIN",
+   "IKIO",
+   "OPTIEMUS",
+   "CENTUM"
   ],
   "Textiles": [
    "PAGEIND",
@@ -367,7 +571,12 @@
    "ARVIND",
    "RAYMOND",
    "VTL",
-   "GOKEX"
+   "GOKEX",
+   "ALOKINDS",
+   "KITEX",
+   "NITINSPIN",
+   "SIYSIL",
+   "INDOCOUNT"
   ],
   "Railways": [
    "IRCTC",
@@ -377,7 +586,8 @@
    "RAILTEL",
    "TITAGARH",
    "TEXRAIL",
-   "JWL"
+   "JWL",
+   "RITES"
   ],
   "Power": [
    "NTPC",
@@ -387,7 +597,8 @@
    "NHPC",
    "SJVN",
    "NLCINDIA",
-   "JPPOWER"
+   "JPPOWER",
+   "RPOWER"
   ],
   "Agro Chemicals": [
    "PIIND",
@@ -397,7 +608,15 @@
    "DHANUKA",
    "RALLIS",
    "COROMANDEL",
-   "CHAMBLFERT"
+   "CHAMBLFERT",
+   "BHARATRAS",
+   "INSECTICID",
+   "GSFC",
+   "GNFC",
+   "RCF",
+   "FACT",
+   "PARADEEP",
+   "NFL"
   ],
   "Cement": [
    "ULTRACEMCO",
@@ -407,7 +626,14 @@
    "DALBHARAT",
    "JKCEMENT",
    "RAMCOCEM",
-   "NUVOCO"
+   "NUVOCO",
+   "JKLAKSHMI",
+   "BIRLACORPN",
+   "HEIDELBERG",
+   "INDIACEM",
+   "STARCEMENT",
+   "ORIENTCEM",
+   "SAGCEM"
   ],
   "Renewables": [
    "SUZLON",
@@ -418,7 +644,12 @@
    "NTPCGREEN",
    "IREDA",
    "KPIGREEN",
-   "BORORENEW"
+   "BORORENEW",
+   "ACMESOLAR",
+   "SWSOLAR",
+   "WEBELSOLAR",
+   "VIKRAMSOLAR",
+   "INOXGREEN"
   ]
  },
  "IDX": {
