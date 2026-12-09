@@ -1,5 +1,8 @@
 # FCC CHANGELOG
 
+## 2026-12-09 — GitHub Pages is the main address
+- Main: https://yourfate1312.github.io/financial-command-center/ (GitHub Pages, `main` / root). Vercel stays live as the backup address. Same Supabase data on both. Hosting table added to FCC_MASTER_SPEC.md.
+
 ## 2026-12-09 — Ready for GitHub Pages (second address)
 - Manifest, icons and service worker now use relative paths, so FCC works both at the Vercel root and at `https://yourfate1312.github.io/financial-command-center/`. Service worker cache bumped to `fcc-shell-v2`. `.nojekyll` added. Same Supabase backend and login on both addresses — no data difference.
 - To switch on: GitHub → repo Settings → Pages → Deploy from a branch → `main` / `(root)`.
