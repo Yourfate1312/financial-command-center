@@ -3,6 +3,9 @@ name: Sector Radar refresh
 # Rebuilds sectors/data.json (Sector Radar-J, FCC → Sectors) from Yahoo Finance end-of-day prices.
 # Public market data only — no secrets, no Supabase, no personal data.
 on:
+  # 16:45 IST, Mon–Fri (after NSE close). Holidays: no new trading day, so nothing is written.
+  schedule:
+    - cron: '15 11 * * 1-5'
   workflow_dispatch:
     inputs:
       check_asof:
@@ -23,22 +26,22 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
 
       - name: Validate against committed data
-        if: ${{ inputs.check_asof != '' }}
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.check_asof != '' }}
         run: python3 scripts/sector_radar.py --asof "${{ inputs.check_asof }}" --check sectors/data.json
 
       - name: Build data.json
-        if: ${{ inputs.check_asof == '' }}
+        if: ${{ github.event_name == 'schedule' || inputs.check_asof == '' }}
         run: python3 scripts/sector_radar.py
 
       - name: Commit and push
-        if: ${{ inputs.check_asof == '' }}
+        if: ${{ github.event_name == 'schedule' || inputs.check_asof == '' }}
         run: |
           if git diff --quiet -- sectors/data.json; then echo "No change."; exit 0; fi
           git config user.name "github-actions[bot]"

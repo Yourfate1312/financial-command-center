@@ -230,7 +230,7 @@ def build(asof=None, fixture=None):
     for name, s in idx_series.items():
         cl = [r[1] for r in s if r[0] <= asof_d]
         nd = 2 if name == 'India VIX' else 0
-        idx[name] = [r1(cl[-1]), r1(pct(cl[-1], cl[-2]), 2), [round(x, nd) if nd else round(x) for x in cl[-30:]]]
+        idx[name] = [r1(cl[-1], nd or 1), r1(pct(cl[-1], cl[-2]), 2), [round(x, nd) if nd else round(x) for x in cl[-30:]]]
 
     return {'asof': asof_d.isoformat(), 'weeks': [cal[i].isoformat() for i in we[-WEEKS_SHOWN:]], 'idx': idx,
             'adv': adv, 'dec': dec, 'ab50': ab50, 'n': len(stocks), 'sectors': sectors, 'stocks': stocks,
