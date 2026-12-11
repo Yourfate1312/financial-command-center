@@ -3,9 +3,13 @@
 
 Public market data only. Standard library only (no installs).
 
-Method (as stated on the radar's Method page):
-  * Each sector = equal-weight basket of its stocks, chained from daily adjusted closes;
-    single-day stock moves capped at +/-25%. Benchmark: Nifty 500.
+Method (as stated on the radar's Method page, artifact version of 11 Dec 2026):
+  * Universe: NSE mainboard stocks in scripts/sector_radar_universe.json (each in exactly one sector).
+    At each refresh a stock must trade >= minAdtvCr (Rs cr) a day on average over 60 sessions.
+  * Each sector = market-cap-weighted basket (shares x previous close), any single stock capped at
+    capWeight (20%), chained from daily adjusted closes; single-day stock moves capped at +/-25%.
+    Shares come from the artifact (mcap / price at shares_ref_date), adjusted for later splits/bonuses.
+    Benchmark: Nifty 500.
   * Weekly closes (last trading day of each week). RS = 100 * basket / Nifty 500.
   * R = EMA10(RS) / EMA30(RS) - 1 ; M = R(t) - R(t-4 weeks).
   * Each divided by its own 2-year RMS and centred on 100: 100 + 2 * x / sigma.
@@ -13,11 +17,11 @@ Method (as stated on the radar's Method page):
 
 Usage:
   python3 scripts/sector_radar.py                       # build and write sectors/data.json
-  python3 scripts/sector_radar.py --asof 2026-12-04 --check sectors/data.json
+  python3 scripts/sector_radar.py --asof 2026-12-11 --check sectors/reference/artifact-data.json
                                                         # rebuild as of a past date and compare, write nothing
   python3 scripts/sector_radar.py --fixture DIR         # read <symbol>.json chart files from DIR (offline test)
 """
-import argparse, datetime as dt, json, math, os, sys, time, urllib.parse, urllib.request
+import argparse, concurrent.futures as cf, datetime as dt, json, math, os, sys, time, urllib.parse, urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 UNIVERSE = os.path.join(ROOT, 'scripts', 'sector_radar_universe.json')
@@ -27,6 +31,7 @@ CAP = 0.25
 WEEKS_SHOWN = 52
 RMS_WEEKS = 104
 PERIODS = {'d1': 1, 'w1': 5, 'm1': 21, 'm3': 63, 'm6': 126, 'y1': 252}
+WORKERS = 4
 
 
 def log(*a):
@@ -35,11 +40,11 @@ def log(*a):
 
 # ---------------- data ----------------
 def fetch_chart(sym, fixture=None):
-    """Return list of (date, close, adjclose) sorted by date, or None."""
+    """Return (rows, splits): rows = [(date, close, adjclose, volume)] sorted; splits = [(date, factor)]."""
     if fixture:
         p = os.path.join(fixture, sym.replace('^', '_') + '.json')
         if not os.path.exists(p):
-            return None
+            return None, []
         raw = json.load(open(p))
     else:
         raw = None
@@ -53,26 +58,40 @@ def fetch_chart(sym, fixture=None):
                 with urllib.request.urlopen(req, timeout=30) as r:
                     raw = json.load(r)
                 break
+            except urllib.error.HTTPError as e:
+                if e.code == 404:
+                    return None, []
+                log(f'  {sym}: attempt {attempt + 1} failed: {e}')
             except Exception as e:  # noqa: BLE001
                 log(f'  {sym}: attempt {attempt + 1} failed: {e}')
-                time.sleep(2 + 3 * attempt)
+            time.sleep(2 + 3 * attempt)
         if raw is None:
-            return None
+            return None, []
     try:
         res = raw['chart']['result'][0]
         ts = res['timestamp']
-        close = res['indicators']['quote'][0]['close']
+        q0 = res['indicators']['quote'][0]
+        close = q0['close']
+        vol = q0.get('volume') or [None] * len(close)
         adj = (res['indicators'].get('adjclose') or [{}])[0].get('adjclose') or close
     except (KeyError, IndexError, TypeError):
-        return None
+        return None, []
     rows = {}
-    for t, c, a in zip(ts, close, adj):
+    for t, c, a, v in zip(ts, close, adj, vol):
         if c is None or a is None or c <= 0 or a <= 0:
             continue
         d = (dt.datetime.utcfromtimestamp(t) + IST).date()
-        rows[d] = (c, a)  # last bar of a date wins
-    out = sorted((d, c, a) for d, (c, a) in rows.items())
-    return out or None
+        rows[d] = (c, a, v or 0)  # last bar of a date wins
+    splits = []
+    for s in ((res.get('events') or {}).get('splits') or {}).values():
+        try:
+            f = s['numerator'] / s['denominator']
+            if f > 0 and f != 1:
+                splits.append(((dt.datetime.utcfromtimestamp(s['date']) + IST).date(), f))
+        except (KeyError, TypeError, ZeroDivisionError):
+            pass
+    out = sorted((d, c, a, v) for d, (c, a, v) in rows.items())
+    return (out or None), splits
 
 
 # ---------------- maths ----------------
@@ -97,6 +116,28 @@ def clamp(x, lo, hi):
     return max(lo, min(hi, x))
 
 
+def capped_weights(caps, cap):
+    """Market-cap weights with any single weight capped; excess redistributed pro rata."""
+    n = len(caps)
+    tot = sum(caps)
+    if n == 0:
+        return []
+    if tot <= 0 or n * cap <= 1:
+        return [1 / n] * n
+    w = [c / tot for c in caps]
+    fixed = [False] * n
+    for _ in range(n):
+        over = [i for i in range(n) if not fixed[i] and w[i] > cap + 1e-12]
+        if not over:
+            break
+        for i in over:
+            fixed[i] = True
+        rest = 1 - cap * sum(fixed)
+        free = sum(caps[i] for i in range(n) if not fixed[i])
+        w = [cap if fixed[i] else (caps[i] / free * rest if free > 0 else 0) for i in range(n)]
+    return w
+
+
 def week_ends(dates):
     """Indexes of the last trading day of each ISO week."""
     idx = []
@@ -114,18 +155,23 @@ def quad(p):
 def build(asof=None, fixture=None):
     U = json.load(open(UNIVERSE))
     cut = dt.date.fromisoformat(asof) if asof else None
+    cap_w = U.get('capWeight', 0.20)
+    min_adtv = U.get('minAdtvCr', 1)
+    adtv_n = U.get('adtvSessions', 60)
+    shares_ref = U.get('shares', {})
+    ref_date = dt.date.fromisoformat(U['shares_ref_date']) if U.get('shares_ref_date') else None
 
     def get(sym):
-        s = fetch_chart(sym, fixture)
-        if s and cut:
-            s = [r for r in s if r[0] <= cut]
+        rows, splits = fetch_chart(sym, fixture)
+        if rows and cut:
+            rows = [r for r in rows if r[0] <= cut]
         if not fixture:
-            time.sleep(0.25)
-        return s or None
+            time.sleep(0.15)
+        return (rows or None), splits
 
     idx_series = {}
     for name, sym in U['indices'].items():
-        s = get(sym)
+        s, _ = get(sym)
         if s:
             idx_series[name] = s
         else:
@@ -135,25 +181,40 @@ def build(asof=None, fixture=None):
         raise SystemExit('Benchmark Nifty 500 unavailable or too short; nothing written.')
     cal = [r[0] for r in bench]
     pos = {d: i for i, d in enumerate(cal)}
-    asof_d = cal[-1]
 
     tickers = sorted({m for mem in U['sectors'].values() for m in mem})
-    stock = {}   # ticker -> dict(close[], adj[]) aligned to cal (None where missing)
-    dropped = []
-    for i, t in enumerate(tickers):
-        s = get(t + '.NS')
+    fetched = {}
+    with cf.ThreadPoolExecutor(WORKERS) as ex:
+        futs = {ex.submit(get, t + '.NS'): t for t in tickers}
+        for i, f in enumerate(cf.as_completed(futs)):
+            fetched[futs[f]] = f.result()
+            if (i + 1) % 200 == 0:
+                log(f'  fetched {i + 1}/{len(tickers)}')
+
+    stock, dropped, illiquid = {}, [], []
+    for t in tickers:
+        s, splits = fetched[t]
         if not s or s[-1][0] < cal[-1] - dt.timedelta(days=10) or len(s) < 60:
             dropped.append(t)
-            log(f'  drop {t}: no recent data')
             continue
         c, a = [None] * len(cal), [None] * len(cal)
-        for d, cl, ad in s:
+        for d, cl, ad, _v in s:
             j = pos.get(d)
             if j is not None:
                 c[j], a[j] = cl, ad
-        stock[t] = {'c': c, 'a': a}
-        if (i + 1) % 50 == 0:
-            log(f'  fetched {i + 1}/{len(tickers)}')
+        tv = [cl * v for _d, cl, _a, v in s[-adtv_n:]]
+        adtv = sum(tv) / len(tv) / 1e7 if tv else 0
+        if adtv < min_adtv:
+            illiquid.append(t)
+            continue
+        sh = shares_ref.get(t)
+        if sh and ref_date:
+            for d, f in splits:
+                if ref_date < d <= cal[-1]:
+                    sh *= f
+        stock[t] = {'c': c, 'a': a, 'adtv': adtv, 'sh': sh}
+    if dropped:
+        log(f'  dropped (no recent data): {dropped}')
 
     def last_valid(arr, j):
         while j >= 0 and arr[j] is None:
@@ -167,7 +228,7 @@ def build(asof=None, fixture=None):
         k = last_valid(arr, j - n)
         return pct(arr[j], arr[k]) if k >= 0 else None
 
-    # stock table: [name, price, 1D, 1W, 1M, 3M, 1Y, above50, above200, vs52wHigh]
+    # stock row: [name, price, 1D, 1W, 1M, 3M, 1Y, above50, above200, vs52wHigh, mcap Rs cr, ADTV Rs cr]
     stocks = {}
     adv = dec = ab50 = 0
     for t, s in stock.items():
@@ -177,15 +238,16 @@ def build(asof=None, fixture=None):
         sma = lambda n: sum(hist[-n:]) / n if len(hist) >= n else None  # noqa: E731
         s50, s200 = sma(50), sma(200)
         hi = max(hist[-252:])
-        row = [U['names'].get(t, t), r1(c[j]), r1(ret(a, 1), 2), r1(ret(a, 5), 2), r1(ret(a, 21), 2), r1(ret(a, 63), 2), r1(ret(a, 252), 2),
-               int(s50 is not None and a[j] > s50), int(s200 is not None and a[j] > s200), r1(pct(a[j], hi), 2)]
+        mcap = round(s['sh'] * c[last_valid(c, len(c) - 1)] / 1e7) if s['sh'] else None
+        row = [U['names'].get(t, t), r1(c[last_valid(c, len(c) - 1)]), r1(ret(a, 1), 2), r1(ret(a, 5), 2), r1(ret(a, 21), 2), r1(ret(a, 63), 2), r1(ret(a, 252), 2),
+               int(s50 is not None and a[j] > s50), int(s200 is not None and a[j] > s200), r1(pct(a[j], hi), 2), mcap, r1(s['adtv'], 1)]
         stocks[t] = row
         if row[2] is not None:
             adv += row[2] > 0
             dec += row[2] < 0
         ab50 += row[7]
 
-    # sector baskets
+    # sector baskets (market-cap weights from the previous close, capped)
     bclose = [r[1] for r in bench]
     we = week_ends(cal)
     sectors = {}
@@ -194,13 +256,17 @@ def build(asof=None, fixture=None):
         if not mem:
             log(f'WARNING sector {k} has no members with data; skipped')
             continue
+        sh = [stock[m]['sh'] or 0 for m in mem]
+        if not any(sh):
+            sh = [None] * len(mem)  # no share data: equal weight
         lvl, L = [], 100.0
         for i in range(len(cal)):
             if i:
-                rs = [clamp(stock[m]['a'][i] / stock[m]['a'][i - 1] - 1, -CAP, CAP)
-                      for m in mem if stock[m]['a'][i] is not None and stock[m]['a'][i - 1] is not None]
-                if rs:
-                    L *= 1 + sum(rs) / len(rs)
+                live = [x for x, m in enumerate(mem) if stock[m]['a'][i] is not None and stock[m]['a'][i - 1] is not None]
+                if live:
+                    caps = [(sh[x] * stock[mem[x]]['a'][i - 1]) if sh[x] is not None else 1 for x in live]
+                    w = capped_weights(caps, cap_w)
+                    L *= 1 + sum(wi * clamp(stock[mem[x]]['a'][i] / stock[mem[x]]['a'][i - 1] - 1, -CAP, CAP) for wi, x in zip(w, live))
             lvl.append(L)
         rsw = [100 * lvl[i] / bclose[i] for i in we]
         e10, e30 = ema(rsw, 10), ema(rsw, 30)
@@ -223,18 +289,20 @@ def build(asof=None, fixture=None):
         top = max(mem, key=lambda m: stocks[m][4] if stocks[m][4] is not None else -1e9)
         sectors[k] = {'t': tr, 'q': q, 'qPrev': quad(tr[-2]), 'wk': wk, 'score': round(score, 1),
                       **{p: r1(pct(lvl[-1], lvl[-1 - n]), 2) if len(lvl) > n else None for p, n in PERIODS.items()},
-                      'b50': round(100 * sum(stocks[m][7] for m in mem) / len(mem)), 'top': top, 'mem': mem,
+                      'b50': round(100 * sum(stocks[m][7] for m in mem) / len(mem)),
+                      'mcap': round(sum(stocks[m][10] or 0 for m in mem)), 'top': top, 'mem': mem,
                       'sp': [round(100 * x / base, 1) for x in lvl[-30:]]}
 
     idx = {}
     for name, s in idx_series.items():
-        cl = [r[1] for r in s if r[0] <= asof_d]
+        cl = [r[1] for r in s if r[0] <= cal[-1]]
         nd = 2 if name == 'India VIX' else 0
         idx[name] = [r1(cl[-1], nd or 1), r1(pct(cl[-1], cl[-2]), 2), [round(x, nd) if nd else round(x) for x in cl[-30:]]]
 
-    return {'asof': asof_d.isoformat(), 'weeks': [cal[i].isoformat() for i in we[-WEEKS_SHOWN:]], 'idx': idx,
-            'adv': adv, 'dec': dec, 'ab50': ab50, 'n': len(stocks), 'sectors': sectors, 'stocks': stocks,
-            'dropped': sorted(dropped)}
+    return {'asof': cal[-1].isoformat(), 'weeks': [cal[i].isoformat() for i in we[-WEEKS_SHOWN:]], 'idx': idx,
+            'weighting': U.get('weighting', 'mcap-capped-20'), 'minAdtvCr': min_adtv,
+            'adv': adv, 'dec': dec, 'ab50': ab50, 'n': len(stocks), 'universe': len(tickers), 'illiquid': len(illiquid),
+            'sectors': sectors, 'stocks': stocks, 'dropped': sorted(dropped)}
 
 
 def compare(new, old):
@@ -256,7 +324,11 @@ def compare(new, old):
     lines.append(f"asof new {new['asof']} vs old {old['asof']}; weeks match: {new['weeks'] == old['weeks']}")
     lines.append(f"sectors {len(common)}/{len(old['sectors'])}; quadrant match {qm}/{len(common)}; top-5 overlap {top5}/5")
     lines.append(f"RS-Ratio |diff| mean {sum(dR) / len(dR):.2f} max {max(dR):.2f}; RS-Mom mean {sum(dM) / len(dM):.2f} max {max(dM):.2f}; score mean {sum(dS) / len(dS):.2f} max {max(dS):.2f}")
-    lines.append(f"sector 1M return |diff| mean {sum(d1m) / len(d1m):.2f} pp; stock prices within 0.5%: {pm}/{len(st)}; stocks new {new['n']} old {old['n']}; dropped {new['dropped']}")
+    lines.append(f"sector 1M return |diff| mean {sum(d1m) / len(d1m):.2f} pp; stock prices within 0.5%: {pm}/{len(st)}; stocks new {new['n']} old {old['n']}; illiquid new {new.get('illiquid')} old {old.get('illiquid')}; dropped new {len(new['dropped'])} {new['dropped'][:15]}")
+    if len(old['stocks'][st[0]]) > 11 and len(new['stocks'][st[0]]) > 11:
+        mc = sum(abs((new['stocks'][t][10] or 0) / old['stocks'][t][10] - 1) < 0.01 for t in st if old['stocks'][t][10])
+        ad = sum(abs((new['stocks'][t][11] or 0) / old['stocks'][t][11] - 1) < 0.10 for t in st if old['stocks'][t][11])
+        lines.append(f"mcap within 1%: {mc}/{len(st)}; ADTV within 10%: {ad}/{len(st)}")
     lines.append('indices new/old: ' + '; '.join(f'{k} {a}/{b}' for k, (a, b) in idxm.items()) + f"; missing {[k for k in old['idx'] if k not in new['idx']]}")
     lines.append('largest score gaps: ' + '; '.join(f"{k} {new['sectors'][k]['score']} vs {old['sectors'][k]['score']} ({new['sectors'][k]['q']}/{old['sectors'][k]['q']})" for k in worst))
     for ln in lines:
@@ -279,14 +351,16 @@ def main():
         return
     if os.path.exists(a.out):
         old = json.load(open(a.out))
-        if old.get('asof') == new['asof']:
+        if old.get('asof') == new['asof'] and old.get('universe') == new['universe'] and len(old.get('sectors', {})) == len(new['sectors']):
             print(f"No new trading day (still {new['asof']}); nothing written.")
             return
-        if new['n'] < 0.8 * old.get('n', 0):
+        if old.get('universe') == new['universe'] and new['n'] < 0.8 * old.get('n', 0):
             raise SystemExit(f"Only {new['n']} stocks fetched (was {old['n']}); keeping the last good data.")
+    if new['n'] < 0.8 * (new['universe'] - new['illiquid']):
+        raise SystemExit(f"Only {new['n']} of {new['universe']} stocks fetched; keeping the last good data.")
     with open(a.out, 'w') as f:
         json.dump(new, f, separators=(',', ':'), ensure_ascii=False)
-    print(f"Wrote {a.out}: asof {new['asof']}, {new['n']} stocks, {len(new['sectors'])} sectors, dropped {new['dropped']}")
+    print(f"Wrote {a.out}: asof {new['asof']}, {new['n']} stocks, {len(new['sectors'])} sectors, illiquid {new['illiquid']}, dropped {new['dropped']}")
 
 
 if __name__ == '__main__':
