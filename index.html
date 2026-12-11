@@ -841,7 +841,7 @@
     } catch (e) { body.innerHTML = `<div class="dim">Could not load the brief for ${brLabel(d)} (${esc(e.message)}).</div>`; }
   }
 
-  // ---------- SECTORS freshness (sources: Yahoo EOD via GitHub Actions; Sector Radar-J artifact via scheduled sync) ----------
+  // ---------- SECTORS freshness (sectors/ = Sector Radar-J, refreshed by .github/workflows/sector-radar.yml) ----------
   function weekdaysBehind(fromIso, toIso) {
     let n = 0; const d = new Date(fromIso + 'T00:00:00Z'), end = new Date(toIso + 'T00:00:00Z');
     while (d < end) { d.setUTCDate(d.getUTCDate() + 1); if (d.getUTCDay() % 6) n++; }
@@ -850,12 +850,10 @@
   async function sectorsFreshness() {
     const el = $('sx-fresh');
     try {
-      const [d, v] = await Promise.all([
-        fetch('sectors/data.json').then((r) => r.json()),
-        fetch('sectors/ARTIFACT_VERSION.json?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.json() : {})).catch(() => ({}))]);
+      const d = await fetch('sectors/data.json?t=' + Date.now(), { cache: 'no-store' }).then((r) => r.json());
       const lag = weekdaysBehind(d.asof, istToday());
       el.innerHTML = (lag > 1 ? `<div class="banner">Sector prices are ${lag} trading days old — the daily refresh may have failed.</div>` : '') +
-        `Prices as of <b>${fmtD(d.asof)}</b> close (refreshed 16:45 IST on trading days) · radar design synced ${v.synced_on ? fmtD(v.synced_on) : '—'} (checked every 3 hours) · ${esc(String(d.n))} stocks. Not investment advice.`;
+        `Prices as of <b>${fmtD(d.asof)}</b> close (refreshed 18:45 IST on trading days) · ${esc(String(d.n))} stocks. Not investment advice.`;
     } catch { el.textContent = 'End-of-day data. Personal research tool, not investment advice.'; }
   }
 
