@@ -1,5 +1,9 @@
 # FCC CHANGELOG
 
+## 2026-12-11 — Sectors tab (Sector Radar-J)
+- New **Sectors** screen (desktop + mobile) embedding Sector Radar-J from `sectors/` (`index.html` + `data.json`): RRG of 42 NSE sector baskets vs Nifty 500, insights, quadrants, leaderboard, watchlist (saved in the browser), method. "Open full screen" link. Page widens on this tab only.
+- Data is end-of-day market data as of 4 Dec 2026 (copied from the artifact); no automatic refresh yet. Public market data only. No migration.
+
 ## 2026-12-11 — Evening market brief (19:40 IST)
 - Second scheduled task writes an evening brief at ~19:40 IST to `briefs/YYYY-MM-DD-pm.md`; `briefs/index.json` lists it as `YYYY-MM-DD-pm`. Brief tab labels each entry Morning / Evening and opens the newest. Free (Claude plan), no migration.
 

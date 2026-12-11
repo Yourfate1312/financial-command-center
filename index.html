@@ -61,6 +61,8 @@
   .tabs button.active { color: var(--amber); border-bottom-color: var(--amber); }
   .top-right { display: flex; gap: 8px; align-items: center; }
   main { max-width: 1000px; margin: 0 auto; padding: 20px 16px 110px; }
+  body.wide main { max-width: 1440px; }
+  .sx-frame { width: 100%; height: calc(100vh - 190px); min-height: 520px; border: 1px solid var(--border); border-radius: 12px; background: #fff; display: block; }
   .page { display: none; } .page.active { display: block; }
   h2 { font-family: var(--font-display); font-size: 18px; margin-bottom: 14px; }
   h3 { font-family: var(--font-display); font-size: 13px; letter-spacing: 1px; text-transform: uppercase; color: var(--amber); margin: 22px 0 10px; }
@@ -131,12 +133,13 @@
     .ss-table tr { display: grid; grid-template-columns: 1fr 1fr 1fr; padding: 8px 0; border-bottom: 1px solid var(--border); }
     .ss-table td { border: none; padding: 2px 0; text-align: left !important; }
     .ss-table td:nth-child(6) { grid-column: 1 / 3; } .ss-table td:nth-child(7) { text-align: right !important; }
-    .mobile-tabbar { display: grid; grid-template-columns: repeat(6, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+    .mobile-tabbar { display: grid; grid-template-columns: repeat(7, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
       background: var(--panel); border-top: 1px solid var(--border); padding-bottom: env(safe-area-inset-bottom); }
     .mobile-tabbar button { background: none; border: none; color: var(--text-dim); padding: 9px 0 8px; font-size: 10px; display: flex; flex-direction: column; align-items: center; gap: 3px; }
     .mobile-tabbar button .ico { font-size: 17px; line-height: 1; }
     .mobile-tabbar button.active { color: var(--amber); }
     .ub-summary { bottom: calc(58px + env(safe-area-inset-bottom)); }
+    .sx-frame { height: calc(100dvh - 255px - env(safe-area-inset-bottom)); min-height: 420px; }
   }
   /* ---------- App lock (device-only) ---------- */
   #lock-view {
@@ -212,6 +215,7 @@
       <button data-page="home" class="active">Home</button>
       <button data-page="update">Update</button>
       <button data-page="brief">Brief</button>
+      <button data-page="sectors">Sectors</button>
       <button data-page="sessions">Sessions</button>
       <button data-page="ledger">Ledger</button>
       <button data-page="settings">Settings</button>
@@ -266,6 +270,16 @@
       <div class="dim" style="font-size:11px;">Written at about 7:40 and 19:40 IST by scheduled Claude tasks from live web sources. Analysis, not financial advice — check the linked source before acting on any figure. Follow-up questions: open the brief's notification in the Claude app and ask there.</div>
     </section>
 
+    <!-- SECTORS (Sector Radar-J, static files in sectors/) -->
+    <section class="page" id="page-sectors">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
+        <h2 style="margin:0;">Sector Radar</h2>
+        <a href="sectors/" target="_blank" rel="noopener" class="dim" style="font-size:12px;">Open full screen ↗</a>
+      </div>
+      <iframe class="sx-frame" id="sx-frame" title="Sector Radar-J: sector rotation vs Nifty 500" loading="lazy"></iframe>
+      <div class="dim" style="font-size:11px; margin-top:6px;">End-of-day data; the date is shown inside the radar. Personal research tool, not investment advice.</div>
+    </section>
+
     <!-- LEDGER -->
     <section class="page" id="page-ledger">
       <h2>Ledger — every balance change</h2>
@@ -296,6 +310,7 @@
     <button data-page="home" class="active"><span class="ico">◉</span>Home</button>
     <button data-page="update"><span class="ico">＋</span>Update</button>
     <button data-page="brief"><span class="ico">✎</span>Brief</button>
+    <button data-page="sectors"><span class="ico">◎</span>Sectors</button>
     <button data-page="sessions"><span class="ico">♠</span>Sessions</button>
     <button data-page="ledger"><span class="ico">☰</span>Ledger</button>
     <button data-page="settings"><span class="ico">⚙</span>Settings</button>
@@ -375,6 +390,8 @@
     document.querySelectorAll('#tabs button, #mobile-tabbar button').forEach((b) => b.classList.toggle('active', b.dataset.page === page));
     if (page === 'settings') renderLockSettings();
     if (page === 'brief') loadBriefIndex();
+    document.body.classList.toggle('wide', page === 'sectors');
+    if (page === 'sectors' && !$('sx-frame').src) $('sx-frame').src = 'sectors/?t=' + Date.now();
     window.scrollTo(0, 0);
   }
   document.querySelectorAll('#tabs button, #mobile-tabbar button').forEach((b) => b.addEventListener('click', () => goTo(b.dataset.page)));
@@ -1360,7 +1377,7 @@
     await refresh();
     updateLockChrome();
     const p = new URLSearchParams(location.search).get('page');
-    goTo(['home', 'update', 'brief', 'sessions', 'ledger', 'settings'].includes(p) ? p : 'home');
+    goTo(['home', 'update', 'brief', 'sectors', 'sessions', 'ledger', 'settings'].includes(p) ? p : 'home');
   }
   window.addEventListener('resize', () => { if (appEntered) drawChart($('home-chart'), chartPoints()); });
 
