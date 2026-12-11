@@ -1,5 +1,8 @@
 # FCC CHANGELOG
 
+## 2026-12-11 — Evening market brief (19:40 IST)
+- Second scheduled task writes an evening brief at ~19:40 IST to `briefs/YYYY-MM-DD-pm.md`; `briefs/index.json` lists it as `YYYY-MM-DD-pm`. Brief tab labels each entry Morning / Evening and opens the newest. Free (Claude plan), no migration.
+
 ## 2026-12-11 — Daily market brief (Brief tab, free)
 - New **Brief** screen (desktop + mobile tab). Shows the day's market overview from `briefs/YYYY-MM-DD.md`; pick earlier days from the list (`briefs/index.json`). A banner shows if today's brief is not in yet.
 - Briefs are written each morning (~7:40 IST) by a scheduled Claude Code task on the existing Claude plan — no API key, no paid usage. The task commits the file to `main`; follow-up questions go in the Claude app session it creates.

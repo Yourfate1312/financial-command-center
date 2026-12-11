@@ -263,7 +263,7 @@
         <select id="br-date" style="width:auto; min-width:170px;"></select>
       </div>
       <div class="panel brief" id="br-body"><div class="dim">Loading…</div></div>
-      <div class="dim" style="font-size:11px;">Written each morning by a scheduled Claude task from live web sources. Analysis, not financial advice — check the linked source before acting on any figure. Follow-up questions: open the brief's notification in the Claude app and ask there.</div>
+      <div class="dim" style="font-size:11px;">Written at about 7:40 and 19:40 IST by scheduled Claude tasks from live web sources. Analysis, not financial advice — check the linked source before acting on any figure. Follow-up questions: open the brief's notification in the Claude app and ask there.</div>
     </section>
 
     <!-- LEDGER -->
@@ -806,20 +806,22 @@
     catch { BR.index = { dates: [] }; }
     const dates = (BR.index.dates || []).slice().sort().reverse();
     const sel = $('br-date');
-    sel.innerHTML = dates.map((d) => `<option value="${esc(d)}">${fmtD(d)}${d === istToday() ? ' (today)' : ''}</option>`).join('') || '<option value="">No briefs yet</option>';
+    sel.innerHTML = dates.map((d) => `<option value="${esc(d)}">${brLabel(d)}${d.slice(0, 10) === istToday() ? ' (today)' : ''}</option>`).join('') || '<option value="">No briefs yet</option>';
     sel.onchange = () => showBrief(sel.value);
     await showBrief(dates[0]);
   }
+  // Entries: 'YYYY-MM-DD' = morning brief (~7:40 IST), 'YYYY-MM-DD-pm' = evening brief (~19:40 IST)
+  const brLabel = (d) => fmtD(d.slice(0, 10)) + (d.endsWith('-pm') ? ' · Evening' : ' · Morning');
   async function showBrief(d) {
     const body = $('br-body');
-    if (!d || !/^\d{4}-\d{2}-\d{2}$/.test(d)) { body.innerHTML = '<div class="dim">No brief yet. The first one arrives with the next scheduled morning run.</div>'; return; }
+    if (!d || !/^\d{4}-\d{2}-\d{2}(-pm)?$/.test(d)) { body.innerHTML = '<div class="dim">No brief yet. The first one arrives with the next scheduled run (7:40 or 19:40 IST).</div>'; return; }
     body.innerHTML = '<div class="dim">Loading…</div>';
     try {
       const r = await fetch(`briefs/${d}.md?t=${Date.now()}`, { cache: 'no-store' });
       if (!r.ok) throw new Error('HTTP ' + r.status);
-      const stale = d < istToday() && d === (BR.index.dates || []).slice().sort().pop();
-      body.innerHTML = (stale ? `<div class="banner">Today's brief isn't in yet — showing ${fmtD(d)}.</div>` : '') + mdToHtml(await r.text());
-    } catch (e) { body.innerHTML = `<div class="dim">Could not load the brief for ${fmtD(d)} (${esc(e.message)}).</div>`; }
+      const stale = d.slice(0, 10) < istToday() && d === (BR.index.dates || []).slice().sort().pop();
+      body.innerHTML = (stale ? `<div class="banner">Today's brief isn't in yet — showing ${brLabel(d)}.</div>` : '') + mdToHtml(await r.text());
+    } catch (e) { body.innerHTML = `<div class="dim">Could not load the brief for ${brLabel(d)} (${esc(e.message)}).</div>`; }
   }
 
   // ---------- SESSIONS ----------

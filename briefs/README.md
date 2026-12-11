@@ -6,3 +6,5 @@ Written every morning by a scheduled Claude task and shown in FCC → Brief.
 - `index.json` — `{ "dates": [...] }`, newest last; FCC reads it to list briefs.
 
 Market information only — no personal or financial details of the FCC user go in these files (the repository is public).
+
+Evening briefs (~19:40 IST) are saved as `YYYY-MM-DD-pm.md` and listed in `index.json` as `YYYY-MM-DD-pm`.
