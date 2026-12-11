@@ -338,7 +338,14 @@
   }
 
   async function refresh() {
-    try { await loadAll(); } catch (e) { alert('Could not load FCC data: ' + e.message + '\n\nIf this mentions a missing table or column, run Migration 031 in Supabase.'); return; }
+    try { await loadAll(); } catch (e) {
+      const mig = /balance_ledger|game_sessions|tmpl|does not exist|schema cache/i.test(e.message);
+      $('home-open-banner').style.display = 'block';
+      $('home-open-banner').innerHTML = mig
+        ? 'FCC is waiting for its database update (Migration 031 — see FCC_PENDING_PC_TASKS.md, to be run from your PC).<br>Meanwhile use the previous version: <a href="legacy-full.html" style="color:var(--amber);">open the old FCC</a>.'
+        : 'Could not load FCC data: ' + esc(e.message) + ' — check your internet and refresh.';
+      return;
+    }
     renderHome(); renderUpdate(); renderSessions(); renderLedger(); renderOpening(); renderAccountSettings();
   }
 
