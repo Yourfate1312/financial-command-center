@@ -40,7 +40,7 @@ try:
         ok = key in dates
         print(f'Brief {label}: {"present" if ok else "MISSING"}')
         if not ok:
-            problems.append(f"Today's {label} market brief is missing. Check the 'Market Brief' chat in the Claude app.")
+            problems.append(f"Today's {label} market brief is missing. Check the FCC chat in the Claude app (it runs the brief tasks).")
 except Exception as e:  # noqa: BLE001
     problems.append(f'Could not read briefs/index.json: {e}')
 
