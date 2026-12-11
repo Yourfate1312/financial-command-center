@@ -1,0 +1,52 @@
+name: Sector Radar refresh
+
+# Rebuilds sectors/data.json (Sector Radar-J, FCC → Sectors) from Yahoo Finance end-of-day prices.
+# Public market data only — no secrets, no Supabase, no personal data.
+on:
+  workflow_dispatch:
+    inputs:
+      check_asof:
+        description: 'Validation only: rebuild as of this date (YYYY-MM-DD) and compare with the committed data. Leave empty to refresh.'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: sector-radar
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Validate against committed data
+        if: ${{ inputs.check_asof != '' }}
+        run: python3 scripts/sector_radar.py --asof "${{ inputs.check_asof }}" --check sectors/data.json
+
+      - name: Build data.json
+        if: ${{ inputs.check_asof == '' }}
+        run: python3 scripts/sector_radar.py
+
+      - name: Commit and push
+        if: ${{ inputs.check_asof == '' }}
+        run: |
+          if git diff --quiet -- sectors/data.json; then echo "No change."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add sectors/data.json
+          git commit -m "Sector Radar data $(python3 -c 'import json;print(json.load(open("sectors/data.json"))["asof"])')"
+          for i in 1 2 3 4; do git pull --rebase origin main && git push origin HEAD:main && break; sleep $((i * 5)); done
+          # Pushes made with the workflow token may not start a Pages build on their own; ask for one.
+          curl -s -o /dev/null -w "Pages build request: %{http_code}\n" -X POST \
+            -H "Authorization: Bearer ${{ github.token }}" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/pages/builds" || true
