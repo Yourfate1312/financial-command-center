@@ -1,5 +1,8 @@
 # FCC CHANGELOG
 
+## 2026-12-11 — Sector Radar artifact sync (daily check)
+- A daily scheduled Claude task (16:07 IST) checks the Sector Radar-J artifact for a new version (tracked in `sectors/ARTIFACT_VERSION.json`). If there is one, it mirrors the page into `sectors/index.html` and the baskets into `scripts/sector_radar_universe.json`, adapting the script if the method or data shape changed. Before going live, the workflow validates against the artifact's own data (`sectors/reference/artifact-data.json`, new `check_file` input); on a failed check it reverts and records `failed_version`.
+
 ## 2026-12-11 — Sector Radar daily refresh (GitHub Actions)
 - `.github/workflows/sector-radar.yml` runs `scripts/sector_radar.py` at 16:45 IST Mon–Fri: downloads Yahoo Finance end-of-day prices (308 stocks, 8 indices), rebuilds `sectors/data.json` with the radar's stated method, commits to `main`. Universe: `scripts/sector_radar_universe.json`.
 - Safeguards: no commit on holidays (no new trading day); keeps the last good data if Nifty 500 is missing or fewer than 80% of stocks load.
