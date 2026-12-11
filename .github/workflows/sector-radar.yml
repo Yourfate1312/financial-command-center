@@ -12,6 +12,10 @@ on:
         description: 'Validation only: rebuild as of this date (YYYY-MM-DD) and compare with the committed data. Leave empty to refresh.'
         required: false
         default: ''
+      check_file:
+        description: 'Validation only: reference data.json to compare with (default: the committed sectors/data.json).'
+        required: false
+        default: 'sectors/data.json'
 
 permissions:
   contents: write
@@ -34,7 +38,7 @@ jobs:
 
       - name: Validate against committed data
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.check_asof != '' }}
-        run: python3 scripts/sector_radar.py --asof "${{ inputs.check_asof }}" --check sectors/data.json
+        run: python3 scripts/sector_radar.py --asof "${{ inputs.check_asof }}" --check "${{ inputs.check_file }}"
 
       - name: Build data.json
         if: ${{ github.event_name == 'schedule' || inputs.check_asof == '' }}
