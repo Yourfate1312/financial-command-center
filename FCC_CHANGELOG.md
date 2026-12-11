@@ -1,5 +1,13 @@
 # FCC CHANGELOG
 
+## 2026-12-11 — Daily market brief (Brief tab, free)
+- New **Brief** screen (desktop + mobile tab). Shows the day's market overview from `briefs/YYYY-MM-DD.md`; pick earlier days from the list (`briefs/index.json`). A banner shows if today's brief is not in yet.
+- Briefs are written each morning (~7:40 IST) by a scheduled Claude Code task on the existing Claude plan — no API key, no paid usage. The task commits the file to `main`; follow-up questions go in the Claude app session it creates.
+- Briefs hold public market information only (repo is public). Analysis, not financial advice.
+- Markdown is escaped before display (no HTML/script from the file runs); links open in a new tab.
+- Startup: FD accrual call no longer blocks the app if it fails.
+- No migration needed.
+
 ## 2026-12-10 — Simple FCC: Net Worth only, with a full ledger (Migration 031)
 - New app with five screens: Home (Net Worth, trend, breakdown, alerts), Update, Sessions (poker / snooker), Ledger, Settings. The full menu is dropped; the old app is kept unlinked as `legacy-full.html`.
 - Every balance change is recorded automatically in `balance_ledger` by database triggers: before → after, Net Worth effect, Net Worth after, source, note. Filter by item or month; CSV export. Permanent rows.
