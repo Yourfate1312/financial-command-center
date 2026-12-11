@@ -292,7 +292,7 @@ footer{padding:22px max(4vw,16px);font-size:12.5px;color:var(--mute);border-top:
   <div class="mstat" id="rstat" role="status" aria-live="polite"></div>
   <details id="rtok"><summary>Set up one-click refresh</summary>
     <p>Without this, the button opens GitHub, where you press <b>Run workflow</b>. With a token saved in this browser, the refresh starts straight from here.</p>
-    <ol><li>GitHub → Settings → Developer settings → Fine-grained tokens → Generate new token.</li><li>Repository access: <b>Only select repositories</b> → sector-radar-j.</li><li>Permissions → Repository → <b>Actions: Read and write</b>. Nothing else.</li><li>Paste it below. It stays in this browser only and is never sent anywhere except api.github.com.</li></ol>
+    <ol><li>GitHub → Settings → Developer settings → Fine-grained tokens → Generate new token.</li><li>Repository access: <b>Only select repositories</b> → financial-command-center.</li><li>Permissions → Repository → <b>Actions: Read and write</b>. Nothing else.</li><li>Paste it below. It stays in this browser only and is never sent anywhere except api.github.com.</li></ol>
     <label for="rtokin" class="mute" style="font-size:13px">Token</label><input id="rtokin" type="password" autocomplete="off" placeholder="github_pat_…">
     <div class="mrow"><button class="mbtn" id="rsave">Save token</button><button class="mbtn ghost" id="rclear">Remove token</button></div>
   </details>
@@ -548,7 +548,7 @@ function route(){const h=location.hash.slice(1);const v=(h==='timeline'||h==='st
  if(!v)requestAnimationFrame(draw);}
 addEventListener('hashchange',route);
 
-const REPO='Yourfate1312/sector-radar-j',WF='refresh.yml',API='https://api.github.com/repos/'+REPO;
+const REPO='Yourfate1312/financial-command-center',WF='sector-radar.yml',API='https://api.github.com/repos/'+REPO;
 const rmodal=$('#rmodal'),rstat=$('#rstat');let rPoll=null;
 const tok=()=>store.get('srj-gh','');
 function rSay(t){rstat.style.display='block';rstat.textContent=t}
@@ -566,7 +566,7 @@ $('#rclear').onclick=()=>{try{localStorage.removeItem('srj-gh')}catch(e){}rRende
 const gh=(path,opt={})=>fetch(API+path,{...opt,headers:{'Accept':'application/vnd.github+json','Authorization':'Bearer '+tok(),...(opt.headers||{})}});
 async function rRun(){const b=$('#rgo');b.disabled=true;b.textContent='Starting…';const t0=Date.now();
  try{const r=await gh(`/actions/workflows/${WF}/dispatches`,{method:'POST',body:JSON.stringify({ref:'main'})});
-  if(r.status===401||r.status===403){rSay('GitHub refused the token. Check it has Actions: Read and write on sector-radar-j, or remove it and use the GitHub link.');b.disabled=false;b.textContent='↻ Refresh now';return}
+  if(r.status===401||r.status===403){rSay('GitHub refused the token. Check it has Actions: Read and write on financial-command-center, or remove it and use the GitHub link.');b.disabled=false;b.textContent='↻ Refresh now';return}
   if(!r.ok)throw new Error('GitHub answered '+r.status);
   rSay('Refresh started on GitHub. Fetching prices…');b.textContent='Running…';
   clearInterval(rPoll);let runId=null;const old=D.asof;

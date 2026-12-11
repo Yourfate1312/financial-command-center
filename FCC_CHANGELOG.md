@@ -1,5 +1,11 @@
 # FCC CHANGELOG
 
+## 2026-12-11 — Sector Radar-J repo merged into FCC
+- The former `Yourfate1312/sector-radar-j` repo is merged into FCC under `sectors/` with its full history (22 commits). FCC is now the single source for the radar: page (`sectors/index.html`), data (`sectors/data.json`), pipeline (`sectors/pipeline/`: universe, names + share counts, Node refresh).
+- `.github/workflows/sector-radar.yml` now runs the radar's own pipeline (`sectors/pipeline/refresh-node.mjs`) at 18:45 IST Mon–Fri plus a 20:15 IST catch-up. FCC's interim Python rebuild (`scripts/sector_radar.py`, `scripts/sector_radar_universe.json`) and the artifact-version tracking/validation files are removed — no second engine, no share-count approximations.
+- The radar's ↻ Refresh button now targets this repo's `sector-radar.yml`.
+- Artifact → FCC 3-hourly check stopped (the artifact is now downstream of FCC). The freshness alarm (21:30 IST) is unchanged.
+
 ## 2026-12-11 — Source → FCC freshness (target: within hours, max 1 day)
 - Sector Radar artifact check every 3 hours, 09:07–21:07 IST (was daily).
 - Sector prices: second run at 19:15 IST Mon–Fri as a catch-up if the 16:45 run fails or Yahoo is late.

@@ -1,23 +1,15 @@
 name: Sector Radar refresh
 
-# Rebuilds sectors/data.json (Sector Radar-J, FCC → Sectors) from Yahoo Finance end-of-day prices.
+# Rebuilds sectors/data.json (Sector Radar-J, FCC → Sectors) from Yahoo Finance end-of-day prices
+# using the radar's own pipeline (sectors/pipeline/refresh-node.mjs; universe + share counts in pipeline/*.json).
 # Public market data only — no secrets, no Supabase, no personal data.
 on:
-  # 16:45 IST, Mon–Fri (after NSE close), plus a 19:15 IST catch-up in case the first run failed or Yahoo was late.
-  # Holidays / no new trading day: nothing is written.
+  # 18:45 IST Mon–Fri after the NSE close, plus a 20:15 IST catch-up if the first run failed or Yahoo was late.
+  # The pipeline refuses thin/broken/older datasets; no change → no commit.
   schedule:
-    - cron: '15 11 * * 1-5'
-    - cron: '45 13 * * 1-5'
+    - cron: '15 13 * * 1-5'
+    - cron: '45 14 * * 1-5'
   workflow_dispatch:
-    inputs:
-      check_asof:
-        description: 'Validation only: rebuild as of this date (YYYY-MM-DD) and compare with the committed data. Leave empty to refresh.'
-        required: false
-        default: ''
-      check_file:
-        description: 'Validation only: reference data.json to compare with (default: the committed sectors/data.json).'
-        required: false
-        default: 'sectors/data.json'
 
 permissions:
   contents: write
@@ -30,30 +22,27 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: sectors
     steps:
       - uses: actions/checkout@v5
 
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-node@v5
         with:
-          python-version: '3.12'
+          node-version: 22
 
-      - name: Validate against committed data
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.check_asof != '' }}
-        run: python3 scripts/sector_radar.py --asof "${{ inputs.check_asof }}" --check "${{ inputs.check_file }}"
-
-      - name: Build data.json
-        if: ${{ github.event_name == 'schedule' || inputs.check_asof == '' }}
-        run: python3 scripts/sector_radar.py
+      - name: Build data.json from Yahoo Finance EOD
+        run: node pipeline/refresh-node.mjs
 
       - name: Commit and push
-        if: ${{ github.event_name == 'schedule' || inputs.check_asof == '' }}
         run: |
-          if git diff --quiet -- sectors/data.json; then echo "No change."; exit 0; fi
+          if git diff --quiet -- data.json; then echo "No change in data.json (market closed or same session)."; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add sectors/data.json
-          git commit -m "Sector Radar data $(python3 -c 'import json;print(json.load(open("sectors/data.json"))["asof"])')"
+          git add data.json
+          git commit -m "Sector Radar data $(node -e "console.log(require('./data.json').asof)")"
           for i in 1 2 3 4; do git pull --rebase origin main && git push origin HEAD:main && break; sleep $((i * 5)); done
           # Pushes made with the workflow token may not start a Pages build on their own; ask for one.
           curl -s -o /dev/null -w "Pages build request: %{http_code}\n" -X POST \
