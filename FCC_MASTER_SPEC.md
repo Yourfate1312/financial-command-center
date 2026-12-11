@@ -63,7 +63,7 @@ FCC tracks **Net Worth only**. The app (`index.html`) has seven screens: **Home 
   - Fixed deposit: principal, start, maturity date, maturity amount. Value accrues **straight-line daily** = principal + (maturity − principal) × days elapsed ÷ total days (posted each time FCC opens). Close as matured / broken: should-have-received vs actually received (difference = penal interest), TDS → TDS Receivable (asset), remainder to a bank account and/or renewed into a new FD.
   - Debtors & creditors: new figure Dr / Cr; new people (incl. non-card loans) added on the Update screen.
   - Poker / snooker: sessions (put in, took out) posted to the chosen account.
-- **Sectors (2026-12-11):** embeds Sector Radar-J (`sectors/index.html` + `sectors/data.json`, end-of-day NSE data, 42 sector baskets vs Nifty 500). Read-only, no database use; data refreshed by replacing `sectors/data.json`.
+- **Sectors (2026-12-11):** embeds Sector Radar-J (`sectors/index.html` + `sectors/data.json`, end-of-day NSE data, 42 sector baskets vs Nifty 500). Read-only, no database use; `sectors/data.json` rebuilt at 16:45 IST Mon–Fri by GitHub Actions (`.github/workflows/sector-radar.yml` → `scripts/sector_radar.py`, Yahoo Finance EOD).
 - **Brief (2026-12-11):** sixth screen showing the daily market overview from `briefs/YYYY-MM-DD.md` (list in `briefs/index.json`), morning brief written ~7:40 IST and evening brief ~19:40 IST (`briefs/YYYY-MM-DD-pm.md`, listed as `YYYY-MM-DD-pm`) by scheduled Claude tasks on the user's plan (free; no API key in the site or repo). Public market info only; no personal data in briefs. Read-only; no database use.
 
 ## 2.1 TOTAL NET WORTH — DASHBOARD (legacy app — superseded by SIMPLE FCC above)
