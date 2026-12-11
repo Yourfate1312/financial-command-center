@@ -1,5 +1,10 @@
 # FCC CHANGELOG
 
+## 2026-12-11 — One control chat for FCC
+- All FCC scheduled tasks now run in the FCC Claude Code chat (no new chat per run): morning brief 7:40 IST, evening brief 19:40 IST, FCC → Sector Radar-J artifact sync 20:40 IST. The separate "Market Brief" chat tasks and the new-chat artifact sync are switched off.
+- GitHub Actions (no chat needed): Sector Radar refresh 18:45 + 20:15 IST Mon–Fri; freshness alarm 21:30 IST.
+- Manual items added to FCC_PENDING_PC_TASKS.md (9–12).
+
 ## 2026-12-11 — Sector Radar-J repo merged into FCC
 - The former `Yourfate1312/sector-radar-j` repo is merged into FCC under `sectors/` with its full history (22 commits). FCC is now the single source for the radar: page (`sectors/index.html`), data (`sectors/data.json`), pipeline (`sectors/pipeline/`: universe, names + share counts, Node refresh).
 - `.github/workflows/sector-radar.yml` now runs the radar's own pipeline (`sectors/pipeline/refresh-node.mjs`) at 18:45 IST Mon–Fri plus a 20:15 IST catch-up. FCC's interim Python rebuild (`scripts/sector_radar.py`, `scripts/sector_radar_universe.json`) and the artifact-version tracking/validation files are removed — no second engine, no share-count approximations.
