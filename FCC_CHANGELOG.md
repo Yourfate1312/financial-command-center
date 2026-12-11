@@ -1,5 +1,10 @@
 # FCC CHANGELOG
 
+## 2026-12-11 — Sector Radar synced to artifact version 1796985573-73ce (new method)
+- Page and method mirrored from the artifact: 34 sectors (each stock in exactly one), ~1,359 NSE mainboard stocks (mcap > ₹1,000 cr, SME excluded), liquidity filter ≥ ₹1 cr ADTV over 60 sessions, market-cap-weighted baskets (shares × previous close) with a 20% single-stock cap. Stock rows now carry mcap and ADTV; sectors carry total mcap.
+- Shares outstanding come from the artifact (mcap ÷ price on 11 Dec), adjusted for later splits/bonuses from Yahoo; refreshed whenever the artifact is re-synced. Stored in `scripts/sector_radar_universe.json`.
+- Validation vs the artifact's own 11 Dec data: quadrants 34/34, top-5 5/5, RS-Ratio mean diff 0.29, RS-Mom 0.19. Price match was lower (598/1,343 within 0.5%) because the artifact's 11 Dec prices were an intraday snapshot (e.g. Nifty 50 −0.11% vs actual close +0.79%); our figures match the close. 16 symbols unavailable on Yahoo (listed in the radar's Method → dropped).
+
 ## 2026-12-11 — Sector Radar artifact sync (daily check)
 - A daily scheduled Claude task (16:07 IST) checks the Sector Radar-J artifact for a new version (tracked in `sectors/ARTIFACT_VERSION.json`). If there is one, it mirrors the page into `sectors/index.html` and the baskets into `scripts/sector_radar_universe.json`, adapting the script if the method or data shape changed. Before going live, the workflow validates against the artifact's own data (`sectors/reference/artifact-data.json`, new `check_file` input); on a failed check it reverts and records `failed_version`.
 
