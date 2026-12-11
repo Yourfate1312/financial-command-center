@@ -1,5 +1,11 @@
 # FCC CHANGELOG
 
+## 2026-12-11 — Source → FCC freshness (target: within hours, max 1 day)
+- Sector Radar artifact check every 3 hours, 09:07–21:07 IST (was daily).
+- Sector prices: second run at 19:15 IST Mon–Fri as a catch-up if the 16:45 run fails or Yahoo is late.
+- New `freshness.yml` + `scripts/freshness_check.py` at 21:30 IST: fails (GitHub emails the owner) if sector data is more than 1 trading day old or today's morning/evening brief is missing.
+- Sectors tab shows "Prices as of … close · radar design synced …" and a warning banner if prices are over 1 trading day old. Brief tab already warns when today's brief is missing.
+
 ## 2026-12-11 — Sector Radar synced to artifact version 1796985573-73ce (new method)
 - Page and method mirrored from the artifact: 34 sectors (each stock in exactly one), ~1,359 NSE mainboard stocks (mcap > ₹1,000 cr, SME excluded), liquidity filter ≥ ₹1 cr ADTV over 60 sessions, market-cap-weighted baskets (shares × previous close) with a 20% single-stock cap. Stock rows now carry mcap and ADTV; sectors carry total mcap.
 - Shares outstanding come from the artifact (mcap ÷ price on 11 Dec), adjusted for later splits/bonuses from Yahoo; refreshed whenever the artifact is re-synced. Stored in `scripts/sector_radar_universe.json`.

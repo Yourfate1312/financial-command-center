@@ -3,9 +3,11 @@ name: Sector Radar refresh
 # Rebuilds sectors/data.json (Sector Radar-J, FCC → Sectors) from Yahoo Finance end-of-day prices.
 # Public market data only — no secrets, no Supabase, no personal data.
 on:
-  # 16:45 IST, Mon–Fri (after NSE close). Holidays: no new trading day, so nothing is written.
+  # 16:45 IST, Mon–Fri (after NSE close), plus a 19:15 IST catch-up in case the first run failed or Yahoo was late.
+  # Holidays / no new trading day: nothing is written.
   schedule:
     - cron: '15 11 * * 1-5'
+    - cron: '45 13 * * 1-5'
   workflow_dispatch:
     inputs:
       check_asof:

@@ -64,6 +64,7 @@ FCC tracks **Net Worth only**. The app (`index.html`) has seven screens: **Home 
   - Debtors & creditors: new figure Dr / Cr; new people (incl. non-card loans) added on the Update screen.
   - Poker / snooker: sessions (put in, took out) posted to the chosen account.
 - **Sectors (2026-12-11):** embeds Sector Radar-J (`sectors/index.html` + `sectors/data.json`, end-of-day NSE data, 34 market-cap-weighted (20% cap) sector baskets of ~1,359 liquid NSE mainboard stocks vs Nifty 500). Read-only, no database use; `sectors/data.json` rebuilt at 16:45 IST Mon–Fri by GitHub Actions (`.github/workflows/sector-radar.yml` → `scripts/sector_radar.py`, Yahoo Finance EOD).
+- **Freshness rule (owner, 2026-12-11):** everything FCC shows must reach FCC from its source within hours, at most 1 day late. Balances are live (Supabase); sector prices 16:45 + 19:15 IST trading days; Sector Radar artifact checked every 3 h (09–21 IST); briefs 7:40 / 19:40 IST; `freshness.yml` emails the owner at 21:30 IST if anything is stale.
 - **Brief (2026-12-11):** sixth screen showing the daily market overview from `briefs/YYYY-MM-DD.md` (list in `briefs/index.json`), morning brief written ~7:40 IST and evening brief ~19:40 IST (`briefs/YYYY-MM-DD-pm.md`, listed as `YYYY-MM-DD-pm`) by scheduled Claude tasks on the user's plan (free; no API key in the site or repo). Public market info only; no personal data in briefs. Read-only; no database use.
 
 ## 2.1 TOTAL NET WORTH — DASHBOARD (legacy app — superseded by SIMPLE FCC above)
