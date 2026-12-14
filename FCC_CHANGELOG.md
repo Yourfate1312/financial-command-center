@@ -1,5 +1,10 @@
 # FCC CHANGELOG
 
+## 2026-12-14 — Sports briefing + chats split by purpose
+- Brief tab now has a **Market | Sports** switch (remembers the last choice). Sports reports live in `sports/YYYY-MM-DD.md` + `sports/index.json`; paragraphs keep single line breaks so LEAGUE / MATCH / WHEN / ODDS lines stay separate.
+- New **"Sports Briefing"** chat (Claude app) holds the owner's sports-report instructions: typing **R** there generates a fresh report (today + next 2 days + following night, IST) and publishes it to FCC; a daily task runs it at 08:10 IST.
+- Market briefs moved back to the **"Market Brief"** chat (07:40 and 19:40 IST, with the market snapshot and evening Sector Radar refresh). The FCC chat keeps the 20:40 IST checks/artifact sync and development work.
+
 ## 2026-12-14 — Evening brief refreshes Sector Radar first
 - The 19:40 IST evening brief task (FCC chat) now always runs `sector-radar.yml` on weekdays, waits for it, checks asof = today and Nifty matches the close, then runs the market snapshot, then writes. Briefs always use closing prices. GitHub's own 18:45/20:15 schedules (which run hours late here) and the 20:40 check stay as backups.
 
