@@ -20,3 +20,10 @@ Do these from the personal PC only, in this order. Tick each one off here (or te
 **Until step 2 is done**, the new FCC shows "Could not load FCC data". To use the old full app meanwhile, open `legacy-full.html` on the same address (e.g. `…/financial-command-center/legacy-full.html`).
 
 Future migrations will be added to this list instead of being run immediately.
+
+## Potential tasks (decide later — not started)
+
+| # | Idea | Options | Status |
+|---|------|---------|--------|
+| P1 | Rename "FCC" (it now covers net worth, ledger, briefs, Sector Radar) | **A. Display name only** (title, header, app icon label; links unchanged, ~10 min, no risk) — recommended. **B. Repo rename too** (new GitHub Pages URL, reinstall app on phone/PC; do from the PC). Shortlist: Tijori, Kosh, Arth Desk, J-Desk, or keep FCC | ☐ decide |
+

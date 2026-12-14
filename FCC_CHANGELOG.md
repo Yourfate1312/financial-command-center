@@ -1,5 +1,11 @@
 # FCC CHANGELOG
 
+## 2026-12-14 — Exact market figures for briefs + "Today in 30 seconds"
+- New `.github/workflows/market-snapshot.yml` → `scripts/market_snapshot.py` writes `briefs/market.json`: Nifty, Sensex, Bank Nifty, Fin Nifty, Midcap 150, Smallcap 250, India VIX, USD/INR, Brent, WTI, gold, silver, DXY, US 10Y, S&P 500 / Nasdaq / Dow / S&P futures, Nikkei, Hang Seng, Kospi (Yahoo Finance, with timestamps and last 3 daily closes), gold/silver ratio, and FCC universe breadth. Free; no keys.
+- Each brief task (this chat) now runs the snapshot first and uses those figures as the primary numbers; FII/DII (NSE blocks cloud servers), GIFT Nifty and MCX still come from dated news or "not confirmed".
+- Every brief now opens with a 5-line "Today in 30 seconds" box.
+- Rename recorded as potential task P1 in FCC_PENDING_PC_TASKS.md.
+
 ## 2026-12-14 — Freshness alarm fix
 - GitHub starts this repo's scheduled runs 10–14 hours late, so the 21:30 IST check was firing mid-morning and flagging that evening's brief as missing (false failure emails 12–14 Dec). `scripts/freshness_check.py` now checks only briefs already due (morning after 08:40 IST, evening after 20:40 IST, otherwise the previous day's). The 20:40 IST check in the FCC chat remains the on-time safety net.
 
