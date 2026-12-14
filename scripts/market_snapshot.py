@@ -75,7 +75,8 @@ def yahoo(sym):
     last_day = dt.datetime.fromtimestamp(pts[-1][0], IST).date()
     prev = [c for t, c in pts if dt.datetime.fromtimestamp(t, IST).date() < last_day]
     prev_close = prev[-1] if prev else meta.get('chartPreviousClose')
-    return price, prev_close, t_last
+    recent = [[dt.datetime.fromtimestamp(t, IST).strftime('%Y-%m-%d'), round(c, 4)] for t, c in pts[-3:]]
+    return price, prev_close, t_last, recent
 
 
 def nse_fii_dii():
@@ -104,18 +105,27 @@ def main():
             'quotes': {}, 'unavailable': {}}
     for k, (sym, label, nd) in YAHOO.items():
         try:
-            price, prev, t = yahoo(sym)
+            price, prev, t, recent = yahoo(sym)
             chg = None if not prev else (price / prev - 1) * 100
             snap['quotes'][k] = {'label': label, 'value': round(price, nd), 'prev_close': round(prev, nd) if prev else None,
                                  'change_pct': None if chg is None else round(chg, 2),
                                  'as_of_ist': dt.datetime.fromtimestamp(t, IST).strftime('%Y-%m-%d %H:%M'),
-                                 'source': f'Yahoo Finance ({sym})'}
+                                 'recent_daily_closes': recent, 'source': f'Yahoo Finance ({sym})'}
         except Exception as e:  # noqa: BLE001
             snap['unavailable'][k] = f'Yahoo {sym}: {e}'[:200]
         time.sleep(0.3)
     g, s = snap['quotes'].get('gold'), snap['quotes'].get('silver')
     if g and s and s['value']:
         snap['gold_silver_ratio'] = {'value': round(g['value'] / s['value'], 2), 'basis': 'COMEX front-month gold / silver (computed)'}
+    try:  # official BSE Sensex (Yahoo's ^BSESN can lag)
+        b = get_json('https://api.bseindia.com/BseIndiaAPI/api/GetSensexData/w?code=16',
+                     headers={'Referer': 'https://www.bseindia.com/', 'Origin': 'https://www.bseindia.com'})
+        b0 = b[0] if isinstance(b, list) else b
+        snap['quotes']['sensex_bse'] = {'label': 'Sensex (BSE official)', 'value': float(str(b0.get('ltp')).replace(',', '')),
+                                        'change_pct': float(str(b0.get('perchg')).replace(',', '')),
+                                        'as_of_ist': str(b0.get('dttm') or ''), 'source': 'BSE API (GetSensexData)', 'raw': b0}
+    except Exception as e:  # noqa: BLE001
+        snap['unavailable']['sensex_bse'] = f'BSE: {e}'[:200]
     try:
         snap['fii_dii'] = nse_fii_dii()
         snap['fii_dii']['source'] = 'NSE provisional (fiidiiTradeReact)'
