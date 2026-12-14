@@ -4,20 +4,20 @@ Do these from the personal PC only, in this order. Tick each one off here (or te
 
 | # | Task | Where | Status |
 |---|------|-------|--------|
-| 1 | Check Migration 029 is in: run `select column_name from information_schema.columns where table_name='profiles' and column_name='books_start';` — 1 row = done; 0 rows = run `migrations/029_books_start.sql` | Supabase → SQL Editor | ☐ |
-| 2 | Run `migrations/031_simple_fcc_ledger.sql` (030 is already done). Last lines should list `balance_ledger`, `game_sessions`, `accounts with template` | Supabase → SQL Editor | ☐ |
-| 3 | Hard refresh FCC (Ctrl+Shift+R); check the menu is Home · Update · Brief · Sectors · Sessions · Ledger · Settings | Browser | ☐ |
-| 4 | Add any missing accounts (Groww, crypto, poker wallet) | FCC → Settings → Add account | ☐ |
+| 1 | Check Migration 029 is in: run `select column_name from information_schema.columns where table_name='profiles' and column_name='books_start';` — 1 row = done; 0 rows = run `migrations/029_books_start.sql` | Supabase → SQL Editor | ☑ done (user, 14 Dec) |
+| 2 | Run `migrations/031_simple_fcc_ledger.sql` (030 is already done). Last lines should list `balance_ledger`, `game_sessions`, `accounts with template` | Supabase → SQL Editor | ☑ done (user, 14 Dec) |
+| 3 | Hard refresh FCC (Ctrl+Shift+R); check the menu is Home · Update · Brief · Sectors · Sessions · Ledger · Settings | Browser | ☑ done (user, 14 Dec) |
+| 4 | Add any missing accounts (Groww, crypto, poker wallet) | FCC → Settings → Add account | ☑ done (user, 14 Dec) |
 | 5 | Opening: date = that day, enter every figure → Download backup → Save opening | FCC → Settings → Opening | ☐ |
-| 6 | Enter terms for each FD | FCC → Update → Fixed deposits | ☐ |
-| 7 | Install FCC on the PC (address-bar install icon) and re-add the phone home-screen icon | Browser / phone | ☐ |
-| 8 | Set the app lock PIN on the phone | FCC on phone → Settings → App lock | ☐ |
-| 9 | Archive the old Sector Radar-J repo (its workflow is already disabled; README points to FCC) | github.com/Yourfate1312/sector-radar-j → Settings → bottom → Archive this repository | ☐ |
-| 10 | Optional: turn off the old repo's website so only FCC's Sectors tab is live | Same repo → Settings → Pages → Unpublish / Source: None (do before step 9, or unarchive first) | ☐ |
-| 11 | Only if you used one-click ↻ Refresh on the radar: new fine-grained token for `financial-command-center` with Actions: Read and write, saved in the radar's Refresh dialog | GitHub → Settings → Developer settings → Fine-grained tokens | ☐ |
-| 12 | Paste the "Sector Radar-J has moved" prompt (in the FCC chat, 11 Dec) into the sector lens chat | Claude app → sector lens chat (phone is fine) | ☐ |
+| 6 | Enter terms for each FD | FCC → Update → Fixed deposits | ☑ done (user, 14 Dec) |
+| 7 | Install FCC on the PC (address-bar install icon) and re-add the phone home-screen icon | Browser / phone | ◐ PC done; phone icon pending |
+| 8 | Set the app lock PIN on the phone | FCC on phone → Settings → App lock | ☑ done (user, 14 Dec) |
+| 9 | ~~Turn off the old repo's website~~ — not needed: the old site now redirects to FCC → Sectors (done by Claude, 14 Dec) | — | ☑ |
+| 10 | Optional: turn off the old repo's website so only FCC's Sectors tab is live | Same repo → Settings → Pages → Unpublish / Source: None  | ☐ |
+| 11 | Only if you used one-click ↻ Refresh on the radar: new fine-grained token for `financial-command-center` with Actions: Read and write, saved in the radar's Refresh dialog | GitHub → Settings → Developer settings → Fine-grained tokens | ☑ done (user, 14 Dec) |
+| 12 | Paste the "Sector Radar-J has moved" prompt (in the FCC chat, 11 Dec) into the sector lens chat | Claude app → sector lens chat (phone is fine) | ☑ done (user, 14 Dec) |
 
-**Until step 2 is done**, the new FCC shows "Could not load FCC data". To use the old full app meanwhile, open `legacy-full.html` on the same address (e.g. `…/financial-command-center/legacy-full.html`).
+**Still open (14 Dec):** 5 opening balances, 7 phone icon, 10 archive the old repo (GitHub still shows it as not archived).
 
 Future migrations will be added to this list instead of being run immediately.
 
