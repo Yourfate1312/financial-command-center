@@ -17,7 +17,7 @@ UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like 
 
 YAHOO = {  # key: (symbol, label, decimals)
     'nifty50': ('^NSEI', 'Nifty 50', 2),
-    'sensex': ('^BSESN', 'Sensex', 2),
+    'sensex': ('^BSESN', 'Sensex (Yahoo; can differ from the BSE official close - verify)', 2),
     'banknifty': ('^NSEBANK', 'Bank Nifty', 2),
     'finnifty': ('NIFTY_FIN_SERVICE.NS', 'Fin Nifty', 2),
     'midcap150': ('NIFTYMIDCAP150.NS', 'Nifty Midcap 150', 2),
@@ -33,7 +33,7 @@ YAHOO = {  # key: (symbol, label, decimals)
     'sp500': ('^GSPC', 'S&P 500', 2),
     'nasdaq': ('^IXIC', 'Nasdaq Composite', 2),
     'dow': ('^DJI', 'Dow Jones', 2),
-    'sp500_fut': ('ES=F', 'S&P 500 futures', 2),
+    'sp500_fut': ('ES=F', 'S&P 500 futures (front month; % change can include a contract roll)', 2),
     'nikkei': ('^N225', 'Nikkei 225', 2),
     'hangseng': ('^HSI', 'Hang Seng', 2),
     'kospi': ('^KS11', 'Kospi', 2),
@@ -71,8 +71,9 @@ def yahoo(sym):
         raise RuntimeError('no data')
     price = meta.get('regularMarketPrice') or pts[-1][1]
     t_last = meta.get('regularMarketTime') or pts[-1][0]
-    # previous session close = last daily close dated before the latest bar's day
-    last_day = dt.datetime.fromtimestamp(pts[-1][0], IST).date()
+    # previous session close = last daily close dated before the day of the latest price
+    # (Yahoo sometimes has today's live price before today's daily bar exists)
+    last_day = max(dt.datetime.fromtimestamp(pts[-1][0], IST).date(), dt.datetime.fromtimestamp(t_last, IST).date())
     prev = [c for t, c in pts if dt.datetime.fromtimestamp(t, IST).date() < last_day]
     prev_close = prev[-1] if prev else meta.get('chartPreviousClose')
     recent = [[dt.datetime.fromtimestamp(t, IST).strftime('%Y-%m-%d'), round(c, 4)] for t, c in pts[-3:]]
