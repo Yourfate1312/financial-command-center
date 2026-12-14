@@ -9,7 +9,8 @@ Public files only; no secrets.
 import datetime as dt, json, os, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-today = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=5, minutes=30)).date()
+now_ist = dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=5, minutes=30)
+today = now_ist.date()
 BRIEF_CHECKS_FROM = {'morning': dt.date(2026, 12, 12), 'evening': dt.date(2026, 12, 11)}  # first scheduled runs
 problems = []
 
@@ -34,8 +35,15 @@ except Exception as e:  # noqa: BLE001
 
 try:
     dates = set(json.load(open(os.path.join(ROOT, 'briefs', 'index.json'))).get('dates', []))
-    for key, label, kind in ((today.isoformat(), 'morning (7:40 IST)', 'morning'), (today.isoformat() + '-pm', 'evening (19:40 IST)', 'evening')):
-        if today < BRIEF_CHECKS_FROM[kind]:
+    # GitHub can start scheduled runs many hours late, so only expect briefs whose time has passed (+1 h grace):
+    # the latest morning brief due (08:40 IST) and the latest evening brief due (20:40 IST).
+    def due(hour, minute):
+        d = today if (now_ist.hour, now_ist.minute) >= (hour, minute) else today - dt.timedelta(days=1)
+        return d
+    m_day, e_day = due(8, 40), due(20, 40)
+    for key, label, kind, day in ((m_day.isoformat(), f'morning {m_day} (7:40 IST)', 'morning', m_day),
+                                  (e_day.isoformat() + '-pm', f'evening {e_day} (19:40 IST)', 'evening', e_day)):
+        if day < BRIEF_CHECKS_FROM[kind]:
             continue
         ok = key in dates
         print(f'Brief {label}: {"present" if ok else "MISSING"}')

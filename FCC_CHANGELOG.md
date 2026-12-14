@@ -1,5 +1,8 @@
 # FCC CHANGELOG
 
+## 2026-12-14 — Freshness alarm fix
+- GitHub starts this repo's scheduled runs 10–14 hours late, so the 21:30 IST check was firing mid-morning and flagging that evening's brief as missing (false failure emails 12–14 Dec). `scripts/freshness_check.py` now checks only briefs already due (morning after 08:40 IST, evening after 20:40 IST, otherwise the previous day's). The 20:40 IST check in the FCC chat remains the on-time safety net.
+
 ## 2026-12-11 — One control chat for FCC
 - All FCC scheduled tasks now run in the FCC Claude Code chat (no new chat per run): morning brief 7:40 IST, evening brief 19:40 IST, FCC → Sector Radar-J artifact sync 20:40 IST. The separate "Market Brief" chat tasks and the new-chat artifact sync are switched off.
 - GitHub Actions (no chat needed): Sector Radar refresh 18:45 + 20:15 IST Mon–Fri; freshness alarm 21:30 IST.
