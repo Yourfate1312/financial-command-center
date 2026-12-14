@@ -1,5 +1,8 @@
 # FCC CHANGELOG
 
+## 2026-12-14 — Evening brief refreshes Sector Radar first
+- The 19:40 IST evening brief task (FCC chat) now always runs `sector-radar.yml` on weekdays, waits for it, checks asof = today and Nifty matches the close, then runs the market snapshot, then writes. Briefs always use closing prices. GitHub's own 18:45/20:15 schedules (which run hours late here) and the 20:40 check stay as backups.
+
 ## 2026-12-14 — Exact market figures for briefs + "Today in 30 seconds"
 - New `.github/workflows/market-snapshot.yml` → `scripts/market_snapshot.py` writes `briefs/market.json`: Nifty, Sensex, Bank Nifty, Fin Nifty, Midcap 150, Smallcap 250, India VIX, USD/INR, Brent, WTI, gold, silver, DXY, US 10Y, S&P 500 / Nasdaq / Dow / S&P futures, Nikkei, Hang Seng, Kospi (Yahoo Finance, with timestamps and last 3 daily closes), gold/silver ratio, and FCC universe breadth. Free; no keys.
 - Each brief task (this chat) now runs the snapshot first and uses those figures as the primary numbers; FII/DII (NSE blocks cloud servers), GIFT Nifty and MCX still come from dated news or "not confirmed".
