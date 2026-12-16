@@ -8,3 +8,4 @@ Written every morning by a scheduled Claude task and shown in FCC → Brief.
 Market information only — no personal or financial details of the FCC user go in these files (the repository is public).
 
 Evening briefs (~19:40 IST) are saved as `YYYY-MM-DD-pm.md` and listed in `index.json` as `YYYY-MM-DD-pm`.
+- `fii_dii.json` — running log of provisional FII/DII cash flows (NSE, ₹ cr) used for the running tally in each brief.
