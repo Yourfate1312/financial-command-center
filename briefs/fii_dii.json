@@ -1,0 +1,8 @@
+{
+  "note": "Provisional FII/FPI and DII net cash-market activity, NSE CM segment, in Rs crore. Excludes derivatives. Updated by the FCC brief tasks.",
+  "sessions": [
+    {"date": "2026-12-11", "fii": -444.45, "dii": 1272.32, "source": "NSE FII/DII report (provisional)"},
+    {"date": "2026-12-14", "fii": 1741.99, "dii": 812.33, "source": "Provisional exchange data via AIR News / Quantsapp; NSE table not checked"},
+    {"date": "2026-12-15", "fii": 890.03, "dii": -1991.54, "source": "NSE FII/DII report (provisional); aggregators showed FII +1,068.20 / DII -2,475.95"}
+  ]
+}
