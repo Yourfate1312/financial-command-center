@@ -24,6 +24,12 @@
       "fii": 1984.41,
       "dii": -426.36,
       "source": "NSE provisional via Quantsapp and Market-Dekho (both FII +1,984 / DII -426)"
+    },
+    {
+      "date": "2026-12-17",
+      "fii": 1473.0,
+      "dii": 1351.0,
+      "source": "NSE provisional via Quantsapp (FII bought 14,221 / sold 12,748; DII bought 15,790 / sold 14,440); second source not found"
     }
   ]
 }
