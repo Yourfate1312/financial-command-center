@@ -103,6 +103,10 @@
   .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
   .chip { border: 1px solid var(--border); padding: 4px 9px; font-size: 11px; cursor: pointer; background: none; color: var(--text); }
   .chip.on { border-color: var(--amber); color: var(--amber); }
+  .bt-om { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+  .bt-px { display: flex; gap: 6px; flex-wrap: wrap; } .bt-px .chip { margin: 0; }
+  .bt-mini { width: 100%; border-collapse: collapse; } .bt-mini th { text-align: left; color: var(--text-dim); font-weight: 500; font-size: 11px; }
+  .bt-mini th, .bt-mini td { padding: 6px 8px; border-bottom: 1px solid var(--border); } .bt-mini .num { text-align: right; }
   .src { font-size: 10px; letter-spacing: .5px; text-transform: uppercase; border: 1px solid var(--border); padding: 1px 5px; color: var(--text-dim); white-space: nowrap; }
   .acc-set { border: 1px solid var(--border); padding: 12px; margin-bottom: 10px; }
   .acc-set summary { cursor: pointer; display: flex; justify-content: space-between; gap: 10px; list-style: none; }
@@ -133,6 +137,9 @@
     .ss-table tr { display: grid; grid-template-columns: 1fr 1fr 1fr; padding: 8px 0; border-bottom: 1px solid var(--border); }
     .ss-table td { border: none; padding: 2px 0; text-align: left !important; }
     .ss-table td:nth-child(6) { grid-column: 1 / 3; } .ss-table td:nth-child(7) { text-align: right !important; }
+    .bt-table td:nth-child(3) { grid-column: 1 / -1; } .bt-table td:nth-child(6) { grid-column: auto; } .bt-table td:nth-child(7) { grid-column: 3; text-align: right !important; }
+    .bt-table td:nth-child(8) { grid-column: 1 / -1; }
+    .bt-mini { font-size: 12px; } .bt-mini th, .bt-mini td { padding: 5px 4px; }
     .mobile-tabbar { display: grid; grid-template-columns: repeat(8, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
       background: var(--panel); border-top: 1px solid var(--border); padding-bottom: env(safe-area-inset-bottom); }
     .mobile-tabbar button { background: none; border: none; color: var(--text-dim); padding: 9px 0 8px; font-size: 10px; display: flex; flex-direction: column; align-items: center; gap: 3px; }
@@ -257,8 +264,11 @@
 
     <!-- SESSIONS -->
     <section class="page" id="page-sessions">
-      <h2>Poker &amp; snooker sessions</h2>
-      <div id="ss-root"></div>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+        <h2 id="ss-title" style="margin:0;">Poker &amp; snooker sessions</h2>
+        <div class="chips" id="ss-kind" style="margin:0;"><button class="chip" data-k="sessions">Sessions</button><button class="chip" data-k="bets">Bets</button></div>
+      </div>
+      <div id="ss-root" style="margin-top:12px;"></div>
     </section>
 
     <!-- BRIEF -->
@@ -362,7 +372,7 @@
   const TMPL = { balance: 'New balance', cost: 'At cost (added / withdrawn)', receivable: 'Receivable (balance)', fd: 'Fixed deposit', card: 'Credit card' };
 
   // ---------- state ----------
-  const S = { uid: null, email: '', bs: null, accounts: [], loans: [], ledger: [], sessions: [], stmts: [], backupDone: false };
+  const S = { uid: null, email: '', bs: null, accounts: [], loans: [], ledger: [], sessions: [], stmts: [], bets: [], betsErr: '', backupDone: false };
   const openAcc = () => S.accounts.filter((a) => !a.closed_on);
   const byTmpl = (t) => openAcc().filter((a) => a.tmpl === t);
   const balanceAccs = () => openAcc().filter((a) => a.tmpl === 'balance' || a.tmpl === 'receivable');
@@ -382,6 +392,9 @@
     if (firstErr) throw new Error(firstErr.error.message);
     S.bs = p.data?.books_start || null;
     S.accounts = a.data || []; S.loans = l.data || []; S.ledger = g.data || []; S.sessions = s.data || []; S.stmts = c.data || [];
+    // Bets: P/L-only log (no effect on balances or Net Worth). Loaded separately so a problem here never blocks FCC.
+    const b = await sb.from('bets').select('*').order('bet_date', { ascending: false }).order('created_at', { ascending: false });
+    S.bets = b.error ? [] : (b.data || []); S.betsErr = b.error ? b.error.message : '';
   }
 
   async function refresh() {
@@ -996,6 +1009,10 @@
   // ---------- SESSIONS ----------
   const SS_KEY = 'fcc.session.acct';
   function renderSessions() {
+    const kind = localStorage.getItem('fcc.sessions.kind') === 'bets' ? 'bets' : 'sessions';
+    $('ss-title').innerHTML = kind === 'bets' ? 'Bets' : 'Poker &amp; snooker sessions';
+    document.querySelectorAll('#ss-kind .chip').forEach((c) => { c.classList.toggle('on', c.dataset.k === kind); c.onclick = () => { localStorage.setItem('fcc.sessions.kind', c.dataset.k); renderSessions(); }; });
+    if (kind === 'bets') return renderBets();
     const root = $('ss-root');
     if (!S.bs) { root.innerHTML = `<div class="banner">Save your opening balances first: <b>Settings → Opening</b>.</div>`; return; }
     const today = istToday(), month = today.slice(0, 7), saved = JSON.parse(localStorage.getItem(SS_KEY) || '{}');
@@ -1041,6 +1058,118 @@
       const { error } = await sb.from('game_sessions').delete().eq('id', s.id);
       if (error) return alert(error.message);
       await refresh(); goTo('sessions');
+    });
+  }
+
+  // ---------- BETS (table `bets`: bet_date, sport, match, stake, odds, outcome pending|win|loss|push) ----------
+  // P/L only: bets never move account balances or Net Worth (betting wallets are updated on the Update screen).
+  const BET_SPORTS = ['Cricket', 'Football', 'NBA', 'MLB', 'Tennis', 'Snooker (Bets)', 'F1', 'Other'];
+  const betReturn = (b) => b.outcome === 'win' ? Number(b.stake) * Number(b.odds) : b.outcome === 'push' ? Number(b.stake) : 0;
+  const betNet = (b) => b.outcome === 'pending' ? 0 : betReturn(b) - Number(b.stake);
+  const ODDS = { data: null, loaded: false };
+  async function loadOdds() {
+    if (ODDS.loaded) return ODDS.data;
+    try { const r = await fetch('sports/odds.json?t=' + Date.now(), { cache: 'no-store' }); ODDS.data = r.ok ? await r.json() : null; } catch { ODDS.data = null; }
+    ODDS.loaded = true; return ODDS.data;
+  }
+  function betStats(list) {
+    const settled = list.filter((b) => b.outcome !== 'pending'), decided = settled.filter((b) => b.outcome !== 'push');
+    const staked = settled.reduce((t, b) => t + Number(b.stake), 0), returned = settled.reduce((t, b) => t + betReturn(b), 0), net = returned - staked;
+    const wins = decided.filter((b) => b.outcome === 'win').length;
+    return { n: list.length, settled: settled.length, staked, returned, net, roi: staked ? net / staked * 100 : 0, wins, decided: decided.length,
+      winRate: decided.length ? wins / decided.length * 100 : 0, avg: list.length ? list.reduce((t, b) => t + Number(b.stake), 0) / list.length : 0,
+      open: list.filter((b) => b.outcome === 'pending').reduce((t, b) => t + Number(b.stake), 0) };
+  }
+  async function renderBets() {
+    const root = $('ss-root'), today = istToday(), bets = S.bets;
+    if (S.betsErr) { root.innerHTML = `<div class="banner">Could not load bets: ${esc(S.betsErr)}</div>`; return; }
+    const st = betStats(bets), pct = (v) => (v >= 0 ? '+' : '') + v.toFixed(1) + '%';
+    const group = (keyFn) => { const m = {}; bets.forEach((b) => { const k = keyFn(b); (m[k] = m[k] || []).push(b); }); return Object.entries(m).map(([k, v]) => [k, betStats(v)]); };
+    const bySport = group((b) => b.sport).sort((a, b) => b[1].net - a[1].net), byMonth = group((b) => b.bet_date.slice(0, 7)).sort((a, b) => b[0].localeCompare(a[0]));
+    const settled = bets.filter((b) => b.outcome !== 'pending'), best = settled.slice().sort((a, b) => betNet(b) - betNet(a));
+    const tile = (t, v, c = '', sub = '') => `<div class="tile"><div class="t">${t}</div><div class="v ${c}">${v}</div>${sub ? `<div class="dim" style="margin-top:4px;">${sub}</div>` : ''}</div>`;
+    const pending = bets.filter((b) => b.outcome === 'pending');
+    const row = (b) => `<tr><td class="dim" style="white-space:nowrap;">${fmtD(b.bet_date)}</td><td>${esc(b.sport)}</td><td>${esc(b.match || '')}</td>
+      <td class="num">${inr2(b.stake)}</td><td class="num">${Number(b.odds).toFixed(2)}</td>
+      <td>${b.outcome === 'pending' ? '<span class="dim">Pending</span>' : ({ win: 'Won', loss: 'Lost', push: 'Void' }[b.outcome] || esc(b.outcome))}</td>
+      <td class="num ${cls(betNet(b))}">${b.outcome === 'pending' ? '<span class="dim">—</span>' : '<b>' + signed(betNet(b)) + '</b>'}</td>
+      <td style="white-space:nowrap;">${b.outcome === 'pending' ? `<button class="btn-ghost btn-sm" data-bset="win" data-id="${b.id}">Won</button> <button class="btn-ghost btn-sm" data-bset="loss" data-id="${b.id}">Lost</button> <button class="btn-ghost btn-sm" data-bset="push" data-id="${b.id}">Void</button>`
+        : `<button class="btn-ghost btn-sm" data-bset="pending" data-id="${b.id}">Reopen</button>`} <button class="btn-ghost btn-sm" data-bdel="${b.id}">Delete</button></td></tr>`;
+    const table = (list) => `<table class="ss-table bt-table"><thead><tr><th>Date</th><th>Sport</th><th>Match · pick</th><th class="num">Stake</th><th class="num">Odds</th><th>Result</th><th class="num">P/L</th><th></th></tr></thead><tbody>${list.map(row).join('')}</tbody></table>`;
+    const mini = (rows) => `<table class="bt-mini"><thead><tr><th></th><th class="num">Bets</th><th class="num">Staked</th><th class="num">P/L</th><th class="num">ROI</th><th class="num">Win %</th></tr></thead><tbody>${rows.map(([k, x]) =>
+      `<tr><td>${esc(k)}</td><td class="num">${x.n}</td><td class="num">${inr(x.staked)}</td><td class="num ${cls(x.net)}"><b>${signed(x.net)}</b></td><td class="num ${cls(x.roi)}">${pct(x.roi)}</td><td class="num">${x.decided ? Math.round(x.winRate) + '%' : '—'}</td></tr>`).join('')}</tbody></table>`;
+    root.innerHTML = `
+      <div class="tiles" style="margin-bottom:14px;">
+        ${tile('Net P/L', signed(st.net), cls(st.net), `${st.settled} settled · ${pending.length} open (${inr(st.open)} at stake)`)}
+        ${tile('ROI', pct(st.roi), cls(st.roi), `Staked ${inr(st.staked)} · returned ${inr(st.returned)}`)}
+        ${tile('Win rate', st.decided ? Math.round(st.winRate) + '%' : '—', '', `${st.wins} of ${st.decided} decided · avg stake ${inr(st.avg)}`)}
+      </div>
+      <div class="panel" id="bt-board"><div class="dim">Loading today's odds…</div></div>
+      <div class="panel">
+        <div style="font-weight:600; margin-bottom:8px;">Log a bet</div>
+        <div class="form-grid">
+          <div><label>Date</label><input type="date" id="bt-d" value="${today}" max="${today}"${S.bs ? ` min="${S.bs}"` : ''}></div>
+          <div><label>Sport</label><select id="bt-sport">${BET_SPORTS.map((x) => `<option>${x}</option>`).join('')}</select></div>
+          <div style="grid-column: span 2;"><label>Match · pick</label><input id="bt-match" placeholder="e.g. India vs Australia · India"></div>
+          <div><label>Stake ₹</label><input id="bt-stake" inputmode="decimal" placeholder="0"></div>
+          <div><label>Odds (decimal)</label><input id="bt-odds" inputmode="decimal" placeholder="1.85"></div>
+          <div><label>Result</label><select id="bt-out"><option value="pending">Pending</option><option value="win">Won</option><option value="loss">Lost</option><option value="push">Void / push</option></select></div>
+        </div>
+        <div style="margin-top:10px; display:flex; gap:12px; align-items:center; flex-wrap:wrap;"><button class="btn-primary" id="bt-save">Save bet</button><span id="bt-res" class="dim"></span></div>
+        <div class="err" id="bt-err"></div>
+        <div class="dim" style="font-size:11px; margin-top:6px;">P/L only: bets don't change account balances or Net Worth. Update your betting wallet's balance on the Update screen as usual.</div>
+      </div>
+      ${pending.length ? `<div class="panel"><div style="font-weight:600; margin-bottom:8px;">Open bets (${pending.length})</div>${table(pending)}</div>` : ''}
+      ${settled.length ? `<div class="panel"><div style="font-weight:600; margin-bottom:8px;">By sport</div>${mini(bySport)}</div>
+      <div class="panel"><div style="font-weight:600; margin-bottom:8px;">By month</div>${mini(byMonth)}</div>
+      <div class="tiles" style="margin-bottom:14px;">${tile('Biggest win', signed(betNet(best[0])), cls(betNet(best[0])), esc(best[0].sport + ' · ' + (best[0].match || '') + ' · ' + fmtD(best[0].bet_date)))}
+        ${tile('Biggest loss', signed(betNet(best[best.length - 1])), cls(betNet(best[best.length - 1])), esc(best[best.length - 1].sport + ' · ' + (best[best.length - 1].match || '') + ' · ' + fmtD(best[best.length - 1].bet_date)))}</div>` : ''}
+      <div class="panel"><div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;"><span style="font-weight:600;">All bets <span class="dim">(${bets.length})</span></span>${bets.length ? '<button class="btn-ghost btn-sm" id="bt-csv">Export CSV</button>' : ''}</div>
+        ${bets.length ? table(bets) : '<div class="dim">No bets yet. Log one above or tap a price on today\'s odds.</div>'}</div>`;
+    const preview = () => { const s = num($('bt-stake').value), o = num($('bt-odds').value); $('bt-res').innerHTML = s && o > 1 ? `Returns ${inr2(s * o)} if it wins (profit <b class="pos">${signed(s * o - s)}</b>)` : ''; };
+    $('bt-stake').oninput = preview; $('bt-odds').oninput = preview;
+    $('bt-save').onclick = async () => {
+      const stake = num($('bt-stake').value), odds = num($('bt-odds').value), match = $('bt-match').value.trim();
+      if (!stake || stake <= 0) return showMsg($('bt-err'), 'Enter the stake.');
+      if (!odds || odds <= 1) return showMsg($('bt-err'), 'Enter decimal odds above 1.00 (e.g. 1.85).');
+      if (!match) return showMsg($('bt-err'), 'Enter the match and your pick.');
+      showMsg($('bt-err'), '');
+      const { error } = await sb.from('bets').insert({ user_id: S.uid, bet_date: $('bt-d').value, sport: $('bt-sport').value, match, stake, odds, outcome: $('bt-out').value });
+      if (error) return showMsg($('bt-err'), error.message);
+      await refresh(); goTo('sessions');
+    };
+    root.querySelectorAll('[data-bset]').forEach((b) => b.onclick = async () => {
+      const { error } = await sb.from('bets').update({ outcome: b.dataset.bset, updated_at: new Date().toISOString() }).eq('id', b.dataset.id);
+      if (error) return alert(error.message);
+      await refresh(); goTo('sessions');
+    });
+    root.querySelectorAll('[data-bdel]').forEach((b) => b.onclick = async () => {
+      const x = S.bets.find((y) => y.id === b.dataset.bdel);
+      if (!confirm(`Delete this bet (${x.sport} · ${x.match || ''} · ${inr2(x.stake)})?`)) return;
+      const { error } = await sb.from('bets').delete().eq('id', x.id);
+      if (error) return alert(error.message);
+      await refresh(); goTo('sessions');
+    });
+    if ($('bt-csv')) $('bt-csv').onclick = () => {
+      const q = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+      const rows = [['Date', 'Sport', 'Match · pick', 'Stake', 'Odds', 'Result', 'Return', 'P/L'], ...S.bets.map((b) => [b.bet_date, b.sport, b.match, b.stake, b.odds, ({ win: 'Won', loss: 'Lost', push: 'Void', pending: 'Pending' }[b.outcome] || b.outcome), b.outcome === 'pending' ? '' : betReturn(b).toFixed(2), b.outcome === 'pending' ? '' : betNet(b).toFixed(2)])];
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([rows.map((r) => r.map(q).join(',')).join('\n')], { type: 'text/csv' }));
+      a.download = `fcc-bets-${istToday()}.csv`; a.click(); URL.revokeObjectURL(a.href);
+    };
+    // Odds board (from the Sports Briefing chat: sports/odds.json). Tap a price to pre-fill the form.
+    const od = await loadOdds(), box = $('bt-board');
+    if (!box) return;
+    const ms = (od && Array.isArray(od.matches) ? od.matches : []).filter((m) => Array.isArray(m.names) && Array.isArray(m.odds) && m.names.length === m.odds.length && (!m.when_ist || m.when_ist.slice(0, 10) >= today));
+    if (!ms.length) { box.innerHTML = `<div style="font-weight:600; margin-bottom:4px;">Today's odds</div><div class="dim">No odds yet${od?.generated_ist ? ` (last report ${esc(od.generated_ist)})` : ''}. They come from the Sports Briefing chat at 8:10 IST or whenever you type R there.</div>`; return; }
+    const bySp = {}; ms.forEach((m) => (bySp[m.sport] = bySp[m.sport] || []).push(m));
+    box.innerHTML = `<div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:6px;"><span style="font-weight:600;">Today's odds</span><span class="dim" style="font-size:11px;">As of ${esc(od.generated_ist || '')} IST · snapshot, check your bookmaker before betting</span></div>` +
+      Object.entries(bySp).map(([sp, list]) => `<div class="dim" style="margin:10px 0 4px; font-weight:600;">${esc(sp)}</div>` + list.map((m, i) =>
+        `<div class="bt-om"><div><div>${esc(m.match)}</div><div class="dim" style="font-size:11px;">${esc(m.league || '')}${m.when_ist ? ' · ' + esc(m.when_ist.replace('T', ' ')) + ' IST' : ''}</div></div>
+        <div class="bt-px">${m.names.map((n, j) => `<button class="chip" data-osp="${esc(sp)}" data-om="${esc(m.match)}" data-on="${esc(n)}" data-oo="${Number(m.odds[j]).toFixed(2)}">${esc(n)} <b>${Number(m.odds[j]).toFixed(2)}</b></button>`).join('')}</div></div>`).join('')).join('');
+    const spMap = (sp) => BET_SPORTS.find((x) => x.toLowerCase().startsWith(String(sp).toLowerCase().split(' ')[0])) || (/basket/i.test(sp) ? 'NBA' : /base/i.test(sp) ? 'MLB' : /snooker/i.test(sp) ? 'Snooker (Bets)' : /formula|f1/i.test(sp) ? 'F1' : 'Other');
+    box.querySelectorAll('[data-oo]').forEach((c) => c.onclick = () => {
+      $('bt-sport').value = spMap(c.dataset.osp); $('bt-match').value = `${c.dataset.om} · ${c.dataset.on}`; $('bt-odds').value = c.dataset.oo;
+      $('bt-stake').focus(); preview(); $('bt-stake').scrollIntoView({ block: 'center', behavior: 'smooth' });
     });
   }
 

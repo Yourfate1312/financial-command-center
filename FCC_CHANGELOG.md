@@ -31,6 +31,13 @@
 **Files modified:** index.html, sw.js, FCC_MASTER_SPEC.md, FCC_CHANGELOG.md
 **Database changes:** None (uses existing tables; RLS unchanged)
 
+## 2026-12-18 — Bets dashboard (Sessions → Bets)
+- Sessions tab now has a **Sessions | Bets** switch (remembers the last choice). Bets uses the existing Supabase `bets` table (bet_date, sport, match, stake, odds, outcome pending/win/loss/push) — **no migration**.
+- **P/L only:** bets never change account balances or Net Worth (betting wallets keep being updated on the Update screen — avoids double counting).
+- Log a bet (stake, decimal odds, result) with return/profit preview; open bets with one-tap Won / Lost / Void; Reopen and Delete; tiles for Net P/L, ROI, win rate (voids excluded), open stake; by-sport and by-month tables; biggest win/loss; CSV export.
+- **Today's odds** board on the same screen, read from `sports/odds.json` written by the Sports Briefing chat (08:10 IST and on "R") — free, no odds API. Tap a price to pre-fill the bet form; past matches are hidden; shows the snapshot time.
+- Tested on local Postgres via the bridge (desktop + mobile): P/L maths reconciles, Net Worth unchanged, no overflow.
+
 ## 2026-12-14 — Sports briefing + chats split by purpose
 - Brief tab now has a **Market | Sports** switch (remembers the last choice). Sports reports live in `sports/YYYY-MM-DD.md` + `sports/index.json`; paragraphs keep single line breaks so LEAGUE / MATCH / WHEN / ODDS lines stay separate.
 - New **"Sports Briefing"** chat (Claude app) holds the owner's sports-report instructions: typing **R** there generates a fresh report (today + next 2 days + following night, IST) and publishes it to FCC; a daily task runs it at 08:10 IST.
