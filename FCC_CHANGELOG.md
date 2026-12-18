@@ -1,5 +1,12 @@
 # FCC CHANGELOG
 
+## 2026-12-18 — Credit Card Auditor chat linked to FCC
+- New **"Credit Card Auditor"** chat (Claude app) audits Kotak and IDFC card statements from Gmail and ends each audit with an **FCC entry** block for Update → Credit cards — statement (statement date, outstanding excl. EMI, EMI outstanding incl. future interest + GST).
+- Owner enters the figures; nothing is written to Supabase from the chat, and no statement figures are stored in this public repo. Provisional figures wait until the bank's own statement confirms them.
+
+**Files modified:** FCC_MASTER_SPEC.md, FCC_CHANGELOG.md
+**Database changes:** None (existing card template and `cc_statements`)
+
 ## 2026-12-18 — Portfolio: Crypto table
 - Portfolio now shows overall tiles (total value, cost, unrealised, realised) plus separate **Securities** and **Crypto** sections, each with its own tiles and table.
 - Crypto = investments with category `Crypto`; live INR prices and 24h change from CoinGecko (public, CORS-enabled, called from the browser; unknown symbols resolved via CoinGecko search). Information only — Net Worth unchanged.
