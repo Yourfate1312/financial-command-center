@@ -133,7 +133,7 @@
     .ss-table tr { display: grid; grid-template-columns: 1fr 1fr 1fr; padding: 8px 0; border-bottom: 1px solid var(--border); }
     .ss-table td { border: none; padding: 2px 0; text-align: left !important; }
     .ss-table td:nth-child(6) { grid-column: 1 / 3; } .ss-table td:nth-child(7) { text-align: right !important; }
-    .mobile-tabbar { display: grid; grid-template-columns: repeat(7, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+    .mobile-tabbar { display: grid; grid-template-columns: repeat(8, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
       background: var(--panel); border-top: 1px solid var(--border); padding-bottom: env(safe-area-inset-bottom); }
     .mobile-tabbar button { background: none; border: none; color: var(--text-dim); padding: 9px 0 8px; font-size: 10px; display: flex; flex-direction: column; align-items: center; gap: 3px; }
     .mobile-tabbar button .ico { font-size: 17px; line-height: 1; }
@@ -216,6 +216,7 @@
       <button data-page="update">Update</button>
       <button data-page="brief">Brief</button>
       <button data-page="sectors">Sectors</button>
+      <button data-page="portfolio">Portfolio</button>
       <button data-page="sessions">Sessions</button>
       <button data-page="ledger">Ledger</button>
       <button data-page="settings">Settings</button>
@@ -281,6 +282,15 @@
       <div class="dim" style="font-size:11px; margin-top:6px;" id="sx-fresh">End-of-day data. Personal research tool, not investment advice.</div>
     </section>
 
+    <!-- PORTFOLIO (securities holdings; information only, not part of Net Worth) -->
+    <section class="page" id="page-portfolio">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
+        <h2 style="margin:0;">Portfolio</h2>
+        <button class="btn-ghost btn-sm" id="pf-copy">Copy for Claude</button>
+      </div>
+      <div id="pf-root"><div class="dim">Loading…</div></div>
+    </section>
+
     <!-- LEDGER -->
     <section class="page" id="page-ledger">
       <h2>Ledger — every balance change</h2>
@@ -312,6 +322,7 @@
     <button data-page="update"><span class="ico">＋</span>Update</button>
     <button data-page="brief"><span class="ico">✎</span>Brief</button>
     <button data-page="sectors"><span class="ico">◎</span>Sectors</button>
+    <button data-page="portfolio"><span class="ico">▤</span>Folio</button>
     <button data-page="sessions"><span class="ico">♠</span>Sessions</button>
     <button data-page="ledger"><span class="ico">☰</span>Ledger</button>
     <button data-page="settings"><span class="ico">⚙</span>Settings</button>
@@ -391,6 +402,7 @@
     document.querySelectorAll('#tabs button, #mobile-tabbar button').forEach((b) => b.classList.toggle('active', b.dataset.page === page));
     if (page === 'settings') renderLockSettings();
     if (page === 'brief') loadBriefIndex();
+    if (page === 'portfolio') renderPortfolio();
     document.body.classList.toggle('wide', page === 'sectors');
     if (page === 'sectors') { if (!$('sx-frame').src) $('sx-frame').src = 'sectors/?t=' + Date.now(); sectorsFreshness(); }
     window.scrollTo(0, 0);
@@ -868,6 +880,76 @@
       el.innerHTML = (lag > 1 ? `<div class="banner">Sector prices are ${lag} trading days old — the daily refresh may have failed.</div>` : '') +
         `Prices as of <b>${fmtD(d.asof)}</b> close (refreshed 18:45 IST on trading days) · ${esc(String(d.n))} stocks. Not investment advice.`;
     } catch { el.textContent = 'End-of-day data. Personal research tool, not investment advice.'; }
+  }
+
+
+  // ---------- PORTFOLIO (securities; INFORMATION ONLY — never changes Net Worth) ----------
+  // Holdings come from investments / investment_lots / investment_sales (RLS: own rows only).
+  // Prices: FCC Sector Radar end-of-day data (sectors/data.json, ~1,370 NSE stocks). Unlisted symbols (MFs, ETFs outside the universe) show at cost.
+  const PF = { rows: [], asof: null, realised: 0 };
+  async function renderPortfolio() {
+    const root = $('pf-root');
+    root.innerHTML = '<div class="dim">Loading…</div>';
+    let inv, lots, sales, px = null;
+    try {
+      const [a, b, c] = await Promise.all([
+        sb.from('investments').select('id, name, category, purchase_date, notes').order('name'),
+        sb.from('investment_lots').select('investment_id, quantity, price_per_unit, purchase_date'),
+        sb.from('investment_sales').select('investment_id, quantity_sold, cost_basis_removed, realized_pl')
+      ]);
+      const e = [a, b, c].find((r) => r.error); if (e) throw new Error(e.error.message);
+      inv = a.data || []; lots = b.data || []; sales = c.data || [];
+    } catch (e) { root.innerHTML = `<div class="panel err" style="display:block;">Could not load holdings: ${esc(e.message)}</div>`; return; }
+    try { px = await fetch('sectors/data.json?t=' + Date.now(), { cache: 'no-store' }).then((r) => r.json()); } catch { px = null; }
+    PF.asof = px?.asof || null;
+    PF.realised = sales.reduce((t, x) => t + Number(x.realized_pl || 0), 0);
+    PF.rows = inv.map((h) => {
+      const L = lots.filter((x) => x.investment_id === h.id), Sl = sales.filter((x) => x.investment_id === h.id);
+      const qty = L.reduce((t, x) => t + Number(x.quantity), 0) - Sl.reduce((t, x) => t + Number(x.quantity_sold), 0);
+      const cost = L.reduce((t, x) => t + Number(x.quantity) * Number(x.price_per_unit), 0) - Sl.reduce((t, x) => t + Number(x.cost_basis_removed), 0);
+      const sym = String(h.name || '').trim().toUpperCase();
+      const q = px?.stocks?.[sym];
+      const ltp = q ? Number(q[1]) : null, d1 = q ? Number(q[2]) : null;
+      const value = ltp != null ? qty * ltp : null;
+      return { sym, cat: h.category || 'Stocks', first: h.purchase_date, qty, cost, avg: qty ? cost / qty : 0, ltp, d1, value,
+               pl: value != null ? value - cost : null, day: value != null && d1 != null ? value - value / (1 + d1 / 100) : null };
+    }).filter((r) => Math.abs(r.qty) > 1e-9).sort((a, b) => (b.value ?? b.cost) - (a.value ?? a.cost));
+    const R = PF.rows, priced = R.filter((r) => r.value != null);
+    const tCost = R.reduce((t, r) => t + r.cost, 0), tVal = R.reduce((t, r) => t + (r.value ?? r.cost), 0);
+    const tPl = priced.reduce((t, r) => t + r.pl, 0), tDay = priced.reduce((t, r) => t + (r.day || 0), 0);
+    const costAccs = byTmpl('cost'), costAccTotal = costAccs.reduce((t, a) => t + Number(a.balance), 0);
+    const pct = (a, b) => b ? (a / b * 100).toFixed(2) + '%' : '—';
+    if (!R.length) {
+      root.innerHTML = `<div class="panel"><div class="dim">No holdings yet. Holdings are added to the database with an SQL script (from the Market Brief chat), run in Supabase → SQL Editor. This screen is information only and does not change Net Worth.</div></div>`;
+      $('pf-copy').onclick = null; return;
+    }
+    root.innerHTML = `
+      <div class="banner">Information only — Net Worth still counts investment accounts <b>at cost</b>. Prices: end-of-day close${PF.asof ? ' of <b>' + fmtD(PF.asof) + '</b>' : ''} (FCC Sector Radar). Holdings not in the radar universe (mutual funds, some ETFs) are shown at cost.</div>
+      <div class="tiles">
+        <div class="tile"><div class="t">Market value</div><div class="v">${inr(tVal)}</div></div>
+        <div class="tile"><div class="t">Cost</div><div class="v">${inr(tCost)}</div></div>
+        <div class="tile"><div class="t">Unrealised P&amp;L</div><div class="v ${cls(tPl)}">${signed(Math.round(tPl))} <span style="font-size:11px;">${pct(tPl, priced.reduce((t, r) => t + r.cost, 0))}</span></div></div>
+        <div class="tile"><div class="t">Day change</div><div class="v ${cls(tDay)}">${signed(Math.round(tDay))}</div></div>
+        <div class="tile"><div class="t">Realised P&amp;L</div><div class="v ${cls(PF.realised)}">${signed(Math.round(PF.realised))}</div></div>
+      </div>
+      <div class="panel" style="overflow-x:auto; margin-top:14px;">
+        <table><thead><tr><th>Holding</th><th class="num">Qty</th><th class="num">Avg cost</th><th class="num">Close</th><th class="num">Value</th><th class="num">P&amp;L</th><th class="num">Day</th><th class="num">Weight</th></tr></thead><tbody>
+        ${R.map((r) => `<tr><td><b>${esc(r.sym)}</b><div class="dim" style="font-size:11px;">${esc(r.cat)}${r.first ? ' · since ' + fmtD(r.first) : ''}</div></td>
+          <td class="num">${r.qty.toLocaleString('en-IN', { maximumFractionDigits: 4 })}</td><td class="num">${inr(r.avg, 2)}</td>
+          <td class="num">${r.ltp != null ? inr(r.ltp, 2) : '<span class="dim">no price</span>'}</td><td class="num">${inr(r.value ?? r.cost)}</td>
+          <td class="num ${cls(r.pl ?? 0)}">${r.pl != null ? signed(Math.round(r.pl)) + '<div style="font-size:11px;">' + pct(r.pl, r.cost) + '</div>' : '<span class="dim">—</span>'}</td>
+          <td class="num ${cls(r.d1 ?? 0)}">${r.d1 != null ? (r.d1 > 0 ? '+' : '') + r.d1.toFixed(2) + '%' : '—'}</td>
+          <td class="num">${pct(r.value ?? r.cost, tVal)}</td></tr>`).join('')}
+        </tbody></table>
+      </div>
+      <div class="panel dim" style="font-size:12px;">Check: holdings cost <b>${inr(tCost)}</b> vs investment accounts at cost (${costAccs.map((a) => esc(a.name)).join(', ') || 'none'}) <b>${inr(costAccTotal)}</b> — difference ${signed(Math.round(costAccTotal - tCost))}. A difference is normal if those accounts also hold cash or crypto.</div>`;
+    $('pf-copy').onclick = async () => {
+      const lines = [`FCC portfolio (prices: close ${PF.asof || 'n/a'})`, 'Symbol | Category | Qty | Avg cost | Close | Value | P&L | Weight',
+        ...R.map((r) => [r.sym, r.cat, r.qty, r.avg.toFixed(2), r.ltp ?? 'n/a', Math.round(r.value ?? r.cost), r.pl != null ? Math.round(r.pl) : 'n/a', pct(r.value ?? r.cost, tVal)].join(' | ')),
+        `Total value ${Math.round(tVal)} | Cost ${Math.round(tCost)} | Unrealised ${Math.round(tPl)} | Realised ${Math.round(PF.realised)}`];
+      try { await navigator.clipboard.writeText(lines.join('\n')); $('pf-copy').textContent = 'Copied ✓'; setTimeout(() => { $('pf-copy').textContent = 'Copy for Claude'; }, 1800); }
+      catch { alert(lines.join('\n')); }
+    };
   }
 
   // ---------- SESSIONS ----------
