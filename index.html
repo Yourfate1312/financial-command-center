@@ -887,6 +887,55 @@
   // Holdings come from investments / investment_lots / investment_sales (RLS: own rows only).
   // Prices: FCC Sector Radar end-of-day data (sectors/data.json, ~1,370 NSE stocks). Unlisted symbols (MFs, ETFs outside the universe) show at cost.
   const PF = { rows: [], asof: null, realised: 0 };
+  // Crypto holdings = investments with category 'Crypto'; priced live in INR from CoinGecko (public API, called from this browser only).
+  const CG_IDS = { BTC: 'bitcoin', ETH: 'ethereum', SOL: 'solana', XRP: 'ripple', BNB: 'binancecoin', DOGE: 'dogecoin', ADA: 'cardano', TRX: 'tron',
+    POL: 'polygon-ecosystem-token', MATIC: 'polygon-ecosystem-token', DOT: 'polkadot', AVAX: 'avalanche-2', LINK: 'chainlink', SHIB: 'shiba-inu',
+    LTC: 'litecoin', USDT: 'tether', USDC: 'usd-coin', TON: 'the-open-network', PEPE: 'pepe', SUI: 'sui', NEAR: 'near', ATOM: 'cosmos',
+    APT: 'aptos', ARB: 'arbitrum', OP: 'optimism', INJ: 'injective-protocol', UNI: 'uniswap', BCH: 'bitcoin-cash', XLM: 'stellar',
+    HBAR: 'hedera-hashgraph', ICP: 'internet-computer', FIL: 'filecoin', WIF: 'dogwifcoin', BONK: 'bonk', ETC: 'ethereum-classic', AAVE: 'aave' };
+  async function cgId(sym) {
+    if (CG_IDS[sym]) return CG_IDS[sym];
+    try {
+      const j = await fetch('https://api.coingecko.com/api/v3/search?query=' + encodeURIComponent(sym)).then((r) => r.json());
+      const c = (j.coins || []).find((x) => String(x.symbol).toUpperCase() === sym);
+      return c ? c.id : null;
+    } catch { return null; }
+  }
+  async function cryptoPrices(syms) {
+    const ids = {}; for (const s of syms) ids[s] = await cgId(s);
+    const list = [...new Set(Object.values(ids).filter(Boolean))];
+    if (!list.length) return {};
+    try {
+      const j = await fetch(`https://api.coingecko.com/api/v3/simple/price?ids=${list.join(',')}&vs_currencies=inr&include_24hr_change=true`).then((r) => r.json());
+      const out = {}; for (const s of syms) { const q = ids[s] && j[ids[s]]; if (q && q.inr != null) out[s] = { ltp: Number(q.inr), d1: q.inr_24h_change != null ? Number(q.inr_24h_change) : null }; }
+      return out;
+    } catch { return {}; }
+  }
+  const pfPct = (a, b) => b ? (a / b * 100).toFixed(2) + '%' : '—';
+  function pfSection(title, R, note) {
+    const priced = R.filter((r) => r.value != null);
+    const tCost = R.reduce((t, r) => t + r.cost, 0), tVal = R.reduce((t, r) => t + (r.value ?? r.cost), 0);
+    const tPl = priced.reduce((t, r) => t + r.pl, 0), tDay = priced.reduce((t, r) => t + (r.day || 0), 0);
+    const fmtQ = (q) => q.toLocaleString('en-IN', { maximumFractionDigits: 6 });
+    return { tCost, tVal, tPl, html: `
+      <h3>${title}</h3>
+      <div class="tiles">
+        <div class="tile"><div class="t">Market value</div><div class="v">${inr(tVal)}</div></div>
+        <div class="tile"><div class="t">Cost</div><div class="v">${inr(tCost)}</div></div>
+        <div class="tile"><div class="t">Unrealised P&amp;L</div><div class="v ${cls(tPl)}">${signed(Math.round(tPl))} <span style="font-size:11px;">${pfPct(tPl, priced.reduce((t, r) => t + r.cost, 0))}</span></div></div>
+        <div class="tile"><div class="t">${note.dayLabel}</div><div class="v ${cls(tDay)}">${signed(Math.round(tDay))}</div></div>
+      </div>
+      <div class="panel" style="overflow-x:auto; margin-top:14px;">
+        <table><thead><tr><th>Holding</th><th class="num">Qty</th><th class="num">Avg cost</th><th class="num">${note.priceLabel}</th><th class="num">Value</th><th class="num">P&amp;L</th><th class="num">${note.chgLabel}</th><th class="num">Weight</th></tr></thead><tbody>
+        ${R.map((r) => `<tr><td><b>${esc(r.sym)}</b><div class="dim" style="font-size:11px;">${esc(r.cat)}</div></td>
+          <td class="num">${fmtQ(r.qty)}</td><td class="num">${inr(r.avg, 2)}</td>
+          <td class="num">${r.ltp != null ? inr(r.ltp, 2) : '<span class="dim">no price</span>'}</td><td class="num">${inr(r.value ?? r.cost)}</td>
+          <td class="num ${cls(r.pl ?? 0)}">${r.pl != null ? signed(Math.round(r.pl)) + '<div style="font-size:11px;">' + pfPct(r.pl, r.cost) + '</div>' : '<span class="dim">—</span>'}</td>
+          <td class="num ${cls(r.d1 ?? 0)}">${r.d1 != null ? (r.d1 > 0 ? '+' : '') + r.d1.toFixed(2) + '%' : '—'}</td>
+          <td class="num">${pfPct(r.value ?? r.cost, tVal)}</td></tr>`).join('')}
+        </tbody></table>
+      </div>` };
+  }
   async function renderPortfolio() {
     const root = $('pf-root');
     root.innerHTML = '<div class="dim">Loading…</div>';
@@ -903,50 +952,42 @@
     try { px = await fetch('sectors/data.json?t=' + Date.now(), { cache: 'no-store' }).then((r) => r.json()); } catch { px = null; }
     PF.asof = px?.asof || null;
     PF.realised = sales.reduce((t, x) => t + Number(x.realized_pl || 0), 0);
-    PF.rows = inv.map((h) => {
+    const base = inv.map((h) => {
       const L = lots.filter((x) => x.investment_id === h.id), Sl = sales.filter((x) => x.investment_id === h.id);
       const qty = L.reduce((t, x) => t + Number(x.quantity), 0) - Sl.reduce((t, x) => t + Number(x.quantity_sold), 0);
       const cost = L.reduce((t, x) => t + Number(x.quantity) * Number(x.price_per_unit), 0) - Sl.reduce((t, x) => t + Number(x.cost_basis_removed), 0);
-      const sym = String(h.name || '').trim().toUpperCase();
-      const q = px?.stocks?.[sym];
-      const ltp = q ? Number(q[1]) : null, d1 = q ? Number(q[2]) : null;
-      const value = ltp != null ? qty * ltp : null;
-      return { sym, cat: h.category || 'Stocks', first: h.purchase_date, qty, cost, avg: qty ? cost / qty : 0, ltp, d1, value,
-               pl: value != null ? value - cost : null, day: value != null && d1 != null ? value - value / (1 + d1 / 100) : null };
-    }).filter((r) => Math.abs(r.qty) > 1e-9).sort((a, b) => (b.value ?? b.cost) - (a.value ?? a.cost));
-    const R = PF.rows, priced = R.filter((r) => r.value != null);
-    const tCost = R.reduce((t, r) => t + r.cost, 0), tVal = R.reduce((t, r) => t + (r.value ?? r.cost), 0);
-    const tPl = priced.reduce((t, r) => t + r.pl, 0), tDay = priced.reduce((t, r) => t + (r.day || 0), 0);
+      return { sym: String(h.name || '').trim().toUpperCase(), cat: h.category || 'Stocks', first: h.purchase_date, qty, cost, avg: qty ? cost / qty : 0 };
+    }).filter((r) => Math.abs(r.qty) > 1e-9);
+    const isCry = (r) => /^crypto$/i.test(r.cat);
+    const cp = await cryptoPrices(base.filter(isCry).map((r) => r.sym));
+    PF.rows = base.map((r) => {
+      const q = isCry(r) ? cp[r.sym] : (px?.stocks?.[r.sym] ? { ltp: Number(px.stocks[r.sym][1]), d1: Number(px.stocks[r.sym][2]) } : null);
+      const ltp = q ? q.ltp : null, d1 = q ? q.d1 : null, value = ltp != null ? r.qty * ltp : null;
+      return { ...r, ltp, d1, value, pl: value != null ? value - r.cost : null, day: value != null && d1 != null ? value - value / (1 + d1 / 100) : null };
+    }).sort((a, b) => (b.value ?? b.cost) - (a.value ?? a.cost));
+    const SEC = PF.rows.filter((r) => !isCry(r)), CRY = PF.rows.filter(isCry);
     const costAccs = byTmpl('cost'), costAccTotal = costAccs.reduce((t, a) => t + Number(a.balance), 0);
-    const pct = (a, b) => b ? (a / b * 100).toFixed(2) + '%' : '—';
-    if (!R.length) {
+    if (!PF.rows.length) {
       root.innerHTML = `<div class="panel"><div class="dim">No holdings yet. Holdings are added to the database with an SQL script (from the Market Brief chat), run in Supabase → SQL Editor. This screen is information only and does not change Net Worth.</div></div>`;
       $('pf-copy').onclick = null; return;
     }
+    const sec = SEC.length ? pfSection('Securities', SEC, { priceLabel: 'Close', chgLabel: 'Day', dayLabel: 'Day change' }) : null;
+    const cry = CRY.length ? pfSection('Crypto', CRY, { priceLabel: 'Live (₹)', chgLabel: '24h', dayLabel: '24h change' }) : null;
+    const gVal = (sec?.tVal || 0) + (cry?.tVal || 0), gCost = (sec?.tCost || 0) + (cry?.tCost || 0), gPl = (sec?.tPl || 0) + (cry?.tPl || 0);
     root.innerHTML = `
-      <div class="banner">Information only — Net Worth still counts investment accounts <b>at cost</b>. Prices: end-of-day close${PF.asof ? ' of <b>' + fmtD(PF.asof) + '</b>' : ''} (FCC Sector Radar). Holdings not in the radar universe (mutual funds, some ETFs) are shown at cost.</div>
+      <div class="banner">Information only — Net Worth still counts investment and crypto accounts <b>at cost</b>. Securities: end-of-day close${PF.asof ? ' of <b>' + fmtD(PF.asof) + '</b>' : ''} (FCC Sector Radar); holdings outside the radar universe (ETFs, SME, US stocks) show at cost. Crypto: live INR prices from CoinGecko.</div>
       <div class="tiles">
-        <div class="tile"><div class="t">Market value</div><div class="v">${inr(tVal)}</div></div>
-        <div class="tile"><div class="t">Cost</div><div class="v">${inr(tCost)}</div></div>
-        <div class="tile"><div class="t">Unrealised P&amp;L</div><div class="v ${cls(tPl)}">${signed(Math.round(tPl))} <span style="font-size:11px;">${pct(tPl, priced.reduce((t, r) => t + r.cost, 0))}</span></div></div>
-        <div class="tile"><div class="t">Day change</div><div class="v ${cls(tDay)}">${signed(Math.round(tDay))}</div></div>
+        <div class="tile"><div class="t">Total value</div><div class="v">${inr(gVal)}</div></div>
+        <div class="tile"><div class="t">Total cost</div><div class="v">${inr(gCost)}</div></div>
+        <div class="tile"><div class="t">Unrealised P&amp;L</div><div class="v ${cls(gPl)}">${signed(Math.round(gPl))}</div></div>
         <div class="tile"><div class="t">Realised P&amp;L</div><div class="v ${cls(PF.realised)}">${signed(Math.round(PF.realised))}</div></div>
       </div>
-      <div class="panel" style="overflow-x:auto; margin-top:14px;">
-        <table><thead><tr><th>Holding</th><th class="num">Qty</th><th class="num">Avg cost</th><th class="num">Close</th><th class="num">Value</th><th class="num">P&amp;L</th><th class="num">Day</th><th class="num">Weight</th></tr></thead><tbody>
-        ${R.map((r) => `<tr><td><b>${esc(r.sym)}</b><div class="dim" style="font-size:11px;">${esc(r.cat)}${r.first ? ' · since ' + fmtD(r.first) : ''}</div></td>
-          <td class="num">${r.qty.toLocaleString('en-IN', { maximumFractionDigits: 4 })}</td><td class="num">${inr(r.avg, 2)}</td>
-          <td class="num">${r.ltp != null ? inr(r.ltp, 2) : '<span class="dim">no price</span>'}</td><td class="num">${inr(r.value ?? r.cost)}</td>
-          <td class="num ${cls(r.pl ?? 0)}">${r.pl != null ? signed(Math.round(r.pl)) + '<div style="font-size:11px;">' + pct(r.pl, r.cost) + '</div>' : '<span class="dim">—</span>'}</td>
-          <td class="num ${cls(r.d1 ?? 0)}">${r.d1 != null ? (r.d1 > 0 ? '+' : '') + r.d1.toFixed(2) + '%' : '—'}</td>
-          <td class="num">${pct(r.value ?? r.cost, tVal)}</td></tr>`).join('')}
-        </tbody></table>
-      </div>
-      <div class="panel dim" style="font-size:12px;">Check: holdings cost <b>${inr(tCost)}</b> vs investment accounts at cost (${costAccs.map((a) => esc(a.name)).join(', ') || 'none'}) <b>${inr(costAccTotal)}</b> — difference ${signed(Math.round(costAccTotal - tCost))}. A difference is normal if those accounts also hold cash or crypto.</div>`;
+      ${sec ? sec.html : ''}${cry ? cry.html : ''}
+      <div class="panel dim" style="font-size:12px;">Check: holdings cost <b>${inr(gCost)}</b> vs accounts at cost (${costAccs.map((a) => esc(a.name)).join(', ') || 'none'}) <b>${inr(costAccTotal)}</b> — difference ${signed(Math.round(costAccTotal - gCost))}. A difference is normal if those accounts also hold cash.</div>`;
     $('pf-copy').onclick = async () => {
-      const lines = [`FCC portfolio (prices: close ${PF.asof || 'n/a'})`, 'Symbol | Category | Qty | Avg cost | Close | Value | P&L | Weight',
-        ...R.map((r) => [r.sym, r.cat, r.qty, r.avg.toFixed(2), r.ltp ?? 'n/a', Math.round(r.value ?? r.cost), r.pl != null ? Math.round(r.pl) : 'n/a', pct(r.value ?? r.cost, tVal)].join(' | ')),
-        `Total value ${Math.round(tVal)} | Cost ${Math.round(tCost)} | Unrealised ${Math.round(tPl)} | Realised ${Math.round(PF.realised)}`];
+      const line = (r) => [r.sym, r.cat, r.qty, r.avg.toFixed(2), r.ltp ?? 'n/a', Math.round(r.value ?? r.cost), r.pl != null ? Math.round(r.pl) : 'n/a', pfPct(r.value ?? r.cost, gVal)].join(' | ');
+      const lines = [`FCC portfolio (securities close ${PF.asof || 'n/a'}; crypto live INR)`, 'Symbol | Category | Qty | Avg cost | Price | Value | P&L | Weight of total',
+        ...PF.rows.map(line), `Total value ${Math.round(gVal)} | Cost ${Math.round(gCost)} | Unrealised ${Math.round(gPl)} | Realised ${Math.round(PF.realised)}`];
       try { await navigator.clipboard.writeText(lines.join('\n')); $('pf-copy').textContent = 'Copied ✓'; setTimeout(() => { $('pf-copy').textContent = 'Copy for Claude'; }, 1800); }
       catch { alert(lines.join('\n')); }
     };

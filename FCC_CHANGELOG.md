@@ -1,5 +1,13 @@
 # FCC CHANGELOG
 
+## 2026-12-18 — Portfolio: Crypto table
+- Portfolio now shows overall tiles (total value, cost, unrealised, realised) plus separate **Securities** and **Crypto** sections, each with its own tiles and table.
+- Crypto = investments with category `Crypto`; live INR prices and 24h change from CoinGecko (public, CORS-enabled, called from the browser; unknown symbols resolved via CoinGecko search). Information only — Net Worth unchanged.
+- `sw.js` cache → `fcc-shell-v6`.
+
+**Files modified:** index.html, sw.js, FCC_MASTER_SPEC.md, FCC_CHANGELOG.md
+**Database changes:** None
+
 ## 2026-12-18 — Portfolio screen + securities work moves to the Market Brief chat
 - **Rule amendment (owner):** anything securities-related (portfolio, holdings, F&O, market sections of the briefs) may be created, edited or deleted from the "Market Brief" chat. Other development stays in the FCC chat.
 - New **Portfolio** screen (8th tab; "Folio" on the phone bar): holdings from `investments` / `investment_lots` / `investment_sales`, priced at the Sector Radar end-of-day close; tiles for market value, cost, unrealised and realised P&L, day change; table with weights; cost check against at-cost investment accounts; "Copy for Claude" summary. **Information only — Net Worth unchanged.** Unpriced holdings (MFs, ETFs outside the radar) are shown at cost.
