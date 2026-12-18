@@ -7,6 +7,13 @@
 **Files modified:** FCC_MASTER_SPEC.md, FCC_CHANGELOG.md
 **Database changes:** None (existing card template and `cc_statements`)
 
+## 2026-12-18 — Card writer script + main-only rule
+- `scripts/fcc_card_ingest.py`: writes one audited card statement to `cc_statements` (same checks as Update → Credit cards: not future, not before books start, never over a newer statement, same date replaced, figures verified after write). Uses the Supabase secret key supplied by the environment's network proxy; no key or figures in the repo.
+- Owner rule: all edits go straight to `main` (FCC_AI_INSTRUCTIONS.md → BRANCHES).
+
+**Files modified:** scripts/fcc_card_ingest.py, FCC_AI_INSTRUCTIONS.md, FCC_CHANGELOG.md
+**Database changes:** None
+
 ## 2026-12-18 — Portfolio: Crypto table
 - Portfolio now shows overall tiles (total value, cost, unrealised, realised) plus separate **Securities** and **Crypto** sections, each with its own tiles and table.
 - Crypto = investments with category `Crypto`; live INR prices and 24h change from CoinGecko (public, CORS-enabled, called from the browser; unknown symbols resolved via CoinGecko search). Information only — Net Worth unchanged.
