@@ -113,6 +113,10 @@ Check:
 * Security-definer functions
 * API-accessible operations
 
+## BRANCHES (owner rule, 2026-12-18)
+
+Every edit is committed and pushed directly to `main`. No feature branches, no `claude/...` branches, no pull requests — unless the owner asks for one in the chat.
+
 ## CHANGE DISCIPLINE
 
 If a requested change affects financial architecture, stop before implementation and explain the design.
