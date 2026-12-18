@@ -1,4 +1,69 @@
 {
   "note": "Illustrative defined-risk F&O setups from FCC briefs, tracked for review. Analysis, not recommendations.",
-  "setups": []
+  "setups": [
+    {
+      "id": "2026-12-18-pm-1",
+      "date": "2026-12-18",
+      "session": "pm",
+      "underlying": "NIFTY",
+      "structure": "Bull call spread (22 Dec weekly)",
+      "legs": [
+        {
+          "side": "buy",
+          "type": "CE",
+          "strike": 25800,
+          "expiry": "2026-12-22",
+          "lot_size": 65,
+          "premium": 93.05
+        },
+        {
+          "side": "sell",
+          "type": "CE",
+          "strike": 26000,
+          "expiry": "2026-12-22",
+          "lot_size": 65,
+          "premium": 29.65
+        }
+      ],
+      "entry_reference": "Net debit 63.40 pts (18 Dec close LTPs, Quantsapp); only if Nifty holds 25,700 in the first 30 min on 21 Dec",
+      "max_loss_rs": 4121.0,
+      "max_gain_rs": 8879.0,
+      "breakeven": 25863.4,
+      "invalidation": "Nifty spot below 25,650 on a 15-min close",
+      "status": "open",
+      "result": null
+    },
+    {
+      "id": "2026-12-18-pm-2",
+      "date": "2026-12-18",
+      "session": "pm",
+      "underlying": "NIFTY",
+      "structure": "Bear put spread (22 Dec weekly)",
+      "legs": [
+        {
+          "side": "buy",
+          "type": "PE",
+          "strike": 25700,
+          "expiry": "2026-12-22",
+          "lot_size": 65,
+          "premium": 75.1
+        },
+        {
+          "side": "sell",
+          "type": "PE",
+          "strike": 25500,
+          "expiry": "2026-12-22",
+          "lot_size": 65,
+          "premium": 25.35
+        }
+      ],
+      "entry_reference": "Net debit 49.75 pts (18 Dec close LTPs, Quantsapp); only on a break below 25,650 on 21 Dec",
+      "max_loss_rs": 3233.75,
+      "max_gain_rs": 9766.25,
+      "breakeven": 25650.25,
+      "invalidation": "Nifty spot back above 25,800 on a 15-min close",
+      "status": "open",
+      "result": null
+    }
+  ]
 }
