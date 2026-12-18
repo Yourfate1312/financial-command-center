@@ -2,6 +2,54 @@
   "note": "Provisional FII/FPI and DII net cash-market activity, NSE CM segment, in Rs crore. Excludes derivatives. Updated by the FCC brief tasks.",
   "sessions": [
     {
+      "date": "2026-12-01",
+      "fii": 604,
+      "dii": -119,
+      "source": "NSE provisional via Quantsapp (backfilled 2026-12-18)"
+    },
+    {
+      "date": "2026-12-02",
+      "fii": 1288,
+      "dii": 2268,
+      "source": "NSE provisional via Quantsapp (backfilled 2026-12-18)"
+    },
+    {
+      "date": "2026-12-03",
+      "fii": -1096,
+      "dii": 18,
+      "source": "NSE provisional via Quantsapp (backfilled 2026-12-18)"
+    },
+    {
+      "date": "2026-12-04",
+      "fii": -456,
+      "dii": 743,
+      "source": "NSE provisional via Quantsapp (backfilled 2026-12-18)"
+    },
+    {
+      "date": "2026-12-07",
+      "fii": 684,
+      "dii": 3345,
+      "source": "NSE provisional via Quantsapp (backfilled 2026-12-18)"
+    },
+    {
+      "date": "2026-12-08",
+      "fii": -10230,
+      "dii": 14879,
+      "source": "NSE provisional via Quantsapp (backfilled 2026-12-18)"
+    },
+    {
+      "date": "2026-12-09",
+      "fii": 3412,
+      "dii": -654,
+      "source": "NSE provisional via Quantsapp (backfilled 2026-12-18)"
+    },
+    {
+      "date": "2026-12-10",
+      "fii": 4986,
+      "dii": 3944,
+      "source": "NSE provisional via Quantsapp (backfilled 2026-12-18)"
+    },
+    {
       "date": "2026-12-11",
       "fii": -444.45,
       "dii": 1272.32,
@@ -30,6 +78,12 @@
       "fii": 1473.0,
       "dii": 1351.0,
       "source": "NSE provisional via Quantsapp (FII bought 14,221 / sold 12,748; DII bought 15,790 / sold 14,440); second source not found"
+    },
+    {
+      "date": "2026-12-18",
+      "fii": 4126,
+      "dii": -151,
+      "source": "NSE provisional via Quantsapp (gross FII buy 34,773 / sell 30,647; DII buy 22,763 / sell 22,914)"
     }
   ]
 }
