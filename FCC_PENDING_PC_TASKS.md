@@ -2,6 +2,8 @@
 
 Do these from the personal PC only, in this order. Tick each one off here (or tell Claude) when done.
 
+**Standing rule (owner, 18 Dec):** every SQL run (migrations, imports, data fixes) is deferred to the home PC and listed here; none is run from office or from chat.
+
 | # | Task | Where | Status |
 |---|------|-------|--------|
 | 1 | Check Migration 029 is in: run `select column_name from information_schema.columns where table_name='profiles' and column_name='books_start';` — 1 row = done; 0 rows = run `migrations/029_books_start.sql` | Supabase → SQL Editor | ☑ done (user, 14 Dec) |
@@ -16,11 +18,11 @@ Do these from the personal PC only, in this order. Tick each one off here (or te
 | 10 | ~~Turn off the old repo's website~~ — not needed: the old site now redirects to FCC → Sectors (done by Claude, 14 Dec) | — | ☑ |
 | 11 | Only if you used one-click ↻ Refresh on the radar: new fine-grained token for `financial-command-center` with Actions: Read and write, saved in the radar's Refresh dialog | GitHub → Settings → Developer settings → Fine-grained tokens | ☑ done (user, 14 Dec) |
 | 12 | Paste the "Sector Radar-J has moved" prompt (in the FCC chat, 11 Dec) into the sector lens chat | Claude app → sector lens chat (phone is fine) | ☑ done (user, 14 Dec) |
-| 13 | Do task 5 (Opening) first, then run the **portfolio import SQL** — copy it from the Market Brief chat (18 Dec; holdings are private, so the script is NOT in this repo). Check query should show 21 rows | Supabase → SQL Editor | ☐ |
-| 14 | Confirm the two NSE symbols assumed in the import (Karamtara Engineering, Tempsens Instruments) in the broker app; tell the Market Brief chat if either differs | Broker app | ☐ |
+| 13 | Do task 5 (Opening) first, then run the **portfolio import SQL** — copy it from the Market Brief chat (18 Dec; holdings are private, so the script is NOT in this repo). Check query should show 22 rows (NVDA cost updated 18 Dec — copy the latest version) | Supabase → SQL Editor | ☐ |
+| 14 | Confirm the two NSE symbols assumed in the import (Karamtara Engineering, Tempsens Instruments) in the broker app; tell the Market Brief chat if either differs | Broker app | ☑ done (both symbols resolve on NSE, 18 Dec) |
 | 15 | Hard refresh FCC (Ctrl+Shift+R) and open **Portfolio**; check values look right | Browser | ☐ |
 
-**Still open (18 Dec):** 5 opening balances, 7 phone icon, 13–15 portfolio import.
+**Still open (18 Dec):** 5 opening balances, 7 phone icon, 13 and 15 portfolio import (SQL deferred to home).
 
 Future migrations will be added to this list instead of being run immediately.
 
