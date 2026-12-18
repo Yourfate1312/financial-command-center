@@ -1,5 +1,14 @@
 # FCC CHANGELOG
 
+## 2026-12-18 — Portfolio screen + securities work moves to the Market Brief chat
+- **Rule amendment (owner):** anything securities-related (portfolio, holdings, F&O, market sections of the briefs) may be created, edited or deleted from the "Market Brief" chat. Other development stays in the FCC chat.
+- New **Portfolio** screen (8th tab; "Folio" on the phone bar): holdings from `investments` / `investment_lots` / `investment_sales`, priced at the Sector Radar end-of-day close; tiles for market value, cost, unrealised and realised P&L, day change; table with weights; cost check against at-cost investment accounts; "Copy for Claude" summary. **Information only — Net Worth unchanged.** Unpriced holdings (MFs, ETFs outside the radar) are shown at cost.
+- Briefs: morning brief now 13 sections and evening 14, adding an **F&O dashboard** (OI walls, PCR, max pain, FII index-futures positioning, ban list, buildup, VIX-implied move) and **defined-risk F&O setups** (≈₹10k max loss each; evening reviews open setups). New public logs `briefs/fii_dii.json` (FII/DII running tally) and `briefs/fo_setups.json` (setup tracking). Earlier this week (16 Dec) the briefs adopted the Daily Market Brief sourcing rules (two sources, footnotes, Biggest Movers, IPO Watch).
+- `sw.js` cache bumped to `fcc-shell-v5`.
+
+**Files modified:** index.html, sw.js, FCC_MASTER_SPEC.md, FCC_CHANGELOG.md
+**Database changes:** None (uses existing tables; RLS unchanged)
+
 ## 2026-12-14 — Sports briefing + chats split by purpose
 - Brief tab now has a **Market | Sports** switch (remembers the last choice). Sports reports live in `sports/YYYY-MM-DD.md` + `sports/index.json`; paragraphs keep single line breaks so LEAGUE / MATCH / WHEN / ODDS lines stay separate.
 - New **"Sports Briefing"** chat (Claude app) holds the owner's sports-report instructions: typing **R** there generates a fresh report (today + next 2 days + following night, IST) and publishes it to FCC; a daily task runs it at 08:10 IST.
