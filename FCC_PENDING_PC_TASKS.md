@@ -16,8 +16,11 @@ Do these from the personal PC only, in this order. Tick each one off here (or te
 | 10 | ~~Turn off the old repo's website~~ — not needed: the old site now redirects to FCC → Sectors (done by Claude, 14 Dec) | — | ☑ |
 | 11 | Only if you used one-click ↻ Refresh on the radar: new fine-grained token for `financial-command-center` with Actions: Read and write, saved in the radar's Refresh dialog | GitHub → Settings → Developer settings → Fine-grained tokens | ☑ done (user, 14 Dec) |
 | 12 | Paste the "Sector Radar-J has moved" prompt (in the FCC chat, 11 Dec) into the sector lens chat | Claude app → sector lens chat (phone is fine) | ☑ done (user, 14 Dec) |
+| 13 | Do task 5 (Opening) first, then run the **portfolio import SQL** — copy it from the Market Brief chat (18 Dec; holdings are private, so the script is NOT in this repo). Check query should show 21 rows | Supabase → SQL Editor | ☐ |
+| 14 | Confirm the two NSE symbols assumed in the import (Karamtara Engineering, Tempsens Instruments) in the broker app; tell the Market Brief chat if either differs | Broker app | ☐ |
+| 15 | Hard refresh FCC (Ctrl+Shift+R) and open **Portfolio**; check values look right | Browser | ☐ |
 
-**Still open (14 Dec):** 5 opening balances, 7 phone icon.
+**Still open (18 Dec):** 5 opening balances, 7 phone icon, 13–15 portfolio import.
 
 Future migrations will be added to this list instead of being run immediately.
 
