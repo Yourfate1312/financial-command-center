@@ -62,7 +62,7 @@ body[data-view] .dash{display:none}body:not([data-view]) .view{display:none}body
 </style>
 <header class="bar"><div class="wrap">
   <a class="brand" href="#top"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="2" opacity=".35"/><circle cx="16" cy="16" r="8" fill="none" stroke="currentColor" stroke-width="2" opacity=".6"/><path d="M16 16 L27 8" stroke="var(--acc)" stroke-width="2.5" stroke-linecap="round"/><circle cx="23" cy="11" r="2.6" fill="var(--L)"/></svg>Crypto Radar</a>
-  <nav class="nav"><a href="#rrg">RRG</a><a href="#board">Leaderboard</a><a href="#timeline" data-v>Timeline</a><a href="#stocks" data-v>Top Coins</a><a href="#watch">Watchlist</a><a href="#method">Method</a></nav>
+  <nav class="nav"><a href="#pulse">Pulse</a><a href="#rrg">RRG</a><a href="#board">Leaderboard</a><a href="#timeline" data-v>Timeline</a><a href="#stocks" data-v>Top Coins</a><a href="#watch">Watchlist</a><a href="#method">Method</a></nav>
   <button class="rbtn" id="rbtn" aria-haspopup="dialog" title="Refresh crypto data">↻ <span id="rasof">Refresh</span></button>
   <div class="srch"><input id="q" type="search" placeholder="Search sector or coin  ( / )" aria-label="Search sectors or coins" autocomplete="off"><div class="sres" id="sres" role="listbox"></div></div>
 </div></header>
@@ -110,6 +110,20 @@ input[type=range]{width:100%;accent-color:var(--acc);height:30px}
 @media(max-width:600px){.hero.band{padding-inline:8px}.rrgbox{padding:8px 6px;border-radius:12px}}
 @media(max-width:900px){.herotop{grid-template-columns:minmax(0,1fr)}.herotop .kpis{grid-template-columns:1fr 1fr}.fig{height:520px}}
 </style>
+<style>
+.pulse .pgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+.pulse .kpi strong{font-size:22px}.pulse .kpi .sp{margin-top:6px}
+.pulse .read{margin:14px 0 0;padding:12px 14px;border-left:3px solid var(--acc);background:var(--panel);border-radius:8px;font-size:14px}
+.pulse .read li{margin:3px 0}.pulse .src{font-size:12px;color:var(--mute);margin-top:8px}
+@media(max-width:900px){.pulse .pgrid{grid-template-columns:1fr 1fr}}
+</style>
+<section class="dash band pulse" id="pulse"><div class="wrap">
+  <div class="kick">Market pulse · live</div>
+  <h2 style="margin:4px 0 0">Crypto market, sentiment, liquidity and leverage</h2>
+  <div class="pgrid" id="pgrid"><div class="kpi"><small>Loading live data…</small></div></div>
+  <div class="read" id="pread" hidden></div>
+  <p class="src" id="psrc"></p>
+</div></section>
 <section class="dash band hero" id="rrg"><div class="wrap">
   <div class="herotop">
     <div><div class="kick" id="kick">Crypto sector rotation vs the crypto market</div>
@@ -282,7 +296,7 @@ footer{padding:22px max(4vw,16px);font-size:12.5px;color:var(--mute);border-top:
   <div class="filters"><select id="stsec" aria-label="Sector"><option value="">All sectors</option></select><select id="stq" aria-label="Sector quadrant"><option value="">Any sector quadrant</option><option value="L">In Leading sectors</option><option value="I">In Improving sectors</option><option value="W">In Weakening sectors</option><option value="G">In Lagging sectors</option></select><select id="stsz" aria-label="Size"><option value="">All sizes</option><option value="L">Large cap (top 20)</option><option value="M">Mid cap (21–100)</option><option value="S">Small cap (101–250)</option><option value="X">Micro cap (251+)</option></select><input id="stf" type="search" placeholder="Filter stock" aria-label="Filter stock"><span class="mute" id="stn" style="font-size:13px"></span></div>
   <div class="scroll" style="margin-top:12px;border:1px solid var(--line);border-radius:12px"><table id="sttbl"><thead></thead><tbody></tbody></table></div>
   <button class="more" id="stmore" hidden>Show all</button>
-  <p class="note">Sector = the coin's basket. "RS 1M" = coin's 1-month return minus the crypto market's. Not a buy list: it screens price strength only, with no fundamentals, tokenomics or unlock schedules.</p>
+  <p class="note">Sector = the coin's basket. "RS 1M" = coin's 1-month return minus the crypto market's. "vs ATH" = distance from the all-time high (CoinGecko). "Vol ×" = last day's traded value ÷ its 30-day average; 2× or more flags unusual activity. Not a buy list: it screens price strength only, with no fundamentals, tokenomics or unlock schedules.</p>
 </div></section>
 <div class="modal" id="rmodal" role="dialog" aria-modal="true" aria-labelledby="rtitle"><div class="mbox">
   <h3 id="rtitle">Refresh market data</h3>
@@ -326,7 +340,7 @@ const dfmt=s=>{const [y,m,d]=s.split('-').map(Number);const t=new Date(y,m-1,d);
 const sfmt=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'2-digit'})};
 
 function strip(){const o=Object.entries(D.idx).filter(([k])=>k!=='Crypto Market');o.push(['Crypto Market',D.idx['Crypto Market']]);
- $('#strip').innerHTML=o.map(([k,v])=>`<div class="tk"><b>${esc(k)}</b><span>${k==='ETH/BTC'?v[0].toFixed(5):k==='BTC dominance'?v[0].toFixed(2)+'%':px(v[0])}</span><i class="${k==='BTC dominance'?'':cls(v[1])}">${k==='BTC dominance'?(v[1]>0?'+':'')+v[1].toFixed(2)+' pts':fmt(v[1],2)}</i>${spark(v[2],140,22)}</div>`).join('')
+ $('#strip').innerHTML=o.map(([k,v])=>`<div class="tk"><b>${esc(k==='BTC dominance'?'BTC share (tracked coins)':k)}</b><span>${k==='ETH/BTC'?v[0].toFixed(5):k==='BTC dominance'?v[0].toFixed(2)+'%':px(v[0])}</span><i class="${k==='BTC dominance'?'':cls(v[1])}">${k==='BTC dominance'?(v[1]>0?'+':'')+v[1].toFixed(2)+' pts':fmt(v[1],2)}</i>${spark(v[2],140,22)}</div>`).join('')
  +`<div class="tk"><b>Coin A/D</b><span>${D.adv} / ${D.dec}</span><i class="${cls(D.adv-D.dec)}">${Math.round(100*D.adv/(D.adv+D.dec))}% up</i></div>`}
 
 function hero(){const ranked=[...S].sort((a,b)=>b.score-a.score);const top=ranked.slice(0,2),bot=ranked.slice(-2).reverse();
@@ -339,7 +353,7 @@ function hero(){const ranked=[...S].sort((a,b)=>b.score-a.score);const top=ranke
  $('#kpis').innerHTML=`<div class="kpi"><small>Coin A/D (last daily close)</small><strong>${D.adv}/${D.dec}</strong><em>${Math.round(100*D.adv/(D.adv+D.dec))}% of movers up</em></div>
  <div class="kpi"><small>Above 50-DMA</small><strong>${Math.round(100*D.ab50/D.n)}%</strong><em>${D.ab50} of ${D.n} coins</em></div>
  <div class="kpi"><small>Sector breadth</small><strong>${lb}/${S.length}</strong><em>momentum above 100</em></div>
- <div class="kpi"><small>BTC dominance</small><strong>${num(vix[0],1)}%</strong><em>${vix[1]>0?'+':''}${vix[1].toFixed(2)} pts on the day · total ${crf(D.mcapAll)}</em></div>
+ <div class="kpi"><small>BTC share of tracked coins</small><strong>${num(vix[0],1)}%</strong><em>${vix[1]>0?'+':''}${vix[1].toFixed(2)} pts on the day · total ${crf(D.mcapAll)}</em></div>
  <div class="qcount">${'LIWG'.split('').map(q=>`<button data-q="${q}" aria-pressed="${!!qOn[q]}" title="Show or hide ${QN[q]} on the chart"><b style="color:${QC[q]}">${cnt[q]}</b><span><span class="dot" style="background:${QC[q]}"></span>${QN[q]}</span></button>`).join('')}</div>`;
  document.querySelectorAll('.qcount button').forEach(b=>b.onclick=()=>{const q=b.dataset.q;qOn[q]=qOn[q]?0:1;b.setAttribute('aria-pressed',!!qOn[q]);draw()});
 }
@@ -519,7 +533,7 @@ function timeline(){const k=$('#tls').value;const rows=S.map(s=>{const sc=s.t.ma
 $('#tls').onchange=timeline;
 
 let stPreset=store.get('crj-stp','brk'),stSort='m1',stDir=-1,stAll=false,home={};
-const PRE={brk:['Breakout candidates',v=>v.hi>=-5&&v.a50&&v.a200&&(v.q==='L'||v.q==='I')&&v.m1>0,'m1'],gain:['1M gainers',v=>v.m1>0,'m1'],lose:['1M losers',v=>v.m1!=null&&v.m1<0,'m1',1],high:['Near 52W high',v=>v.hi!=null&&v.hi>=-3,'hi'],trend:['Above 50 & 200 DMA',v=>v.a50&&v.a200,'rs'],all:['All stocks',v=>true,'m1']};
+const PRE={brk:['Breakout candidates',v=>v.hi>=-5&&v.a50&&v.a200&&(v.q==='L'||v.q==='I')&&v.m1>0,'m1'],gain:['1M gainers',v=>v.m1>0,'m1'],lose:['1M losers',v=>v.m1!=null&&v.m1<0,'m1',1],high:['Near 52W high',v=>v.hi!=null&&v.hi>=-3,'hi'],trend:['Above 50 & 200 DMA',v=>v.a50&&v.a200,'rs'],vol:['Volume spike (≥2×)',v=>v.vx!=null&&v.vx>=2,'vx'],ath:['Deep below ATH (−80%+)',v=>v.ath!=null&&v.ath<=-80,'ath',1],all:['All coins',v=>true,'m1']};
 function stocksInit(){Object.keys(D.sectors).forEach(k=>D.sectors[k].mem.forEach(m=>{if(!home[m])home[m]=k}));
  $('#stsec').innerHTML+=Object.keys(D.sectors).sort().map(k=>`<option>${esc(k)}</option>`).join('');
  $('#stchips').innerHTML=Object.entries(PRE).map(([k,v])=>`<button data-p="${k}" aria-pressed="${k===stPreset}">${v[0]}</button>`).join('');
@@ -529,16 +543,16 @@ function stocksInit(){Object.keys(D.sectors).forEach(k=>D.sectors[k].mem.forEach
  window.__rk={};Object.entries(D.stocks).sort((a,b)=>(b[1][10]||0)-(a[1][10]||0)).forEach(([k],i)=>window.__rk[k]=i+1);
  const n5=D.idx['Crypto Market'][2];window.__n5m1=100*(n5[n5.length-1]/n5[0]-1);
  $('#stsub').textContent=`Screens all ${D.n} liquid coins on price strength. Breakout candidates: within 5% of the 52-week high, above both 50- and 200-DMA, positive 1M return, in a Leading or Improving sector.`;}
-const SC=[['sym','Coin','l'],['sec','Sector','l'],['p','Price $'],['mcap','Mcap'],['d1','1D'],['w1','1W'],['m1','1M'],['rs','RS 1M'],['m3','3M'],['y1','1Y'],['hi','vs 52W high'],['dma','50 / 200 DMA'],['star','★']];
+const SC=[['sym','Coin','l'],['sec','Sector','l'],['p','Price $'],['mcap','Mcap'],['d1','1D'],['w1','1W'],['m1','1M'],['rs','RS 1M'],['m3','3M'],['y1','1Y'],['hi','vs 52W high'],['ath','vs ATH'],['dma','50 / 200 DMA'],['vx','Vol ×'],['star','★']];
 function stocks(){const sz=$('#stsz').value,sec=$('#stsec').value,q=$('#stq').value,f=$('#stf').value.trim().toLowerCase();const P=PRE[stPreset];
- let rows=Object.entries(D.stocks).map(([sym,v])=>{const k=home[sym];return{sym,n:v[0],p:v[1],d1:v[2],w1:v[3],m1:v[4],m3:v[5],y1:v[6],a50:v[7],a200:v[8],hi:v[9],sec:k,q:D.sectors[k].q,rs:v[4]==null?null:+(v[4]-window.__n5m1).toFixed(2),dma:v[7]+v[8],mcap:v[10],rk:window.__rk[sym]}});
+ let rows=Object.entries(D.stocks).map(([sym,v])=>{const k=home[sym];return{sym,n:v[0],p:v[1],d1:v[2],w1:v[3],m1:v[4],m3:v[5],y1:v[6],a50:v[7],a200:v[8],hi:v[9],ath:v[12],vx:v[13],sec:k,q:D.sectors[k].q,rs:v[4]==null?null:+(v[4]-window.__n5m1).toFixed(2),dma:v[7]+v[8],mcap:v[10],rk:window.__rk[sym]}});
  rows=rows.filter(P[1]).filter(v=>(!sz||(sz==='L'?v.rk<=20:sz==='M'?v.rk>20&&v.rk<=100:sz==='S'?v.rk>100&&v.rk<=250:v.rk>250))&&(!sec||D.sectors[sec].mem.includes(v.sym))&&(!q||v.q===q)&&(!f||v.sym.toLowerCase().includes(f)||v.n.toLowerCase().includes(f)));
  rows.sort((a,b)=>{const x=a[stSort],y=b[stSort];if(x==null)return 1;if(y==null)return-1;return(typeof x==='string'?x.localeCompare(y):x-y)*stDir});
- $('#stn').textContent=`${rows.length} stock${rows.length===1?'':'s'}`;
+ $('#stn').textContent=`${rows.length} coin${rows.length===1?'':'s'}`;
  const th=$('#sttbl thead');th.innerHTML='<tr><th>#</th>'+SC.map(([k,l,c])=>`<th class="${c||''}" data-k="${k}" ${stSort===k?`aria-sort="${stDir>0?'ascending':'descending'}"`:''}>${l}</th>`).join('')+'</tr>';
  th.querySelectorAll('th[data-k]').forEach(t=>t.onclick=()=>{const k=t.dataset.k;if(k==='star')return;if(stSort===k)stDir*=-1;else{stSort=k;stDir=['sym','sec'].includes(k)?1:-1}stocks()});
  const show=stAll?rows:rows.slice(0,60);$('#stmore').hidden=stAll||rows.length<=60;$('#stmore').textContent=`Show all ${rows.length}`;
- $('#sttbl tbody').innerHTML=show.length?show.map((v,i)=>`<tr><td class="mute">${i+1}</td><td class="l"><button class="sb" data-k="${esc(v.sec)}">${esc(v.sym)}</button><span class="sm">${esc(v.n)}</span></td><td class="l">${esc(v.sec)} <span class="pill" style="background:${QC[v.q]}">${QN[v.q]}</span></td><td>${px(v.p)}</td><td>${crf(v.mcap)}</td>${['d1','w1','m1','rs','m3','y1','hi'].map(k=>`<td class="${cls(v[k])}">${fmt(v[k])}</td>`).join('')}<td>${v.a50?'<span class="up">▲</span>':'<span class="dn">▼</span>'} / ${v.a200?'<span class="up">▲</span>':'<span class="dn">▼</span>'}</td><td><button class="star" data-t="${esc(v.sym)}" aria-pressed="${watchT.has(v.sym)}" aria-label="Watch ${esc(v.sym)}">★</button></td></tr>`).join(''):`<tr><td colspan="14" class="l mute" style="padding:18px">No stocks match. Try another preset or clear the filters.</td></tr>`;
+ $('#sttbl tbody').innerHTML=show.length?show.map((v,i)=>`<tr><td class="mute">${i+1}</td><td class="l"><button class="sb" data-k="${esc(v.sec)}">${esc(v.sym)}</button><span class="sm">${esc(v.n)}</span></td><td class="l">${esc(v.sec)} <span class="pill" style="background:${QC[v.q]}">${QN[v.q]}</span></td><td>${px(v.p)}</td><td>${crf(v.mcap)}</td>${['d1','w1','m1','rs','m3','y1','hi','ath'].map(k=>`<td class="${cls(v[k])}">${fmt(v[k])}</td>`).join('')}<td>${v.a50?'<span class="up">▲</span>':'<span class="dn">▼</span>'} / ${v.a200?'<span class="up">▲</span>':'<span class="dn">▼</span>'}</td><td class="${v.vx>=2?'up':''}">${v.vx==null?'–':v.vx.toFixed(1)+'×'}</td><td><button class="star" data-t="${esc(v.sym)}" aria-pressed="${watchT.has(v.sym)}" aria-label="Watch ${esc(v.sym)}">★</button></td></tr>`).join(''):`<tr><td colspan="14" class="l mute" style="padding:18px">No stocks match. Try another preset or clear the filters.</td></tr>`;
  $('#sttbl tbody').querySelectorAll('.sb').forEach(b=>b.onclick=()=>openSector(b.dataset.k));
  $('#sttbl tbody').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{toggleT(b.dataset.t);b.setAttribute('aria-pressed',watchT.has(b.dataset.t))});}
 
@@ -583,10 +597,57 @@ async function rRun(){const b=$('#rgo');b.disabled=true;b.textContent='Starting�
   }catch(e){}},8000);
  }catch(e){rSay('Could not reach GitHub ('+e.message+'). Try the GitHub link instead.');b.disabled=false;b.textContent='↻ Refresh now'}}
 
+
+// ---------- Market pulse: live from free public APIs (CORS), falling back to the daily copy in data.json ----------
+async function pulse(){
+ const P=D.pulse||{}, live={}, J=async u=>{const r=await fetch(u);if(!r.ok)throw new Error(r.status);return r.json()};
+ const okx=async q=>{const j=await J('https://www.okx.com/api/v5/'+q);if(j.code!=='0')throw new Error(j.msg);return j.data};
+ const tasks={
+  global:async()=>{const g=(await J('https://api.coingecko.com/api/v3/global')).data;return{mcap:g.total_market_cap.usd,vol:g.total_volume.usd,chg24:g.market_cap_change_percentage_24h_usd,btcDom:g.market_cap_percentage.btc,ethDom:g.market_cap_percentage.eth}},
+  fng:async()=>(await J('https://api.alternative.me/fng/?limit=31')).data.map(x=>[+x.value,x.value_classification,+x.timestamp]),
+  stables:async()=>(await J('https://stablecoins.llama.fi/stablecoincharts/all')).slice(-91).map(x=>[+x.date,Math.round((x.totalCirculatingUSD&&x.totalCirculatingUSD.peggedUSD)||0)]),
+  BTCfund:async()=>(await okx('public/funding-rate-history?instId=BTC-USDT-SWAP&limit=90')).map(r=>[+r.fundingTime,+r.realizedRate]),
+  ETHfund:async()=>(await okx('public/funding-rate-history?instId=ETH-USDT-SWAP&limit=90')).map(r=>[+r.fundingTime,+r.realizedRate]),
+  BTCnow:async()=>(await okx('public/funding-rate?instId=BTC-USDT-SWAP'))[0],
+  ETHnow:async()=>(await okx('public/funding-rate?instId=ETH-USDT-SWAP'))[0],
+  BTCoiNow:async()=>(await okx('public/open-interest?instType=SWAP&instId=BTC-USDT-SWAP'))[0],
+  ETHoiNow:async()=>(await okx('public/open-interest?instType=SWAP&instId=ETH-USDT-SWAP'))[0]};
+ await Promise.all(Object.entries(tasks).map(([k,f])=>f().then(v=>live[k]=v).catch(()=>{})));
+ const g=live.global||P.global, fng=live.fng||P.fng, st=live.stables||P.stables, isLive=k=>live[k]!=null;
+ const usd=v=>v==null?'–':v>=1e12?'$'+(v/1e12).toFixed(2)+'T':v>=1e9?'$'+(v/1e9).toFixed(1)+'B':'$'+(v/1e6).toFixed(0)+'M';
+ const pc=(a,b)=>a!=null&&b?100*(a/b-1):null, f2=v=>v==null?'–':(v>0?'+':'')+v.toFixed(2)+'%';
+ const tiles=[], read=[];
+ if(g){tiles.push(`<div class="kpi"><small>Total crypto market cap</small><strong>${usd(g.mcap)}</strong><em><span class="${cls(g.chg24)}">${f2(g.chg24)}</span> 24h · volume ${usd(g.vol)}</em></div>`);
+  tiles.push(`<div class="kpi"><small>Dominance (whole market, incl. stablecoins)</small><strong>BTC ${g.btcDom.toFixed(1)}%</strong><em>ETH ${g.ethDom.toFixed(1)}% · alts ${(100-g.btcDom-g.ethDom).toFixed(1)}%</em></div>`);}
+ if(fng&&fng.length){const n=fng[0],w=fng[7],m=fng[30],col=n[0]<=25?'var(--dn)':n[0]>=75?'var(--up)':'var(--ink)';
+  tiles.push(`<div class="kpi"><small>Fear &amp; Greed index</small><strong style="color:${col}">${n[0]} <span style="font-size:14px">${esc(n[1])}</span></strong><em>week ago ${w?w[0]:'–'} · month ago ${m?m[0]:'–'}</em><div class="sp">${spark(fng.map(x=>x[0]).reverse(),200,26)}</div></div>`);
+  if(n[0]<=20)read.push(`<b>Extreme fear (${n[0]})</b>: sentiment is washed out. Historically a better zone for staggered buying than for chasing, but fear can persist for weeks.`);
+  else if(n[0]>=80)read.push(`<b>Extreme greed (${n[0]})</b>: crowded optimism. Tighten stops and avoid adding leverage.`);}
+ if(st&&st.length>31){const L=st[st.length-1][1],w7=pc(L,st[st.length-8][1]),m30=pc(L,st[st.length-31][1]);
+  tiles.push(`<div class="kpi"><small>Stablecoin supply (dry powder)</small><strong>${usd(L)}</strong><em>7d <span class="${cls(w7)}">${f2(w7)}</span> · 30d <span class="${cls(m30)}">${f2(m30)}</span></em><div class="sp">${spark(st.map(x=>x[1]),200,26)}</div></div>`);
+  read.push(m30>1?`<b>Stablecoin supply up ${m30.toFixed(1)}% in 30 days</b>: fresh dollars are entering crypto, which tends to support prices with a lag.`:m30<-1?`<b>Stablecoin supply down ${Math.abs(m30).toFixed(1)}% in 30 days</b>: money is leaving crypto; rallies have less fuel.`:`<b>Stablecoin supply flat over 30 days</b>: no big inflow or outflow of fresh dollars.`);}
+ for(const c of ['BTC','ETH']){const h=live[c+'fund']||P[c+'fund'],now=live[c+'now'];
+  if(h&&h.length){const cur=now?+now.fundingRate:h[0][1],avg=h.reduce((p,x)=>p+x[1],0)/h.length,ann=cur*3*365*100;
+   tiles.push(`<div class="kpi"><small>${c} perp funding (OKX, per 8h)</small><strong class="${cls(cur)}">${(cur*100).toFixed(4)}%</strong><em>≈ ${ann.toFixed(1)}% a year · 30-day avg ${(avg*100).toFixed(4)}%</em><div class="sp">${spark(h.map(x=>x[1]).reverse(),200,26)}</div></div>`);
+   if(c==='BTC'){if(ann>30)read.push(`<b>BTC funding ≈ ${ann.toFixed(0)}% a year</b>: longs are paying heavily — crowded positioning, prone to long squeezes.`);
+    else if(cur<0)read.push(`<b>BTC funding negative</b>: shorts are paying longs — bearish crowding, which can fuel a short squeeze.`);
+    else read.push(`<b>BTC funding ≈ ${ann.toFixed(1)}% a year</b>: leverage is neutral to mild; no crowding signal.`);}}
+  const oiH=P[c+'oi'],oiN=live[c+'oiNow'],ls=P[c+'ls'];
+  if(oiN||oiH){const cur=oiN?+oiN.oiUsd:null,h=oiH||[],d1=h.length>1?pc(h[0][1],h[1][1]):null,d7=h.length>7?pc(h[0][1],h[7][1]):null;
+   tiles.push(`<div class="kpi"><small>${c} open interest (OKX perps)</small><strong>${usd(cur??(h[0]&&h[0][1]))}</strong><em>1d <span class="${cls(d1)}">${f2(d1)}</span> · 7d <span class="${cls(d7)}">${f2(d7)}</span>${ls&&ls.length?` · L/S accounts ${ls[0][1].toFixed(2)}`:''}</em>${h.length>2?`<div class="sp">${spark(h.map(x=>x[1]).reverse(),200,26)}</div>`:''}</div>`);
+   if(c==='BTC'&&d7!=null){const p7=D.stocks.BTC?D.stocks.BTC[3]:null;
+    if(d7>5&&p7!=null&&p7<0)read.push(`<b>BTC open interest up ${d7.toFixed(1)}% in a week while price fell ${Math.abs(p7).toFixed(1)}%</b>: new shorts are building.`);
+    else if(d7<-10)read.push(`<b>BTC open interest down ${Math.abs(d7).toFixed(1)}% in a week</b>: leverage is being flushed out.`);}
+   if(c==='BTC'&&ls&&ls.length&&ls[0][1]>2.5)read.push(`<b>OKX BTC long/short account ratio ${ls[0][1].toFixed(2)}</b>: retail accounts are heavily long.`);}}
+ $('#pgrid').innerHTML=tiles.join('')||'<div class="kpi"><small>Live data unavailable right now.</small></div>';
+ $('#pread').hidden=!read.length;$('#pread').innerHTML=read.length?'<b>Reading</b><ul style="margin:6px 0 0;padding-left:18px">'+read.map(x=>`<li>${x}</li>`).join('')+'</ul>':'';
+ const nLive=Object.keys(live).length;
+ $('#psrc').textContent=`Sources: CoinGecko (market cap, dominance), alternative.me (Fear & Greed), DefiLlama (stablecoin supply), OKX public API (funding, open interest, long/short). ${nLive?`${nLive} of ${Object.keys(tasks).length} fetched live just now`:'Live fetch failed'}${nLive<Object.keys(tasks).length&&P.at?`; the rest from the daily snapshot of ${new Date(P.at).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} IST`:''}. Open interest and funding are OKX's book only, not the whole market. Not investment advice.`;
+}
 fetch('data.json?t='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{D=d;
  names=Object.fromEntries(Object.entries(D.stocks).map(([k,v])=>[k,v[0]]));
  S=Object.entries(D.sectors).map(([k,v])=>({k,...v}));wkPos=D.weeks.length-1;
- hid=new Set([...hid].filter(k=>D.sectors[k]));strip();hero();trailCtl();chips();draw();insights();quads();table();watch();search();method();$('#qfall').textContent=`All ${S.length}`;timeline();stocksInit();stocks();route();$('#rasof').textContent=sfmt(D.asof);
+ hid=new Set([...hid].filter(k=>D.sectors[k]));strip();hero();trailCtl();chips();draw();insights();quads();table();watch();search();method();$('#qfall').textContent=`All ${S.length}`;timeline();stocksInit();stocks();pulse();route();$('#rasof').textContent=sfmt(D.asof);
 }).catch(e=>{$('#headline').textContent='Could not load market data';$('#lede').textContent='data.json failed to load ('+e.message+'). Reload the page.';});
 }
 </script>

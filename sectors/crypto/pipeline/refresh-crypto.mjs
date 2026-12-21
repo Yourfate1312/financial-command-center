@@ -27,13 +27,14 @@ const keys = [...new Set(Object.values(U.S).flat())].filter(k => M[k]);
 
 // 1. Circulating supply from CoinGecko (best effort)
 const supply = Object.fromEntries(keys.map(k => [k, M[k][1]]));
+const ath = {};   // % below all-time high (CoinGecko)
 let supplyFresh = 0;
 try {
   const ids = keys.map(k => M[k][3]);
   for (let p = 0; p < ids.length; p += 200) {
     const rows = await getJSON('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&per_page=250&ids=' + ids.slice(p, p + 200).join(','));
     const byId = Object.fromEntries(rows.map(r => [r.id, r]));
-    for (const k of keys) { const r = byId[M[k][3]]; if (r && r.circulating_supply > 0) { supply[k] = r.circulating_supply; supplyFresh++; } }
+    for (const k of keys) { const r = byId[M[k][3]]; if (r && r.circulating_supply > 0) { supply[k] = r.circulating_supply; supplyFresh++; } if (r && r.ath_change_percentage != null) ath[k] = +r.ath_change_percentage.toFixed(1); }
     await sleep(6000);
   }
 } catch (e) { console.log('CoinGecko supply refresh failed, using stored supply:', e.message); }
@@ -59,6 +60,21 @@ async function worker() {
 await Promise.all(Array.from({ length: 6 }, worker));
 if (ERR.length) { list = ERR.splice(0); i = 0; await sleep(5000); await Promise.all(Array.from({ length: 2 }, worker)); }
 if (!D.BTC) throw new Error('no BTC data');
+// Yahoo rounds daily closes of sub-$0.001 coins (e.g. PEPE stuck at 0.000004): use CoinGecko daily history (free tier: 365 days) for those.
+const tiny = Object.keys(D).filter(k => { const v = Object.values(D[k].c); return v.length && v[v.length - 1] < 0.001; });
+const cgUsed = [];
+for (const k of tiny) {
+  try {
+    const j = await getJSON(`https://api.coingecko.com/api/v3/coins/${M[k][3]}/market_chart?vs_currency=usd&days=365&interval=daily`, 3);
+    const c = {}, tv = {};
+    // CoinGecko's 00:00 UTC point = the previous day's close; Yahoo dates a bar by its own day. Shift by one day to align.
+    const day = t => new Date(t - 864e5).toISOString().slice(0, 10);
+    j.prices.forEach(([t, v]) => { if (v > 0 && t % 864e5 === 0) c[day(t)] = v; });
+    j.total_volumes.forEach(([t, v]) => { if (t % 864e5 === 0) tv[day(t)] = v; });
+    if (Object.keys(c).length > 100) { D[k] = { c, tv }; cgUsed.push(k); }
+  } catch (e) { console.log(`CoinGecko history for ${k} failed, keeping Yahoo: ${e.message}`); }
+  await sleep(7000);
+}
 
 // 3. Calendar (BTC days; drop today's partial UTC day)
 const today = new Date().toISOString().slice(0, 10);
@@ -79,7 +95,9 @@ for (const k in D) {
   if (last30.length < 15 || adtv < MIN_ADTV_M || L == null) { ILLIQ.push(k); continue; }
   const avg = n => { const v = a.slice(N - n).filter(x => x != null); return v.length == n ? v.reduce((p, q) => p + q, 0) / n : null; };
   const hi = Math.max(...a.slice(Math.max(0, N - 365)).filter(x => x != null)), fi = a.findIndex(x => x != null);
-  st[k] = { n: M[k][0], p: L, d1: pct(L, at(a, 2)), w1: pct(L, at(a, 8)), m1: pct(L, at(a, 31)), m3: pct(L, at(a, 91)),
+  const v0 = D[k].tv[cal[N - 1]], prior = cal.slice(N - 31, N - 1).map(d => D[k].tv[d]).filter(v => v > 0);
+  const vx = v0 && prior.length >= 15 ? +(v0 / (prior.reduce((p, q) => p + q, 0) / prior.length)).toFixed(2) : null;
+  st[k] = { vx, ath: ath[k] ?? null, n: M[k][0], p: L, d1: pct(L, at(a, 2)), w1: pct(L, at(a, 8)), m1: pct(L, at(a, 31)), m3: pct(L, at(a, 91)),
     y1: N - 366 >= fi ? pct(L, at(a, 366)) : null, a50: avg(50) ? L > avg(50) : null, a200: avg(200) ? L > avg(200) : null, hi: pct(L, hi),
     adv: at(a, 2) != null ? Math.sign(L - at(a, 2)) : null, sh: supply[k], mcap: supply[k] * L / 1e6, adtv };
 }
@@ -131,7 +149,7 @@ for (const s in U.S) {
     mem: [...mem].sort((a, b) => (st[b].mcap || 0) - (st[a].mcap || 0)), sp: idx.slice(N - 30).map(v => +v.toFixed(1)) };
 }
 const stocks = {};
-for (const m in st) { const v = st[m]; stocks[m] = [String(v.n).slice(0, 30), +v.p.toPrecision(6), v.d1, v.w1, v.m1, v.m3, v.y1, v.a50 ? 1 : 0, v.a200 ? 1 : 0, v.hi, Math.round(v.mcap), +v.adtv.toFixed(1)]; }
+for (const m in st) { const v = st[m]; stocks[m] = [String(v.n).slice(0, 30), +v.p.toPrecision(5), v.d1, v.w1, v.m1, v.m3, v.y1, v.a50 ? 1 : 0, v.a200 ? 1 : 0, v.hi, Math.round(v.mcap), +v.adtv.toFixed(1), v.ath, v.vx]; }
 const sv = Object.values(st), mcapAll = sv.reduce((p, v) => p + v.mcap, 0);
 const sp30 = a => a.slice(N - 30).map(v => v == null ? null : +v.toPrecision(5));
 // BTC dominance (within this universe) over the last 30 days
@@ -145,7 +163,23 @@ const idxo = {
 };
 const out = { asof: cal[N - 1], weeks: wIdx.slice(-52).map(k => cal[k]), idx: idxo, weighting: 'mcap-capped-20', minAdtvM: MIN_ADTV_M,
   mcapAll: Math.round(mcapAll), supplyFresh, adv: sv.filter(v => v.adv === 1).length, dec: sv.filter(v => v.adv === -1).length,
-  ab50: sv.filter(v => v.a50).length, n: sv.length, universe: keys.length, illiquid: ILLIQ.length, sectors, stocks, dropped: ERR };
+  ab50: sv.filter(v => v.a50).length, n: sv.length, cgHistory: cgUsed, universe: keys.length, illiquid: ILLIQ.length, sectors, stocks, dropped: ERR };
+
+// 5. Market pulse snapshot (best effort; the page fetches these live and falls back to this daily copy)
+const pulse = { at: new Date().toISOString() };
+async function tryGet(name, fn) { try { pulse[name] = await fn(); } catch (e) { console.log(`pulse ${name} unavailable: ${e.message}`); } }
+await tryGet('global', async () => { const g = (await getJSON('https://api.coingecko.com/api/v3/global', 2)).data;
+  return { mcap: g.total_market_cap.usd, vol: g.total_volume.usd, chg24: g.market_cap_change_percentage_24h_usd, btcDom: g.market_cap_percentage.btc, ethDom: g.market_cap_percentage.eth }; });
+await tryGet('fng', async () => (await getJSON('https://api.alternative.me/fng/?limit=31', 2)).data.map(x => [+x.value, x.value_classification, +x.timestamp]));
+await tryGet('stables', async () => { const a = await getJSON('https://stablecoins.llama.fi/stablecoincharts/all', 2);
+  return a.slice(-91).map(x => [+x.date, Math.round((x.totalCirculatingUSD && x.totalCirculatingUSD.peggedUSD) || 0)]); });
+const okx = p => getJSON('https://www.okx.com/api/v5/' + p, 2).then(j => { if (j.code !== '0') throw new Error(j.msg || j.code); return j.data; });
+for (const c of ['BTC', 'ETH']) {
+  await tryGet(c + 'oi', async () => (await okx(`rubik/stat/contracts/open-interest-volume?ccy=${c}&period=1D`)).slice(0, 31).map(r => [+r[0], +r[1], +r[2]]));
+  await tryGet(c + 'ls', async () => (await okx(`rubik/stat/contracts/long-short-account-ratio?ccy=${c}&period=1D`)).slice(0, 31).map(r => [+r[0], +r[1]]));
+  await tryGet(c + 'fund', async () => (await okx(`public/funding-rate-history?instId=${c}-USDT-SWAP&limit=90`)).map(r => [+r.fundingTime, +r.realizedRate]));
+}
+out.pulse = pulse;
 
 const nSect = Object.keys(out.sectors).length;
 if (nSect < Object.keys(U.S).length - 1) throw new Error(`only ${nSect} sectors built`);
@@ -153,4 +187,5 @@ if (out.n < 0.6 * out.universe) throw new Error(`only ${out.n} of ${out.universe
 let prev = null; try { prev = JSON.parse(await readFile('data.json', 'utf8')); } catch {}
 if (prev && out.asof < prev.asof) throw new Error(`as-of ${out.asof} is older than current ${prev.asof}`);
 await writeFile('data.json', JSON.stringify(out));
+console.log(`CoinGecko history for ${cgUsed.length} sub-$0.001 coins: ${cgUsed.join(', ')}`);
 console.log(`data.json written: as of ${out.asof}, ${out.n} of ${out.universe} coins in ${nSect} sectors (${out.illiquid} below liquidity cut-off), supply refreshed for ${supplyFresh}, no data: ${out.dropped.join(', ') || 'none'}`);

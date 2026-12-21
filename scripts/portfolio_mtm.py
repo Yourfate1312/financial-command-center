@@ -2,7 +2,8 @@
 """FCC — daily cost + mark-to-market of Portfolio holdings (runs with the market-brief schedule).
 
 Reads holdings (investments, investment_lots, investment_sales) from Supabase, prices each one on
-Yahoo Finance (NSE `.NS`, then BSE `.BO`; category 'US Stocks' = US ticker converted at USD/INR),
+Yahoo Finance (NSE `.NS`, then BSE `.BO`; category 'US Stocks' = US ticker converted at USD/INR; category
+'Crypto' = CoinGecko live INR price, day change = 24h),
 and upserts one row per (date, session) into `portfolio_marks`. MTM is per stock only: the portfolio as a
 whole (and Net Worth) stays at COST = the at-cost account balances (balance-sheet cost plus top-ups).
 
@@ -65,6 +66,26 @@ def yahoo(sym):
     raise RuntimeError(str(last))
 
 
+def crypto_inr(sym):
+    """Live INR price and 24h-ago price of a coin from CoinGecko (free, no key); the biggest coin with that symbol."""
+    try:
+        q = get_json(f"https://api.coingecko.com/api/v3/search?query={urllib.parse.quote(sym)}")
+        ids = [c["id"] for c in q.get("coins", []) if c.get("symbol", "").upper() == sym.upper()]
+        if not ids:
+            return None
+        j = get_json(f"https://api.coingecko.com/api/v3/simple/price?ids={ids[0]}&vs_currencies=inr&include_24hr_change=true")[ids[0]]
+        p, chg = float(j["inr"]), float(j.get("inr_24h_change") or 0)
+        return p, p / (1 + chg / 100)
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def get_json(url):
+    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json"})
+    with urllib.request.urlopen(req, context=CTX, timeout=25) as r:
+        return json.loads(r.read().decode())
+
+
 def holdings():
     inv = call("GET", "/investments?select=id,user_id,name,category")
     lots = call("GET", "/investment_lots?select=investment_id,quantity,price_per_unit")
@@ -103,7 +124,14 @@ def main():
     unpriced, latest = [], 0
     for h in H:
         if h["cat"].lower() == "crypto":
-            unpriced.append(h["sym"]); continue
+            q = crypto_inr(h["sym"])
+            if not q:
+                unpriced.append(h["sym"]); continue
+            price, prev = q
+            h.update(ticker="coingecko", ccy="INR", price=round(price, 6), prev=round(prev, 6), price_inr=round(price, 6),
+                     value=round(h["qty"] * price, 2), day=round(h["qty"] * (price - prev), 2))
+            h["pnl"] = round(h["value"] - h["cost"], 2)
+            continue
         us = h["cat"].lower().startswith("us")
         p = None
         for s in ([h["sym"]] if us else [h["sym"] + ".NS", h["sym"] + ".BO"]):

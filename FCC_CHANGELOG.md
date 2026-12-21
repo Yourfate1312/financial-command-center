@@ -1,5 +1,15 @@
 # FCC CHANGELOG
 
+## 2026-12-21 — Crypto dashboard: market pulse, screener columns, crypto MTM
+- **Crypto Radar → Market pulse** (live in the browser, daily fallback copy in `sectors/crypto/data.json` → `pulse`): total crypto market cap and 24h change, whole-market dominance (BTC / ETH / alts), Fear & Greed (30-day trend), stablecoin supply (dry powder, 7d / 30d), BTC and ETH perp funding (OKX, per 8h, annualised, 30-day avg) and open interest (OKX, 1d / 7d) with long/short account ratio; plus a plain-English *Reading* (fear/greed extremes, liquidity, leverage crowding). Sources: CoinGecko, alternative.me, DefiLlama, OKX public API — free, no keys. Binance/Bybit are geo-blocked from cloud servers, so OKX is used.
+- **Top coins screener:** new columns *vs ATH* (CoinGecko) and *Vol ×* (last day's traded value ÷ 30-day average), presets *Volume spike (≥2×)* and *Deep below ATH*.
+- **Data fix:** Yahoo rounds daily closes of sub-$0.001 coins (PEPE, SHIB, BONK…); those now use CoinGecko daily history (365 days, dates aligned to Yahoo's bars).
+- **Crypto holdings:** `scripts/portfolio_mtm.py` now marks category *Crypto* at CoinGecko's live INR price (day change = 24h), so crypto gets the same daily MTM and stock updates as shares; Portfolio's Crypto table already showed live ₹ prices.
+- Strip label: "BTC share (tracked coins)" vs the pulse's whole-market dominance (which includes stablecoins).
+
+**Files modified:** sectors/crypto/index.html, sectors/crypto/pipeline/refresh-crypto.mjs, sectors/crypto/data.json, scripts/portfolio_mtm.py, FCC_CHANGELOG.md
+**Database changes:** None
+
 ## 2026-12-21 — Crypto Sector Radar
 - New **FCC → Sectors → Crypto** (switch beside *Indian stocks*; choice remembered): RRG, leaderboard, timeline, top coins and watchlist for **18 crypto sectors** (~240 liquid coins from CoinGecko's top 500), benchmarked to the whole crypto market. Same method as the stock radar (weekly RS, EMA10/EMA30 RS-Ratio, 4-week RS-Momentum, 2-year RMS scaling, 20%-capped market-cap baskets).
 - Sectors from CoinGecko's own category lists, one per coin in a fixed priority order, plus a few documented overrides (e.g. NEAR / ICP as Layer 1). Stablecoins, wrapped / bridged / liquid-staking tokens and tokenized gold / stocks / funds excluded.
