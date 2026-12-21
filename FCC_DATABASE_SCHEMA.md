@@ -617,6 +617,10 @@ One-time opening reset. While `profiles.books_start` is NULL nothing changes (no
 - Net Worth carries the portfolio at cost again: no account has `mtm_source`; `mtm_adjust` = 0 (035 kept, unused).
 - **`portfolio_marks.updates`** jsonb `{SYM: {text, source, date}}` — per-stock notes for that mark.
 
+## GROWW AT MTM AGAIN + GAMBLING LIMIT (21 Dec, Migration 037)
+- Groww India / Groww US have `mtm_source` = `india` / `us` again (035 mechanism; 036 note superseded): Net Worth = cost + MTM adjustment, re-valued at every portfolio mark.
+- **profiles.gambling_monthly_limit** numeric(12,2), null = no limit (> 0 check). Owner updates it from the Gambling tab (existing profile update policy).
+
 ## TABLE: account_reconciliations
 
 **Purpose:** Manual reconciliation events. Comparison record only — never modifies financial data.

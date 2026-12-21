@@ -4,8 +4,10 @@
 Reads holdings (investments, investment_lots, investment_sales) from Supabase, prices each one on
 Yahoo Finance (NSE `.NS`, then BSE `.BO`; category 'US Stocks' = US ticker converted at USD/INR; category
 'Crypto' = CoinGecko live INR price, day change = 24h),
-and upserts one row per (date, session) into `portfolio_marks`. MTM is per stock only: the portfolio as a
-whole (and Net Worth) stays at COST = the at-cost account balances (balance-sheet cost plus top-ups).
+and upserts one row per (date, session) into `portfolio_marks`, then re-values the linked Groww accounts
+(fcc_portfolio_mtm_apply) so Net Worth carries them at MTM, with cost alongside. Four figures (owner, 21 Dec):
+Portfolio (cost) = at-cost account balances; Portfolio (MTM) = that + shares' MTM gain/loss;
+Shares (cost) = lot cost of the holdings; Shares (MTM) = their market value.
 
 --updates FILE.json merges per-stock notes into that mark: {"SYM": {"text": "...", "source": "url", "date": "YYYY-MM-DD"}}
 (written by the scheduled run after researching each holding; stocks with nothing new are left out).
@@ -159,6 +161,8 @@ def main():
            "holdings": [{k: h.get(k) for k in ("sym", "cat", "ticker", "qty", "cost", "ccy", "price", "prev", "price_inr", "value", "pnl", "day")} for h in H]}
     if not a.dry_run:
         call("POST", "/portfolio_marks?on_conflict=user_id,mark_date,session", [row], "resolution=merge-duplicates,return=minimal")
+        # Owner rule (21 Dec): Groww accounts count in Net Worth at MTM (cost + shares' MTM gain/loss), cost shown alongside.
+        nw_move = call("POST", "/rpc/fcc_portfolio_mtm_apply", {"p_uid": uid, "p_date": row["mark_date"], "p_session": a.session})
     def f(n):  # Indian grouping: ₹12,34,567.89
         s, (w, d) = ("−" if n < 0 else ""), f"{abs(n):.2f}".split(".")
         head, tail = w[:-3], w[-3:]
@@ -168,7 +172,13 @@ def main():
     pcost = sum(float(x["balance"]) for x in accs)
     print(f"Portfolio mark {row['mark_date']} {a.session}{' (dry run, not saved)' if a.dry_run else ''} · priced {len(P)}/{len(H)}"
           + (f" · USD/INR {fx:.4f}" if fx else "") + (f" · unpriced: {', '.join(unpriced)}" if unpriced else ""))
-    print(f"Portfolio at cost (balance sheet): {f(pcost)} — " + ", ".join(f"{x['name']} {f(float(x['balance']))}" for x in accs if float(x['balance'])))
+    scost, smtm = cost, mv
+    print(f"Portfolio (cost) {f(pcost)} · Portfolio (MTM) {f(pcost + smtm - scost)} · Shares (cost) {f(scost)} · Shares (MTM) {f(smtm)} "
+          f"· MTM vs cost {f(smtm - scost)} ({(smtm - scost) / scost * 100:+.2f}%)")
+    print("  Portfolio (cost) = " + ", ".join(f"{x['name']} {f(float(x['balance']))}" for x in accs if float(x['balance']))
+          + f"; not in any share {f(pcost - scost)} (cash / written-off losses / top-ups)")
+    if not a.dry_run:
+        print(f"Net Worth carries Groww at MTM: moved {f(float(nw_move or 0))} with this mark (ledger source MTM).")
     print("Per stock (price · day · MTM vs own cost):")
     for h in sorted(P, key=lambda x: -x["value"]):
         pct = (h["price"] / h["prev"] - 1) * 100 if h["prev"] else 0

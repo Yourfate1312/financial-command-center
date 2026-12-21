@@ -12,7 +12,7 @@ Do these from the personal PC only, in this order. Tick each one off here (or te
 | 4 | Add any missing accounts (Groww, crypto, poker wallet) | FCC → Settings → Add account | ☑ done (user, 14 Dec) |
 | 5 | Opening balances | FCC → Settings → Opening | ☑ done by Claude, 21 Dec — opening dated 21 Dec 2026; pre-opening history removed from FCC |
 | 6 | Enter terms for each FD | FCC → Update → Fixed deposits | ☑ done (user, 14 Dec) |
-| 7 | Install FCC on the PC (address-bar install icon) and re-add the phone home-screen icon | Browser / phone | ◐ PC done; phone icon pending |
+| 7 | Install FCC on the PC (address-bar install icon) and re-add the phone home-screen icon | Browser / phone | ☑ done (user, 21 Dec) |
 | 8 | Set the app lock PIN on the phone | FCC on phone → Settings → App lock | ☑ done (user, 14 Dec) |
 | 9 | Archive the old Sector Radar-J repo (workflow disabled; README and site point to FCC) | github.com/Yourfate1312/sector-radar-j → Settings → General → bottom (Danger Zone) → Archive this repository | ☑ done (user, 14 Dec) |
 | 10 | ~~Turn off the old repo's website~~ — not needed: the old site now redirects to FCC → Sectors (done by Claude, 14 Dec) | — | ☑ |
@@ -20,12 +20,11 @@ Do these from the personal PC only, in this order. Tick each one off here (or te
 | 12 | Paste the "Sector Radar-J has moved" prompt (in the FCC chat, 11 Dec) into the sector lens chat | Claude app → sector lens chat (phone is fine) | ☑ done (user, 14 Dec) |
 | 13 | Run the **portfolio import SQL** — copy it from the Market Brief chat (18 Dec; holdings are private, so the script is NOT in this repo). Check query should show 22 rows (NVDA cost updated 18 Dec — copy the latest version) | Supabase → SQL Editor | ☑ done by Claude from chat (21 Dec): 22 holdings, check query matched |
 | 14 | Confirm the two NSE symbols assumed in the import (Karamtara Engineering, Tempsens Instruments) in the broker app; tell the Market Brief chat if either differs | Broker app | ☑ done (both symbols resolve on NSE, 18 Dec) |
-| 15 | Hard refresh FCC (Ctrl+Shift+R) and open **Portfolio**; check values look right | Browser | ☐ only a look: open Portfolio once (data is in) |
 | 16 | Add the FCC Supabase **secret key** to the **Default** cloud environment (the one the Card Auditor chat runs on): Network secrets → host `adcgzaiovsmztipkshws.supabase.co`, header `apikey`, no prefix. Enter the key only in that form — never in chat or in this repo. Then tell the Card Auditor chat "write Kotak" (held write, 18 Dec) | Claude app → Card Auditor session → environment menu in the title bar → Edit → Network secrets | ☑ done (user, 21 Dec, via key form) |
 | 17 | Run `migrations/032_tax_provision.sql` (Stake tax provision). Last lines should list `tax_provision_loan_id` and `tax_provision_pct`. Then FCC → Settings → Stake → **Tax provision % = 5**, Provision line = Create automatically → Save | Supabase → SQL Editor, then FCC | ☑ done by Claude, 21 Dec (Management API) |
 | 18 | Delete the 3 old merged branches `claude/fervent-cerf-t2n13t`, `claude/gracious-dirac-hrs43a`, `claude/stoic-mendel-374vt5` (all fully merged into main; they still carry pre-cleanup history). Leave **main**. Then tell the FCC chat "done" so it can rescan | github.com/Yourfate1312/financial-command-center/branches → 🗑 next to each (phone is fine) | ☐ |
 
-**Still open (21 Dec):** 7 phone icon, 15 look at Portfolio, 18 delete 3 old branches.
+**Still open (21 Dec):** 18 delete 3 old branches.
 
 Future migrations will be added to this list instead of being run immediately.
 

@@ -273,6 +273,7 @@
         <h2 id="ss-title" style="margin:0;">Gambling</h2>
         <div class="chips" id="ss-kind" style="margin:0;"><button class="chip" data-k="snooker">Snooker</button><button class="chip" data-k="cards">Cards</button><button class="chip" data-k="stake">Stake</button><button class="chip" data-k="bets">Bets</button></div>
       </div>
+      <div id="ss-guard" style="margin-top:12px;"></div>
       <div id="ss-root" style="margin-top:12px;"></div>
     </section>
 
@@ -391,7 +392,7 @@
 
   async function loadAll() {
     const [p, a, l, g, s, c] = await Promise.all([
-      sb.from('profiles').select('books_start').eq('id', S.uid).maybeSingle(),
+      sb.from('profiles').select('books_start, gambling_monthly_limit').eq('id', S.uid).maybeSingle(),
       sb.from('accounts').select('*').order('sort_order').order('name'),
       sb.from('loans').select('*').order('counterparty'),
       sb.from('balance_ledger').select('*').order('id', { ascending: false }).limit(5000),
@@ -400,7 +401,7 @@
     ]);
     const firstErr = [p, a, l, g, s, c].find((r) => r.error);
     if (firstErr) throw new Error(firstErr.error.message);
-    S.bs = p.data?.books_start || null;
+    S.bs = p.data?.books_start || null; S.gLimit = p.data?.gambling_monthly_limit ? Number(p.data.gambling_monthly_limit) : null;
     S.accounts = a.data || []; S.loans = l.data || []; S.ledger = g.data || []; S.sessions = s.data || []; S.stmts = c.data || [];
     // Bets: P/L-only log (no effect on balances or Net Worth). Loaded separately so a problem here never blocks FCC.
     const b = await sb.from('bets').select('*').order('bet_date', { ascending: false }).order('created_at', { ascending: false });
@@ -492,6 +493,8 @@
     const parts = [];
     if (opening) parts.push(`<span>Since opening (${fmtD(S.bs)}): <b class="${cls(nw - opening.nw_after)}">${signed(nw - opening.nw_after)}</b></span>`);
     if (beforeMonth) parts.push(`<span>This month: <b class="${cls(nw - beforeMonth.nw_after)}">${signed(nw - beforeMonth.nw_after)}</b></span>`);
+    if (S.gLimit) { const gm = gambleMonth(), used = Math.max(0, -gm.total) / S.gLimit;
+      if (used >= 0.75) parts.push(`<span class="neg"><b>${used >= 1 ? '⛔ Gambling loss limit reached' : '⚠ ' + Math.round(used * 100) + '% of gambling loss limit used'}</b> (${signed(Math.round(gm.total))} this month)</span>`); }
     const mtmAccs = openAcc().filter((a) => a.mtm_source && a.include_in_net_worth), mtmAdj = mtmAccs.reduce((t, a) => t + Number(a.mtm_adjust || 0), 0);
     if (mtmAccs.length) parts.push(`<span>At cost: <b>${inr(nw - mtmAdj)}</b> · MTM <b class="${cls(mtmAdj)}">${signed(Math.round(mtmAdj))}</b> <span class="dim">(${esc(mtmAccs.map((a) => a.name).join(', '))}: cost ${inr(mtmAccs.reduce((t, a) => t + Number(a.balance), 0))} → market ${inr(mtmAccs.reduce((t, a) => t + Number(a.balance) + Number(a.mtm_adjust || 0), 0))})</span></span>`);
     if (lastBatch) parts.push(`<span class="dim">Last change ${fmtD(istDateOf(lastBatch.created_at))} · ${esc(lastBatch.label)}</span>`);
@@ -1024,18 +1027,20 @@
     const cry = CRY.length ? pfSection('Crypto', CRY, { priceLabel: 'Live (₹)', chgLabel: '24h', dayLabel: '24h change' }) : null;
     const gVal = (sec?.tVal || 0) + (cry?.tVal || 0), gCost = (sec?.tCost || 0) + (cry?.tCost || 0), gPl = (sec?.tPl || 0) + (cry?.tPl || 0);
     root.innerHTML = `
-      <div class="banner">The portfolio as a whole is carried <b>at cost</b> (balance-sheet cost plus top-ups) — that is what Net Worth counts. MTM is shown <b>per stock</b> only${mark ? `, from the ${SESS[mark.session] || mark.session} mark of <b>${fmtD(mark.mark_date)}, ${new Date(mark.as_of).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit' })} IST</b> (Yahoo Finance${mark.usd_inr ? `; US at USD/INR ${Number(mark.usd_inr).toFixed(2)}` : ''}), refreshed at 07:40 and 19:40 IST on weekdays` : ''}. Stock updates appear under each name.</div>
+      <div class="banner">Groww counts in Net Worth at <b>MTM</b> (cost + the shares' gain/loss), with cost alongside${mark ? `. Prices: ${SESS[mark.session] || mark.session} mark of <b>${fmtD(mark.mark_date)}, ${new Date(mark.as_of).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit' })} IST</b> (Yahoo Finance${mark.usd_inr ? `; US at USD/INR ${Number(mark.usd_inr).toFixed(2)}` : ''}), refreshed 07:40 and 19:40 IST on weekdays` : ''}. Stock updates appear under each name.</div>
       <div class="tiles">
-        <div class="tile"><div class="t">Portfolio at cost</div><div class="v">${inr(costAccTotal)}</div><div class="dim" style="margin-top:4px;">${costAccs.filter((a) => Number(a.balance)).map((a) => `${esc(a.name)} ${inr(a.balance)}`).join(' · ')}</div></div>
-        <div class="tile"><div class="t">Stocks held</div><div class="v">${PF.rows.length}</div><div class="dim" style="margin-top:4px;">${PF.rows.filter((r) => r.ltp != null).length} priced${mark ? ' · ' + fmtD(mark.mark_date) : ''}</div></div>
+        <div class="tile"><div class="t">Portfolio (cost)</div><div class="v">${inr(costAccTotal)}</div><div class="dim" style="margin-top:4px;">${costAccs.filter((a) => Number(a.balance)).map((a) => `${esc(a.name)} ${inr(a.balance)}`).join(' · ')}</div></div>
+        <div class="tile"><div class="t">Portfolio (MTM)</div><div class="v">${inr(costAccTotal + gVal - gCost)}</div><div class="dim" style="margin-top:4px;">vs cost <span class="${cls(gVal - gCost)}">${signed(Math.round(gVal - gCost))}</span> · in Net Worth</div></div>
+        <div class="tile"><div class="t">Shares (cost)</div><div class="v">${inr(gCost)}</div><div class="dim" style="margin-top:4px;">${PF.rows.length} holdings · ${inr(costAccTotal - gCost)} of cost not in any share</div></div>
+        <div class="tile"><div class="t">Shares (MTM)</div><div class="v">${inr(gVal)}</div><div class="dim" style="margin-top:4px;"><span class="${cls(gPl)}">${signed(Math.round(gPl))} ${pfPct(gPl, gCost)}</span> · ${PF.rows.filter((r) => r.ltp != null).length} priced</div></div>
         <div class="tile"><div class="t">Realised P&amp;L</div><div class="v ${cls(PF.realised)}">${signed(Math.round(PF.realised))}</div></div>
       </div>
       ${sec ? sec.html : ''}${cry ? cry.html : ''}
-      <div class="panel dim" style="font-size:12px;">Cost check: stock lots ${inr(gCost)} vs portfolio at cost ${inr(costAccTotal)} — not allocated to any stock <b>${signed(Math.round(costAccTotal - gCost))}</b> (cash, written-off losses or top-ups not yet invested).</div>`;
+      <div class="panel dim" style="font-size:12px;">Portfolio (MTM) = Portfolio (cost) + Shares (MTM) − Shares (cost). The ${inr(costAccTotal - gCost)} of cost not in any share (cash, written-off losses, top-ups not yet invested) stays at cost.</div>`;
     $('pf-copy').onclick = async () => {
       const line = (r) => [r.sym, r.cat, r.qty, r.avg.toFixed(2), r.ltp ?? 'n/a', Math.round(r.value ?? r.cost), r.pl != null ? Math.round(r.pl) : 'n/a', pfPct(r.value ?? r.cost, gVal)].join(' | ');
       const lines = [`FCC portfolio (securities close ${PF.asof || 'n/a'}; crypto live INR)`, 'Symbol | Category | Qty | Avg cost | Price | MTM value | MTM P&L | Weight (MTM)',
-        ...PF.rows.map(line), `Portfolio at cost ${Math.round(costAccTotal)} | Stock lots at cost ${Math.round(gCost)} | Realised ${Math.round(PF.realised)}`];
+        ...PF.rows.map(line), `Portfolio cost ${Math.round(costAccTotal)} | Portfolio MTM ${Math.round(costAccTotal + gVal - gCost)} | Shares cost ${Math.round(gCost)} | Shares MTM ${Math.round(gVal)} | Realised ${Math.round(PF.realised)}`];
       try { await navigator.clipboard.writeText(lines.join('\n')); $('pf-copy').textContent = 'Copied ✓'; setTimeout(() => { $('pf-copy').textContent = 'Copy for Claude'; }, 1800); }
       catch { alert(lines.join('\n')); }
     };
@@ -1049,11 +1054,42 @@
     let kind = localStorage.getItem('fcc.sessions.kind'); if (!G_KINDS[kind]) kind = 'snooker';
     $('ss-title').textContent = 'Gambling';
     document.querySelectorAll('#ss-kind .chip').forEach((c) => { c.classList.toggle('on', c.dataset.k === kind); c.onclick = () => { localStorage.setItem('fcc.sessions.kind', c.dataset.k); renderSessions(); }; });
+    gambleGuard();
     if (kind === 'bets') return renderBets();
     const root = $('ss-root');
     if (!S.bs) { root.innerHTML = `<div class="banner">Save your opening balances first: <b>Settings → Opening</b>.</div>`; return; }
     if (kind === 'stake') return renderStake(root);
     renderGame(root, kind);
+  }
+
+  // ----- Guardrail: combined gambling P&L this month vs the owner's monthly loss limit -----
+  function gambleMonth(month = istToday().slice(0, 7)) {
+    const g = { snooker: 0, cards: 0, stake: 0, bets: 0 };
+    (S.sessions || []).filter((x) => x.session_date.startsWith(month)).forEach((x) => { g[x.game === 'snooker' ? 'snooker' : 'cards'] += Number(x.result); });
+    (S.stakeSessions || []).filter((x) => x.session_date.startsWith(month)).forEach((x) => { g.stake += Number(x.noted_pnl ?? x.implied_pnl); });
+    (S.bets || []).filter((b) => b.bet_date.startsWith(month) && b.outcome !== 'pending').forEach((b) => { g.bets += betNet(b); });
+    g.total = g.snooker + g.cards + g.stake + g.bets; return g;
+  }
+  function gambleGuard() {
+    const el = $('ss-guard'); if (!el) return;
+    const g = gambleMonth(), L = S.gLimit, loss = Math.max(0, -g.total), used = L ? loss / L : 0;
+    const tone = !L ? '' : used >= 1 ? 'neg' : used >= 0.75 ? 'neg' : '';
+    el.innerHTML = `<div class="panel" style="margin:0;${L && used >= 0.75 ? 'border-color:var(--red);' : ''}">
+      <div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; align-items:baseline;">
+        <div><b>This month, all gambling:</b> <span class="${cls(g.total)}" style="font-weight:700;">${signed(Math.round(g.total))}</span>
+          <span class="dim" style="font-size:12px;">· Snooker ${signed(Math.round(g.snooker))} · Cards ${signed(Math.round(g.cards))} · Stake ${signed(Math.round(g.stake))} · Bets ${signed(Math.round(g.bets))}</span></div>
+        <div style="display:flex; gap:6px; align-items:center;"><span class="dim" style="font-size:12px;">Monthly loss limit ₹</span><input id="gl-in" inputmode="decimal" style="width:100px;" value="${L ?? ''}" placeholder="set"><button class="btn-ghost btn-sm" id="gl-save">Save</button></div>
+      </div>
+      ${L ? `<div style="margin-top:8px; height:8px; background:var(--panel-2); border-radius:6px; overflow:hidden;"><div style="height:100%; width:${Math.min(100, Math.round(used * 100))}%; background:${used >= 1 ? 'var(--red)' : used >= 0.75 ? 'var(--amber)' : 'var(--green)'};"></div></div>
+        <div class="${tone}" style="font-size:12px; margin-top:6px;">${used >= 1 ? `⛔ Limit reached: lost ${inr(loss)} against a ${inr(L)} limit this month. Stop for the month.` : used >= 0.75 ? `⚠ ${Math.round(used * 100)}% of your ${inr(L)} monthly loss limit used (${inr(L - loss)} left).` : g.total >= 0 ? `Up for the month — limit ${inr(L)} untouched.` : `${Math.round(used * 100)}% of your ${inr(L)} monthly loss limit used (${inr(L - loss)} left).`}</div>`
+        : '<div class="dim" style="font-size:12px; margin-top:6px;">Set a monthly loss limit: FCC warns at 75% and 100% here, on Home and in the 20:40 check. Stake counts your noted P&amp;L (or the balance-implied one while on hold).</div>'}
+    </div>`;
+    $('gl-save').onclick = async () => {
+      const v = num($('gl-in').value); if (v !== null && v <= 0) return alert('Enter a limit above ₹0, or leave it blank to remove it.');
+      const { error } = await sb.from('profiles').update({ gambling_monthly_limit: v }).eq('id', S.uid);
+      if (error) return alert(error.message);
+      S.gLimit = v; gambleGuard();
+    };
   }
 
   // ----- Snooker / Cards: P&L per session -----

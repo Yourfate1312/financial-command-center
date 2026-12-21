@@ -1,5 +1,14 @@
 # FCC CHANGELOG
 
+## 2026-12-21 — Groww at MTM with cost alongside, FD terms, gambling guardrail (Migration 037)
+- Owner rule (supersedes 036): Groww counts in **Net Worth at MTM** (cost + shares' gain/loss), cost shown alongside. Each 07:40 / 19:40 mark re-values the linked accounts through the ledger (source MTM).
+- **Portfolio:** four tiles — Portfolio (cost) = at-cost account balances; Portfolio (MTM) = that + Shares (MTM) − Shares (cost); Shares (cost) = lot cost; Shares (MTM) = market value. `portfolio_mtm.py` prints the same four.
+- **FD terms** entered for both FDs (auto-renewal); interest now accrues daily.
+- **Gambling guardrail:** `profiles.gambling_monthly_limit` (Migration 037). Gambling tab shows this month's combined P&L (snooker + cards + Stake + settled bets) against the limit, with warnings at 75% / 100% on the Gambling tab, Home and in the 20:40 check. Information only — nothing is blocked.
+
+**Files modified:** index.html, scripts/portfolio_mtm.py, migrations/037_gambling_limit.sql, FCC_DATABASE_SCHEMA.md, FCC_MASTER_SPEC.md, FCC_PENDING_PC_TASKS.md, FCC_CHANGELOG.md
+**Database changes:** `profiles.gambling_monthly_limit`; FD terms (data); Groww `mtm_source` re-linked (data)
+
 ## 2026-12-21 — Crypto dashboard: market pulse, screener columns, crypto MTM
 - **Crypto Radar → Market pulse** (live in the browser, daily fallback copy in `sectors/crypto/data.json` → `pulse`): total crypto market cap and 24h change, whole-market dominance (BTC / ETH / alts), Fear & Greed (30-day trend), stablecoin supply (dry powder, 7d / 30d), BTC and ETH perp funding (OKX, per 8h, annualised, 30-day avg) and open interest (OKX, 1d / 7d) with long/short account ratio; plus a plain-English *Reading* (fear/greed extremes, liquidity, leverage crowding). Sources: CoinGecko, alternative.me, DefiLlama, OKX public API — free, no keys. Binance/Bybit are geo-blocked from cloud servers, so OKX is used.
 - **Top coins screener:** new columns *vs ATH* (CoinGecko) and *Vol ×* (last day's traded value ÷ 30-day average), presets *Volume spike (≥2×)* and *Deep below ATH*.
