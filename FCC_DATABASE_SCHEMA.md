@@ -737,3 +737,8 @@ _Status note (2026-12-05): items 1, 2, 3, 4 and 6 were addressed on 2026-08-13 (
 
 7. **adjust_transaction_on_update() ignores emi_conversion / emi_principal** — an UPDATE to such a row would not move balances. Not reachable from the UI today (EMI rows have no Edit button). Found 2026-12-05; not fixed.
 8. **Loan movements recorded before 2026-12-04** are already inside account opening balances — they must never be re-entered as double entries.
+
+
+## Migration 032 — tax provision (2026-12-21)
+- `accounts.tax_provision_pct numeric(5,2)` (0–100, NULL = none; not allowed on credit cards) and `accounts.tax_provision_loan_id uuid` → `loans(id)` (ON DELETE SET NULL).
+- `fcc_tax_provision_apply(account, date)` (definer; acts only on the caller's accounts) + trigger `fcc_tax_provision` (after update of balance / tax_provision_pct / tax_provision_loan_id / include_in_net_worth / closed_on): keeps the linked creditor at round(max(balance,0) × pct/100, 2) with single-entry `loan_entries` ("Auto provision: …"); creates "<Account> tax provision" if none is linked; releases a previously linked line to ₹0 on relink. Skipped during the opening reset; `fcc_open_books` trues up afterwards. `fcc_account_settings` accepts both fields.

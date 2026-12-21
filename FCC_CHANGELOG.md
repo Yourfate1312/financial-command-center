@@ -31,6 +31,12 @@
 **Files modified:** index.html, sw.js, FCC_MASTER_SPEC.md, FCC_CHANGELOG.md
 **Database changes:** None (uses existing tables; RLS unchanged)
 
+## 2026-12-21 — Automatic tax provision (Migration 032; run from the home PC)
+- New account settings `tax_provision_pct` + `tax_provision_loan_id`. With Stake at 5%, a creditor line ("Stake tax provision", or a linked one) is kept at round(max(balance,0) × 5%, 2) by a database trigger after every balance / % / Net-Worth-flag / close change, via single-entry loan entries — so Net Worth (accounts + Dr − Cr) and the permanent ledger stay correct with no change to the Net Worth formula. Moving the provision to another line releases the old one to ₹0. Opening: `fcc_open_books` trues every provision up to the opening figures, dated the opening date. Credit cards can't carry a provision.
+- FCC screens: Settings → account → "Tax provision %" and "Provision line"; Update shows "tax provision ±₹x (5%)" in the line and in the Net Worth preview, and locks the auto line; Opening fills the auto line from the account figure.
+- Tested on local Postgres (create, increase, drop to 0, % off/on, relink both ways, opening true-up, card refused, re-run safe, ledger nw_after = Net Worth) and in the browser (desktop + mobile; DB Net Worth change = preview).
+- A family MF allocation is confirmed as a liability: enter as its own Cr line at the opening.
+
 ## 2026-12-18 — Bets dashboard (Sessions → Bets)
 - Sessions tab now has a **Sessions | Bets** switch (remembers the last choice). Bets uses the existing Supabase `bets` table (bet_date, sport, match, stake, odds, outcome pending/win/loss/push) — **no migration**.
 - **P/L only:** bets never change account balances or Net Worth (betting wallets keep being updated on the Update screen — avoids double counting).

@@ -366,6 +366,10 @@
   const istDateOf = (ts) => new Date(new Date(ts).getTime() + 330 * 60000).toISOString().slice(0, 10);
   const showMsg = (el, t) => { el.textContent = t || ''; el.style.display = t ? 'block' : 'none'; };
   const loanVal = (l) => l.is_closed ? 0 : (l.type === 'debtor' ? 1 : -1) * Number(l.balance);
+  // Tax provision (migration 032): account → creditor line kept at pct% of its balance by the database.
+  const provPct = (a) => Number(a && a.tax_provision_pct) || 0;
+  const provOf = (bal, pct) => Math.round(Math.max(Number(bal) || 0, 0) * pct) / 100;
+  const provLoans = () => { const m = {}; S.accounts.forEach((a) => { if (provPct(a) && a.tax_provision_loan_id && !a.closed_on) m[a.tax_provision_loan_id] = a; }); return m; };
   const accEff = (a) => !a.include_in_net_worth || a.closed_on ? 0 : a.type === 'credit_card' ? -(Number(a.balance) + Number(a.emi_liability || 0)) : Number(a.balance);
   const SRC = { opening: 'Opening', update: 'Update', accrual: 'FD interest', fd_terms: 'FD terms', fd_new: 'New FD', fd_close: 'FD closed',
                 session: 'Session', added: 'Account added', settings: 'Settings', direct: 'Direct' };
@@ -599,11 +603,11 @@
           <div><label>From / to</label><select data-link="${a.id}">${accOpts(a.link_account_id, 'No bank movement')}</select></div>
           <div><label>Note</label>${noteIn(a.id, a)}</div>
         </div>`).join(''))}
-      ${sec('Debtors &amp; creditors', openLoans().map((l) => { const v = loanVal(l); return `
+      ${sec('Debtors &amp; creditors', openLoans().map((l) => { const v = loanVal(l), pa = provLoans()[l.id]; return `
         <div class="urow loan-row" data-kind="loan" data-id="${l.id}">
-          <div class="name-cell"><div class="name">${esc(l.counterparty)}</div><div class="cur">${v < 0 ? inr2(-v) + ' Cr (you owe)' : inr2(v) + ' Dr (owes you)'}</div></div>
-          <div class="cur">New figure</div>
-          <div><div class="pair"><input data-v="${l.id}" inputmode="decimal" placeholder="${inr2(Math.abs(v))}"><select data-side="${l.id}"><option value="DR" ${v >= 0 ? 'selected' : ''}>Dr</option><option value="CR" ${v < 0 ? 'selected' : ''}>Cr</option></select></div><div class="delta" id="d-${l.id}"></div></div>
+          <div class="name-cell"><div class="name">${esc(l.counterparty)}</div><div class="cur">${v < 0 ? inr2(-v) + ' Cr (you owe)' : inr2(v) + ' Dr (owes you)'}${pa ? ` · auto ${provPct(pa)}% of ${esc(pa.name)}` : ''}</div></div>
+          <div class="cur">${pa ? 'Automatic' : 'New figure'}</div>
+          <div><div class="pair"><input data-v="${l.id}" inputmode="decimal" placeholder="${inr2(Math.abs(v))}"${pa ? ' disabled title="Kept at ' + provPct(pa) + '% of ' + esc(pa.name) + ' automatically"' : ''}><select data-side="${l.id}"${pa ? ' disabled' : ''}><option value="DR" ${v >= 0 ? 'selected' : ''}>Dr</option><option value="CR" ${v < 0 ? 'selected' : ''}>Cr</option></select></div><div class="delta" id="d-${l.id}"></div></div>
           <div>${noteIn(l.id)}</div>
         </div>`; }).join('') + `
         <div class="urow loan-row" data-kind="new_loan">
@@ -641,8 +645,9 @@
       if (raw === null) continue;
       const nv = a.entry_style === 'change' ? Math.round((Number(a.balance) + raw) * 100) / 100 : raw;
       if (nv === Number(a.balance)) continue;
-      mark(inp, true); const eff = a.include_in_net_worth ? nv - a.balance : 0; delta += eff;
-      if (d) { d.textContent = `${inr2(a.balance)} → ${inr2(nv)} (${signed(nv - a.balance)})`; d.className = 'delta ' + cls(nv - a.balance); }
+      mark(inp, true); const pv = provPct(a) && a.include_in_net_worth ? provOf(nv, provPct(a)) - provOf(a.balance, provPct(a)) : 0;
+      const eff = (a.include_in_net_worth ? nv - a.balance : 0) - pv; delta += eff;
+      if (d) { d.textContent = `${inr2(a.balance)} → ${inr2(nv)} (${signed(nv - a.balance)})${pv ? ` · tax provision ${signed(pv)} (${provPct(a)}%)` : ''}`; d.className = 'delta ' + cls(nv - a.balance); }
       lines.push({ entity: 'account', id: a.id, value: nv, note: note(a.id) || a.default_note || undefined });
       changes.push(`${a.name}: ${inr2(a.balance)} → ${inr2(nv)}`);
     }
@@ -1192,8 +1197,8 @@
         <div class="ob-row"><div class="name">${esc(a.name)} <span class="src">${esc(TMPL[a.tmpl] || a.tmpl)}</span>${a.include_in_net_worth ? '' : ' <span class="src">not in NW</span>'}</div>
           <div><label>${a.tmpl === 'cost' ? 'Cost (net invested)' : 'Balance'}</label><input data-ob="${a.id}" value="${a.balance}" inputmode="decimal"></div><div></div></div>`).join('')}
       ${openLoans().map((l) => { const v = loanVal(l); return `
-        <div class="ob-row"><div class="name">${esc(l.counterparty)} <span class="src">person</span></div>
-          <div><label>Amount</label><input data-obl="${l.id}" value="${Math.abs(v)}" inputmode="decimal"></div>
+        <div class="ob-row"><div class="name">${esc(l.counterparty)} <span class="src">${provLoans()[l.id] ? 'auto ' + provPct(provLoans()[l.id]) + '% of ' + esc(provLoans()[l.id].name) : 'person'}</span></div>
+          <div><label>Amount</label><input data-obl="${l.id}" value="${Math.abs(v)}" inputmode="decimal"${provLoans()[l.id] ? ' readonly' : ''}></div>
           <div><label>Side</label><select data-obs="${l.id}"><option value="DR" ${v >= 0 ? 'selected' : ''}>Dr (owes you)</option><option value="CR" ${v < 0 ? 'selected' : ''}>Cr (you owe)</option></select></div></div>`; }).join('')}
       <div style="margin:14px 0 6px;">Net Worth now <b>${inr(netWorth())}</b> → at opening <b id="ob-nw">${inr(netWorth())}</b> <span id="ob-n" class="dim"></span></div>
       <div class="dim" style="margin-bottom:10px;">Missing an account (e.g. Groww, crypto, a poker wallet)? Add it below under Accounts first, then come back here.</div>
@@ -1214,7 +1219,13 @@
           if (a.include_in_net_worth) nw += nv;
         }
       }
+      const pl = provLoans();
       for (const l of openLoans()) {
+        const pa = pl[l.id];
+        if (pa) {   // provision line follows its account (the database trues it up after saving too)
+          const av = num(root.querySelector(`[data-ob="${pa.id}"]`)?.value) ?? Number(pa.balance);
+          root.querySelector(`[data-obl="${l.id}"]`).value = pa.include_in_net_worth ? provOf(av, provPct(pa)) : 0; root.querySelector(`[data-obs="${l.id}"]`).value = 'CR';
+        }
         const v = num(root.querySelector(`[data-obl="${l.id}"]`).value) ?? Math.abs(loanVal(l));
         const nv = (root.querySelector(`[data-obs="${l.id}"]`).value === 'CR' ? -1 : 1) * Math.abs(v);
         if (nv !== loanVal(l)) { lines.push({ entity: 'loan', id: l.id, value: nv }); ch.push(`${l.counterparty}: ${nv < 0 ? inr2(-nv) + ' Cr' : inr2(nv) + ' Dr'}`); }
@@ -1260,7 +1271,11 @@
           <div><label>Remind me every (days)</label><input data-f="remind_days" inputmode="numeric" value="${a.remind_days ?? ''}" placeholder="off"></div>
           <div><label>Order</label><input data-f="sort_order" inputmode="numeric" value="${a.sort_order ?? 0}"></div>
           <div><label>Count in Net Worth</label><select data-f="include_in_net_worth"><option value="true" ${a.include_in_net_worth ? 'selected' : ''}>Yes</option><option value="false" ${a.include_in_net_worth ? '' : 'selected'}>No</option></select></div>
+          ${'tax_provision_pct' in a && a.type !== 'credit_card' ? `
+          <div><label>Tax provision % (liability)</label><input data-f="tax_provision_pct" inputmode="decimal" value="${a.tax_provision_pct ?? ''}" placeholder="none"></div>
+          <div><label>Provision line (creditor)</label><select data-f="tax_provision_loan_id"><option value="">Create automatically</option>${openLoans().filter((l) => loanVal(l) <= 0).map((l) => `<option value="${l.id}" ${a.tax_provision_loan_id === l.id ? 'selected' : ''}>${esc(l.counterparty)}</option>`).join('')}</select></div>` : ''}
         </div>
+        ${provPct(a) ? `<div class="dim" style="font-size:11px; margin-top:6px;">Tax provision: ${provPct(a)}% of ${inr2(a.balance)} = <b>${inr2(provOf(a.balance, provPct(a)))}</b>, kept automatically as a creditor every time the balance changes.</div>` : ''}
         <div style="margin-top:10px; display:flex; gap:8px;"><button class="btn-primary btn-sm" data-assave="${a.id}">Save</button>
           ${Number(a.balance) === 0 && !Number(a.emi_liability) ? `<button class="btn-ghost btn-sm" data-asclose="${a.id}">Close account</button>` : ''}</div>
         <div class="err" id="as-err-${a.id}"></div>

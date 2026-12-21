@@ -10,7 +10,7 @@ Do these from the personal PC only, in this order. Tick each one off here (or te
 | 2 | Run `migrations/031_simple_fcc_ledger.sql` (030 is already done). Last lines should list `balance_ledger`, `game_sessions`, `accounts with template` | Supabase → SQL Editor | ☑ done (user, 14 Dec) |
 | 3 | Hard refresh FCC (Ctrl+Shift+R); check the menu is Home · Update · Brief · Sectors · Sessions · Ledger · Settings | Browser | ☑ done (user, 14 Dec) |
 | 4 | Add any missing accounts (Groww, crypto, poker wallet) | FCC → Settings → Add account | ☑ done (user, 14 Dec) |
-| 5 | Opening: date = that day, enter every figure → Download backup → Save opening | FCC → Settings → Opening | ☐ |
+| 5 | Opening (do **after 17**): date **18 Dec 2026**, enter every figure from the 18-Dec balance sheet (in the FCC chat, 21 Dec) → check the Net Worth preview → Download backup → Save opening. Cards: leave the pre-filled figures (the card auditor already put the bank-statement figures in FCC). Add the MF allocation as its own **Cr** line. Don't type the Stake tax provision — it is automatic after 17 | FCC → Settings → Opening | ☐ |
 | 6 | Enter terms for each FD | FCC → Update → Fixed deposits | ☑ done (user, 14 Dec) |
 | 7 | Install FCC on the PC (address-bar install icon) and re-add the phone home-screen icon | Browser / phone | ◐ PC done; phone icon pending |
 | 8 | Set the app lock PIN on the phone | FCC on phone → Settings → App lock | ☑ done (user, 14 Dec) |
@@ -22,8 +22,9 @@ Do these from the personal PC only, in this order. Tick each one off here (or te
 | 14 | Confirm the two NSE symbols assumed in the import (Karamtara Engineering, Tempsens Instruments) in the broker app; tell the Market Brief chat if either differs | Broker app | ☑ done (both symbols resolve on NSE, 18 Dec) |
 | 15 | Hard refresh FCC (Ctrl+Shift+R) and open **Portfolio**; check values look right | Browser | ☐ |
 | 16 | Add the FCC Supabase **secret key** to the **Default** cloud environment (the one the Card Auditor chat runs on): Network secrets → host `adcgzaiovsmztipkshws.supabase.co`, header `apikey`, no prefix. Enter the key only in that form — never in chat or in this repo. Then tell the Card Auditor chat "write Kotak" (held write, 18 Dec) | Claude app → Card Auditor session → environment menu in the title bar → Edit → Network secrets | ☑ done (user, 21 Dec, via key form) |
+| 17 | Run `migrations/032_tax_provision.sql` (Stake tax provision). Last lines should list `tax_provision_loan_id` and `tax_provision_pct`. Then FCC → Settings → Stake → **Tax provision % = 5**, Provision line = Create automatically → Save | Supabase → SQL Editor, then FCC | ☐ |
 
-**Still open (18 Dec):** 5 opening balances, 7 phone icon, 13 and 15 portfolio import (SQL deferred to home).
+**Still open (21 Dec):** 17 tax-provision migration, then 5 opening balances, 7 phone icon, 13 and 15 portfolio import (SQL deferred to home).
 
 Future migrations will be added to this list instead of being run immediately.
 
