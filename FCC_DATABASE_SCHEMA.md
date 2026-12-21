@@ -608,6 +608,11 @@ One-time opening reset. While `profiles.books_start` is NULL nothing changes (no
 ## PORTFOLIO MARKS (Migration 034)
 - **TABLE `portfolio_marks`** (user_id, mark_date, session `am`|`pm`|`adhoc`, as_of, usd_inr, cost, market_value, unrealised, day_change, priced, unpriced text[], holdings jsonb [{sym, cat, ticker, qty, cost, ccy, price, prev, price_inr, value, pnl, day}], created_at). PK (user_id, mark_date, session) — a re-run replaces that session's mark. RLS: owner select/delete; written only by `scripts/portfolio_mtm.py` with the service key. No Net Worth effect.
 
+## NET WORTH AT MTM (Migration 035)
+- **accounts:** `mtm_source` (`india` | `us` | null), `mtm_adjust` numeric(16,2) default 0, `mtm_as_of`. Net Worth = Σ (balance + mtm_adjust) for non-card accounts in NW − cards (balance + EMI) + debtors − creditors (`fcc_reset_nw`).
+- **`fcc_portfolio_mtm_apply(p_uid, p_date, p_session)`** — sets each linked account's `mtm_adjust` from that portfolio mark (`us` = category 'US…', `india` = other non-crypto holdings; unpriced at cost); ledger source `mtm`; returns the Net Worth move. Callable by the owner or the service key.
+- **Ledger** for linked accounts: old/new value = value in Net Worth (cost + MTM); old/new extra = the MTM part.
+
 ## TABLE: account_reconciliations
 
 **Purpose:** Manual reconciliation events. Comparison record only — never modifies financial data.

@@ -374,8 +374,8 @@
   const provPct = (a) => Number(a && a.tax_provision_pct) || 0;
   const provOf = (bal, pct) => Math.round(Math.max(Number(bal) || 0, 0) * pct) / 100;
   const provLoans = () => { const m = {}; S.accounts.forEach((a) => { if (provPct(a) && a.tax_provision_loan_id && !a.closed_on) m[a.tax_provision_loan_id] = a; }); return m; };
-  const accEff = (a) => !a.include_in_net_worth || a.closed_on ? 0 : a.type === 'credit_card' ? -(Number(a.balance) + Number(a.emi_liability || 0)) : Number(a.balance);
-  const SRC = { opening: 'Opening', update: 'Update', accrual: 'FD interest', fd_terms: 'FD terms', fd_new: 'New FD', fd_close: 'FD closed',
+  const accEff = (a) => !a.include_in_net_worth || a.closed_on ? 0 : a.type === 'credit_card' ? -(Number(a.balance) + Number(a.emi_liability || 0)) : Number(a.balance) + Number(a.mtm_adjust || 0);
+  const SRC = { opening: 'Opening', update: 'Update', accrual: 'FD interest', fd_terms: 'FD terms', fd_new: 'New FD', fd_close: 'FD closed', mtm: 'MTM',
                 session: 'Session', added: 'Account added', settings: 'Settings', direct: 'Direct' };
   const TMPL = { balance: 'New balance', cost: 'At cost (added / withdrawn)', receivable: 'Receivable (balance)', fd: 'Fixed deposit', card: 'Credit card' };
 
@@ -434,12 +434,13 @@
 
   // ---------- HOME ----------
   function groups() {
-    const g = { 'Bank & cash': 0, 'Fixed deposits': 0, 'Investments (cost)': 0, 'Gaming': 0, 'TDS receivable': 0, 'Credit cards': 0, 'Debtors': 0, 'Creditors': 0 };
+    const INV = openAcc().some((a) => a.mtm_source) ? 'Investments (MTM)' : 'Investments (cost)';
+    const g = { 'Bank & cash': 0, 'Fixed deposits': 0, [INV]: 0, 'Gaming': 0, 'TDS receivable': 0, 'Credit cards': 0, 'Debtors': 0, 'Creditors': 0 };
     for (const a of openAcc()) {
       const v = accEff(a); if (!v) continue;
       if (a.tmpl === 'card') g['Credit cards'] += v;
       else if (a.tmpl === 'fd') g['Fixed deposits'] += v;
-      else if (a.tmpl === 'cost') g['Investments (cost)'] += v;
+      else if (a.tmpl === 'cost') g[INV] += v;
       else if (a.tmpl === 'receivable') g['TDS receivable'] += v;
       else if (a.type === 'gambling' || a.type === 'snooker') g['Gaming'] += v;
       else g['Bank & cash'] += v;
@@ -516,7 +517,7 @@
   // ---------- LEDGER ----------
   function moveText(r) {
     const v = (x) => r.entity === 'loan' ? (x < 0 ? inr2(-x) + ' Cr' : inr2(x) + ' Dr') : inr2(x);
-    const ex = (x) => r.entity === 'card' && x !== null && x !== undefined ? ` + EMI ${inr2(x)}` : '';
+    const ex = (x) => x === null || x === undefined ? '' : r.entity === 'card' ? ` + EMI ${inr2(x)}` : Number(x) ? ` <span style="font-size:11px;">(MTM ${signed(Number(x))})</span>` : '';
     const o = r.old_value === null ? '—' : v(Number(r.old_value)) + ex(r.old_extra);
     const n = r.new_value === null ? '—' : v(Number(r.new_value)) + ex(r.new_extra);
     return `${o} → ${n}`;

@@ -1,5 +1,14 @@
 # FCC CHANGELOG
 
+## 2026-12-21 — Net Worth at market value (Migration 035)
+- Investment accounts linked to Portfolio (`accounts.mtm_source` = `india` | `us`) now count in Net Worth at **market value**: balance stays the **cost** (Update → add to cost unchanged) plus `mtm_adjust` = holdings market value − holdings cost from the latest portfolio mark.
+- Each mark (07:40 / 19:40 IST, Mon–Fri) calls `fcc_portfolio_mtm_apply`, which moves `mtm_adjust` and writes a ledger row (source **MTM**), so the ledger's running Net Worth still equals Net Worth. Unpriced holdings count at cost.
+- Opening: MTM is zeroed before the reset and the latest mark re-applied at books start.
+- App: Home group "Investments (MTM)", ledger shows the MTM part of each move.
+
+**Files modified:** migrations/035_nw_at_mtm.sql, scripts/portfolio_mtm.py, index.html, FCC_DATABASE_SCHEMA.md, FCC_MASTER_SPEC.md, FCC_CHANGELOG.md
+**Database changes:** `accounts.mtm_source`, `mtm_adjust`, `mtm_as_of`; `fcc_reset_nw`, `fcc_ledger_accounts`, `fcc_open_books` redefined; new `fcc_portfolio_mtm_apply`
+
 ## 2026-12-21 — Daily portfolio cost & MTM (Migration 034)
 - `scripts/portfolio_mtm.py` marks every holding to market (Yahoo Finance: NSE `.NS` → BSE `.BO`; US stocks × USD/INR) and upserts one row per date and session into `portfolio_marks`. Runs at the market-brief times (07:40 and 19:40 IST, Mon–Fri) as scheduled tasks in the FCC chat; secret key from the network proxy, no holdings or figures in the repo.
 - Portfolio uses the latest mark for prices (ETFs and US stocks now priced, not shown at cost) and adds a **Daily cost & MTM** table (cost, MTM, unrealised, day change, change vs previous mark).

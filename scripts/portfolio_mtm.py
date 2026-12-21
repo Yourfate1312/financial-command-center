@@ -3,8 +3,8 @@
 
 Reads holdings (investments, investment_lots, investment_sales) from Supabase, prices each one on
 Yahoo Finance (NSE `.NS`, then BSE `.BO`; category 'US Stocks' = US ticker converted at USD/INR),
-and upserts one row per (date, session) into `portfolio_marks`. Information only: Net Worth and the
-account balances are not touched.
+and upserts one row per (date, session) into `portfolio_marks`. The account balances (cost) are not touched; after saving, fcc_portfolio_mtm_apply moves the
+MTM adjustment of the linked accounts (accounts.mtm_source) so Net Worth carries them at market value.
 
 The Supabase secret key is NOT in this file or the repo: the session's network proxy adds the
 `apikey` header for the FCC Supabase host. No holdings or figures are stored in this repo.
@@ -124,6 +124,7 @@ def main():
            "holdings": [{k: h.get(k) for k in ("sym", "cat", "ticker", "qty", "cost", "ccy", "price", "prev", "price_inr", "value", "pnl", "day")} for h in H]}
     if not a.dry_run:
         call("POST", "/portfolio_marks?on_conflict=user_id,mark_date,session", [row], "resolution=merge-duplicates,return=minimal")
+        nw_move = call("POST", "/rpc/fcc_portfolio_mtm_apply", {"p_uid": uid, "p_date": row["mark_date"], "p_session": a.session})
     def f(n):  # Indian grouping: ₹12,34,567.89
         s, (w, d) = ("−" if n < 0 else ""), f"{abs(n):.2f}".split(".")
         head, tail = w[:-3], w[-3:]
@@ -134,6 +135,8 @@ def main():
           f"day {f(row['day_change'])} · priced {len(P)}/{len(H)}" + (f" · USD/INR {fx:.4f}" if fx else "")
           + (f" · unpriced (at cost): {', '.join(unpriced)}" if unpriced else ""))
     top = sorted(P, key=lambda x: x["day"])
+    if not a.dry_run:
+        print(f"Net Worth (investments at MTM): moved {f(float(nw_move or 0))} with this mark (ledger source 'MTM').")
     print("Biggest day moves: " + ", ".join(f"{h['sym']} {f(h['day'])}" for h in (top[:2] + top[-2:])))
 
 
