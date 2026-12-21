@@ -139,6 +139,9 @@
     .ss-table td:nth-child(6) { grid-column: 1 / 3; } .ss-table td:nth-child(7) { text-align: right !important; }
     .bt-table td:nth-child(3) { grid-column: 1 / -1; } .bt-table td:nth-child(6) { grid-column: auto; } .bt-table td:nth-child(7) { grid-column: 3; text-align: right !important; }
     .bt-table td:nth-child(8) { grid-column: 1 / -1; }
+    .gm-table td:nth-child(4) { grid-column: auto; } .gm-table td:nth-child(5) { grid-column: 1 / -1; } .gm-table td:nth-child(6) { grid-column: 1 / -1; }
+    .sk-table td:nth-child(2) { grid-column: 2 / -1; text-align: right !important; } .sk-table td:nth-child(6) { grid-column: 1 / -1; } .sk-table td:nth-child(7) { grid-column: 1 / -1; text-align: left !important; }
+    .sk-table td:nth-child(3)::before { content: 'People '; color: var(--text-dim); font-size: 11px; } .sk-table td:nth-child(4)::before { content: 'Balances '; color: var(--text-dim); font-size: 11px; } .sk-table td:nth-child(5)::before { content: 'Noted '; color: var(--text-dim); font-size: 11px; }
     .bt-mini { font-size: 12px; } .bt-mini th, .bt-mini td { padding: 5px 4px; }
     .mobile-tabbar { display: grid; grid-template-columns: repeat(8, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
       background: var(--panel); border-top: 1px solid var(--border); padding-bottom: env(safe-area-inset-bottom); }
@@ -224,7 +227,7 @@
       <button data-page="brief">Brief</button>
       <button data-page="sectors">Sectors</button>
       <button data-page="portfolio">Portfolio</button>
-      <button data-page="sessions">Sessions</button>
+      <button data-page="sessions">Gambling</button>
       <button data-page="ledger">Ledger</button>
       <button data-page="settings">Settings</button>
     </nav>
@@ -265,8 +268,8 @@
     <!-- SESSIONS -->
     <section class="page" id="page-sessions">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
-        <h2 id="ss-title" style="margin:0;">Poker &amp; snooker sessions</h2>
-        <div class="chips" id="ss-kind" style="margin:0;"><button class="chip" data-k="sessions">Sessions</button><button class="chip" data-k="bets">Bets</button></div>
+        <h2 id="ss-title" style="margin:0;">Gambling</h2>
+        <div class="chips" id="ss-kind" style="margin:0;"><button class="chip" data-k="snooker">Snooker</button><button class="chip" data-k="cards">Cards</button><button class="chip" data-k="stake">Stake</button><button class="chip" data-k="bets">Bets</button></div>
       </div>
       <div id="ss-root" style="margin-top:12px;"></div>
     </section>
@@ -333,7 +336,7 @@
     <button data-page="brief"><span class="ico">✎</span>Brief</button>
     <button data-page="sectors"><span class="ico">◎</span>Sectors</button>
     <button data-page="portfolio"><span class="ico">▤</span>Folio</button>
-    <button data-page="sessions"><span class="ico">♠</span>Sessions</button>
+    <button data-page="sessions"><span class="ico">♠</span>Gambling</button>
     <button data-page="ledger"><span class="ico">☰</span>Ledger</button>
     <button data-page="settings"><span class="ico">⚙</span>Settings</button>
   </nav>
@@ -399,6 +402,8 @@
     // Bets: P/L-only log (no effect on balances or Net Worth). Loaded separately so a problem here never blocks FCC.
     const b = await sb.from('bets').select('*').order('bet_date', { ascending: false }).order('created_at', { ascending: false });
     S.bets = b.error ? [] : (b.data || []); S.betsErr = b.error ? b.error.message : '';
+    const k = await sb.from('stake_sessions').select('*').order('session_date', { ascending: false }).order('created_at', { ascending: false });
+    S.stakeSessions = k.error ? [] : (k.data || []);
   }
 
   async function refresh() {
@@ -1013,54 +1018,161 @@
 
   // ---------- SESSIONS ----------
   const SS_KEY = 'fcc.session.acct';
+  // Gambling: Snooker | Cards (session P&L) · Stake (balance + Stake people, reconciled to noted P&L) · Bets
+  const G_KINDS = { snooker: 'Snooker', cards: 'Cards', stake: 'Stake', bets: 'Bets' };
   function renderSessions() {
-    const kind = localStorage.getItem('fcc.sessions.kind') === 'bets' ? 'bets' : 'sessions';
-    $('ss-title').innerHTML = kind === 'bets' ? 'Bets' : 'Poker &amp; snooker sessions';
+    let kind = localStorage.getItem('fcc.sessions.kind'); if (!G_KINDS[kind]) kind = 'snooker';
+    $('ss-title').textContent = 'Gambling';
     document.querySelectorAll('#ss-kind .chip').forEach((c) => { c.classList.toggle('on', c.dataset.k === kind); c.onclick = () => { localStorage.setItem('fcc.sessions.kind', c.dataset.k); renderSessions(); }; });
     if (kind === 'bets') return renderBets();
     const root = $('ss-root');
     if (!S.bs) { root.innerHTML = `<div class="banner">Save your opening balances first: <b>Settings → Opening</b>.</div>`; return; }
+    if (kind === 'stake') return renderStake(root);
+    renderGame(root, kind);
+  }
+
+  // ----- Snooker / Cards: P&L per session -----
+  function renderGame(root, game) {
     const today = istToday(), month = today.slice(0, 7), saved = JSON.parse(localStorage.getItem(SS_KEY) || '{}');
-    const defAcc = (g) => saved[g] || (balanceAccs().find((a) => new RegExp(g, 'i').test(a.name)) || balanceAccs().find((a) => a.type === 'cash') || balanceAccs()[0] || {}).id;
-    const stat = (g) => { const all = S.sessions.filter((s) => s.game === g), m = all.filter((s) => s.session_date.startsWith(month));
-      const sum = (xs) => xs.reduce((t, s) => t + Number(s.result), 0), wins = all.filter((s) => Number(s.result) > 0).length;
-      return `<div class="tile"><div class="t">${g}</div><div class="v ${cls(sum(m))}">${signed(sum(m))} <span class="dim" style="font-size:11px;">this month</span></div>
-        <div class="dim" style="margin-top:4px;">All time <b class="${cls(sum(all))}">${signed(sum(all))}</b> · ${all.length} sessions · win ${all.length ? Math.round(wins / all.length * 100) : 0}%</div></div>`; };
+    const all = S.sessions.filter((s) => s.game === game || (game === 'cards' && s.game === 'poker'));
+    const res = (s) => Number(s.result), sum = (xs) => xs.reduce((t, s) => t + res(s), 0);
+    const m = all.filter((s) => s.session_date.startsWith(month)), wins = all.filter((s) => res(s) > 0).length;
+    const sorted = all.slice().sort((a, b) => res(b) - res(a));
+    const tile = (t, v, c = '', sub = '') => `<div class="tile"><div class="t">${t}</div><div class="v ${c}">${v}</div>${sub ? `<div class="dim" style="margin-top:4px;">${sub}</div>` : ''}</div>`;
+    // running total, oldest → newest
+    let run = 0; const runMap = {}; all.slice().sort((a, b) => a.session_date.localeCompare(b.session_date) || a.created_at.localeCompare(b.created_at)).forEach((s) => { run += res(s); runMap[s.id] = run; });
+    const grp = (key) => { const g = {}; all.forEach((s) => { const k = key(s) || '—'; (g[k] = g[k] || []).push(s); }); return Object.entries(g).map(([k, v]) => [k, v.length, sum(v), v.filter((x) => res(x) > 0).length]); };
+    const mini = (title, rows) => rows.length ? `<div class="panel"><div style="font-weight:600; margin-bottom:8px;">${title}</div><table class="bt-mini"><thead><tr><th></th><th class="num">Sessions</th><th class="num">P&amp;L</th><th class="num">Win %</th></tr></thead><tbody>${rows.map(([k, n, p, w]) =>
+      `<tr><td>${esc(k)}</td><td class="num">${n}</td><td class="num ${cls(p)}"><b>${signed(p)}</b></td><td class="num">${Math.round(w / n * 100)}%</td></tr>`).join('')}</tbody></table></div>` : '';
+    const settle = saved['g-' + game] || '';
+    const settleOpts = `<optgroup label="Cash / bank">${balanceAccs().map((b) => `<option value="a:${b.id}" ${settle === 'a:' + b.id ? 'selected' : ''}>${esc(b.name)}</option>`).join('')}</optgroup>
+      <optgroup label="A person (Dr / Cr)">${openLoans().filter((l) => !provLoans()[l.id]).map((l) => `<option value="l:${l.id}" ${settle === 'l:' + l.id ? 'selected' : ''}>${esc(l.counterparty)}</option>`).join('')}</optgroup>`;
     root.innerHTML = `
-      <div class="tiles" style="margin-bottom:14px;">${stat('poker')}${stat('snooker')}</div>
-      <div class="panel">
-        <div class="chips" id="ss-game"><button class="chip on" data-g="poker">Poker</button><button class="chip" data-g="snooker">Snooker</button></div>
-        <div class="form-grid">
-          <div><label>Date</label><input type="date" id="ss-d" value="${today}" min="${S.bs}" max="${today}"></div>
-          <div><label>Put in ₹</label><input id="ss-in" inputmode="decimal" placeholder="0"></div>
-          <div><label>Took out ₹</label><input id="ss-out" inputmode="decimal" placeholder="0"></div>
-          <div><label>Money from / to</label><select id="ss-acc">${accOpts(defAcc('poker'))}</select></div>
-          <div style="grid-column: span 2;"><label>Note</label><input id="ss-note" placeholder="optional"></div>
-        </div>
-        <div style="margin-top:10px; display:flex; gap:12px; align-items:center;"><button class="btn-primary" id="ss-save">Save session</button><span id="ss-res" class="dim"></span></div>
-        <div class="err" id="ss-err"></div>
+      <div class="tiles" style="margin-bottom:14px;">
+        ${tile(G_KINDS[game] + ' · this month', signed(sum(m)), cls(sum(m)), `${m.length} session${m.length === 1 ? '' : 's'}`)}
+        ${tile('All time', signed(sum(all)), cls(sum(all)), `${all.length} session${all.length === 1 ? "" : "s"} · win ${all.length ? Math.round(wins / all.length * 100) : 0}% · avg ${all.length ? signed(sum(all) / all.length) : '—'}`)}
+        ${tile('Best / worst', all.length ? `${signed(res(sorted[0]))} / ${signed(res(sorted[sorted.length - 1]))}` : '—', '', all.length ? `${fmtD(sorted[0].session_date)} / ${fmtD(sorted[sorted.length - 1].session_date)}` : '')}
       </div>
-      <div class="panel">${S.sessions.length ? `<table class="ss-table"><thead><tr><th>Date</th><th>Game</th><th class="num">In</th><th class="num">Out</th><th class="num">Result</th><th>Account · note</th><th></th></tr></thead><tbody>
-        ${S.sessions.map((s) => `<tr><td class="dim" style="white-space:nowrap;">${fmtD(s.session_date)}</td><td>${s.game === 'poker' ? 'Poker' : 'Snooker'}</td><td class="num">${inr2(s.put_in)}</td><td class="num">${inr2(s.took_out)}</td>
-          <td class="num ${cls(Number(s.result))}"><b>${signed(Number(s.result))}</b></td><td class="dim">${esc(S.accounts.find((a) => a.id === s.account_id)?.name || '')}${s.note ? ' · ' + esc(s.note) : ''}</td>
-          <td><button class="btn-ghost btn-sm" data-ssdel="${s.id}">Delete</button></td></tr>`).join('')}</tbody></table>` : '<div class="dim">No sessions yet.</div>'}</div>`;
-    let game = 'poker';
-    root.querySelectorAll('#ss-game .chip').forEach((c) => c.onclick = () => { game = c.dataset.g; root.querySelectorAll('#ss-game .chip').forEach((x) => x.classList.toggle('on', x === c)); $('ss-acc').value = defAcc(game) || ''; });
-    const res = () => { const r = (num($('ss-out').value) || 0) - (num($('ss-in').value) || 0); $('ss-res').innerHTML = (num($('ss-in').value) || num($('ss-out').value)) ? `Result <b class="${cls(r)}">${signed(r)}</b>` : ''; };
-    $('ss-in').oninput = res; $('ss-out').oninput = res;
-    $('ss-save').onclick = async () => {
-      const pi = num($('ss-in').value) || 0, po = num($('ss-out').value) || 0;
-      if (pi < 0 || po < 0 || (!pi && !po)) return showMsg($('ss-err'), 'Enter what you put in and/or took out.');
-      showMsg($('ss-err'), '');
-      const { error } = await sb.from('game_sessions').insert({ user_id: S.uid, session_date: $('ss-d').value, game, put_in: pi, took_out: po, account_id: $('ss-acc').value, note: $('ss-note').value.trim() || null });
-      if (error) return showMsg($('ss-err'), error.message);
-      saved[game] = $('ss-acc').value; localStorage.setItem(SS_KEY, JSON.stringify(saved));
+      <div class="panel">
+        <div style="font-weight:600; margin-bottom:8px;">Record a ${G_KINDS[game].toLowerCase()} session</div>
+        <div class="form-grid">
+          <div><label>Date</label><input type="date" id="gm-d" value="${today}" min="${S.bs}" max="${today}"></div>
+          <div><label>Result</label><select id="gm-wl"><option value="1">Won</option><option value="-1">Lost</option></select></div>
+          <div><label>P&amp;L ₹</label><input id="gm-amt" inputmode="decimal" placeholder="0"></div>
+          <div><label>Settled via</label><select id="gm-set">${settleOpts}</select></div>
+          <div><label>Venue</label><input id="gm-venue" placeholder="optional"></div>
+          <div><label>Players</label><input id="gm-players" placeholder="optional"></div>
+          <div style="grid-column: span 2;"><label>Note</label><input id="gm-note" placeholder="optional"></div>
+        </div>
+        <div style="margin-top:10px; display:flex; gap:12px; align-items:center;"><button class="btn-primary" id="gm-save">Save session</button><span id="gm-res" class="dim"></span></div>
+        <div class="err" id="gm-err"></div>
+        <div class="dim" style="font-size:11px; margin-top:6px;">A win adds to the account (or to what the person owes you); a loss takes from it (or adds to what you owe them). Every session shows in the Ledger.</div>
+      </div>
+      <div class="panel">${all.length ? `<table class="ss-table gm-table"><thead><tr><th>Date</th><th class="num">P&amp;L</th><th class="num">Running</th><th>Settled via</th><th>Venue · players · note</th><th></th></tr></thead><tbody>
+        ${all.map((s) => `<tr><td class="dim" style="white-space:nowrap;">${fmtD(s.session_date)}</td><td class="num ${cls(res(s))}"><b>${signed(res(s))}</b></td><td class="num ${cls(runMap[s.id])}">${signed(runMap[s.id])}</td>
+          <td>${esc(s.account_id ? (S.accounts.find((a) => a.id === s.account_id)?.name || '') : (S.loans.find((l) => l.id === s.loan_id)?.counterparty || ''))}</td>
+          <td class="dim">${esc([s.venue, s.players, s.note].filter(Boolean).join(' · '))}</td>
+          <td><button class="btn-ghost btn-sm" data-ssdel="${s.id}">Delete</button></td></tr>`).join('')}</tbody></table>` : `<div class="dim">No ${G_KINDS[game].toLowerCase()} sessions yet.</div>`}</div>
+      ${mini('By month', grp((s) => s.session_date.slice(0, 7)).sort((a, b) => b[0].localeCompare(a[0])))}
+      ${mini('By venue', grp((s) => s.venue).sort((a, b) => b[2] - a[2]))}`;
+    const prev = () => { const a = num($('gm-amt').value); $('gm-res').innerHTML = a ? `P&amp;L <b class="${cls(a * $('gm-wl').value)}">${signed(a * $('gm-wl').value)}</b>` : ''; };
+    $('gm-amt').oninput = prev; $('gm-wl').onchange = prev;
+    $('gm-save').onclick = async () => {
+      const a = num($('gm-amt').value); if (!a || a <= 0) return showMsg($('gm-err'), 'Enter the amount you won or lost.');
+      const pnl = a * Number($('gm-wl').value), set = $('gm-set').value; if (!set) return showMsg($('gm-err'), 'Choose how it was settled.');
+      showMsg($('gm-err'), '');
+      const row = { user_id: S.uid, session_date: $('gm-d').value, game, put_in: pnl < 0 ? -pnl : 0, took_out: pnl > 0 ? pnl : 0,
+        venue: $('gm-venue').value.trim() || null, players: $('gm-players').value.trim() || null, note: $('gm-note').value.trim() || null };
+      row[set.startsWith('a:') ? 'account_id' : 'loan_id'] = set.slice(2);
+      const { error } = await sb.from('game_sessions').insert(row);
+      if (error) return showMsg($('gm-err'), error.message);
+      saved['g-' + game] = set; localStorage.setItem(SS_KEY, JSON.stringify(saved));
       await refresh(); goTo('sessions');
     };
     root.querySelectorAll('[data-ssdel]').forEach((b) => b.onclick = async () => {
       const s = S.sessions.find((x) => x.id === b.dataset.ssdel);
-      if (!confirm(`Delete this ${s.game} session (${signed(Number(s.result))})? The account is reversed and the ledger keeps both rows.`)) return;
+      if (!confirm(`Delete this ${G_KINDS[game].toLowerCase()} session (${signed(res(s))})? It is reversed and the ledger keeps both rows.`)) return;
       const { error } = await sb.from('game_sessions').delete().eq('id', s.id);
+      if (error) return alert(error.message);
+      await refresh(); goTo('sessions');
+    });
+  }
+
+  // ----- Stake: new balance + Stake people, reconciled to the P&L you noted -----
+  const isStakeLoan = (l) => /stake/i.test(l.counterparty) && !/tax provision/i.test(l.counterparty) && !provLoans()[l.id];
+  function renderStake(root) {
+    const today = istToday(), stake = openAcc().find((a) => a.type === 'gambling' && /stake/i.test(a.name)) || openAcc().find((a) => /stake/i.test(a.name));
+    if (!stake) { root.innerHTML = '<div class="banner">No Stake account found. Add it under Settings → Accounts.</div>'; return; }
+    const people = openLoans().filter(isStakeLoan), ss = S.stakeSessions || [];
+    const recd = ss.filter((x) => x.status === 'reconciled'), pend = ss.filter((x) => x.status === 'pnl_pending'), unrec = ss.filter((x) => x.status === 'unreconciled');
+    const tot = (xs, k) => xs.reduce((t, x) => t + Number(x[k] || 0), 0);
+    const prov = provLoans(), pl = Object.keys(prov).find((k) => prov[k].id === stake.id), provLoan = pl && S.loans.find((l) => l.id === pl);
+    const tile = (t, v, c = '', sub = '') => `<div class="tile"><div class="t">${t}</div><div class="v ${c}">${v}</div>${sub ? `<div class="dim" style="margin-top:4px;">${sub}</div>` : ''}</div>`;
+    const badge = (st) => st === 'reconciled' ? '<span class="pos">✓ reconciled</span>' : st === 'unreconciled' ? '<span class="neg">≠ unreconciled</span>' : '<span class="dim">P&amp;L on hold</span>';
+    root.innerHTML = `
+      <div class="tiles" style="margin-bottom:14px;">
+        ${tile('Stake balance', inr2(stake.balance), '', provLoan ? `Tax provision ${inr2(-loanVal(provLoan))} (${provPct(stake)}%)` : 'No tax provision set')}
+        ${tile('Stake P&amp;L (reconciled)', signed(tot(recd, 'noted_pnl')), cls(tot(recd, 'noted_pnl')), `${recd.length} session${recd.length === 1 ? '' : 's'}`)}
+        ${tile('Open items', `${pend.length + unrec.length}`, pend.length + unrec.length ? 'neg' : '', `${pend.length} P&amp;L on hold · ${unrec.length} unreconciled (${signed(tot(unrec, 'difference'))})`)}
+      </div>
+      <div class="panel">
+        <div style="font-weight:600; margin-bottom:8px;">Record a Stake update</div>
+        <div class="form-grid">
+          <div><label>Date</label><input type="date" id="sk-d" value="${today}" min="${S.bs}" max="${today}"></div>
+          <div><label>New Stake balance ₹ <span class="dim">(now ${inr2(stake.balance)})</span></label><input id="sk-bal" inputmode="decimal" placeholder="${inr2(stake.balance)}"></div>
+        </div>
+        <div style="margin:12px 0 4px; font-weight:600; font-size:13px;">Stake people <span class="dim" style="font-weight:400;">— new figure; leave blank if unchanged</span></div>
+        ${people.map((l) => { const v = loanVal(l); return `<div class="form-grid sk-p"><div><label>${esc(l.counterparty)} <span class="dim">(now ${v < 0 ? inr2(-v) + ' Cr' : inr2(v) + ' Dr'})</span></label>
+          <div class="pair"><input data-skp="${l.id}" inputmode="decimal" placeholder="${inr2(Math.abs(v))}"><select data-sks="${l.id}"><option value="DR" ${v >= 0 ? 'selected' : ''}>Dr</option><option value="CR" ${v < 0 ? 'selected' : ''}>Cr</option></select></div></div></div>`; }).join('') || '<div class="dim">No Stake people yet (names containing "Stake", e.g. "Rahul – Stake").</div>'}
+        <div class="form-grid" style="margin-top:6px;"><div><label>New Stake person (optional)</label><input id="sk-nn" placeholder="e.g. Jai – Stake"></div>
+          <div><label>Amount</label><div class="pair"><input id="sk-nv" inputmode="decimal" placeholder="0"><select id="sk-ns"><option value="DR">Dr</option><option value="CR">Cr</option></select></div></div></div>
+        <div class="form-grid" style="margin-top:10px;">
+          <div><label>Your P&amp;L ₹ (from your notes)</label><div class="pair"><select id="sk-wl"><option value="1">Profit</option><option value="-1">Loss</option></select><input id="sk-pnl" inputmode="decimal" placeholder="blank = on hold"></div></div>
+          <div><label>Note</label><input id="sk-note" placeholder="optional"></div>
+        </div>
+        <div id="sk-reco" class="panel" style="margin:10px 0 0; background:var(--panel-2);"></div>
+        <div style="margin-top:10px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;"><button class="btn-primary" id="sk-save">Save Stake update</button><button class="btn-ghost" id="sk-force" style="display:none;">Save as unreconciled</button></div>
+        <div class="err" id="sk-err"></div>
+      </div>
+      <div class="panel"><div style="font-weight:600; margin-bottom:8px;">Stake history</div>${ss.length ? `<table class="ss-table sk-table"><thead><tr><th>Date</th><th class="num">Stake</th><th class="num">People Δ</th><th class="num">Balances say</th><th class="num">You noted</th><th>Status</th><th></th></tr></thead><tbody>
+        ${ss.map((x) => `<tr><td class="dim" style="white-space:nowrap;">${fmtD(x.session_date)}</td><td class="num">${inr2(x.stake_before)} → ${inr2(x.stake_after)}</td><td class="num ${cls(Number(x.people_change))}">${signed(Number(x.people_change))}</td>
+          <td class="num ${cls(Number(x.implied_pnl))}"><b>${signed(Number(x.implied_pnl))}</b></td><td class="num">${x.noted_pnl === null ? '<span class="dim">—</span>' : signed(Number(x.noted_pnl))}</td>
+          <td>${badge(x.status)}${x.status === 'unreconciled' ? ` <span class="dim">(${signed(Number(x.difference))})</span>` : ''}${x.note ? `<div class="dim" style="font-size:11px;">${esc(x.note)}</div>` : ''}</td>
+          <td>${x.status !== 'reconciled' ? `<button class="btn-ghost btn-sm" data-skpnl="${x.id}">${x.status === 'pnl_pending' ? 'Add P&amp;L' : 'Fix P&amp;L'}</button>` : ''}</td></tr>`).join('')}</tbody></table>` : '<div class="dim">No Stake updates yet.</div>'}</div>
+      <div class="dim" style="font-size:11px;">Check: your P&amp;L = (new Stake − old Stake) + change in Stake people (Dr +, Cr −). FCC moves the Stake balance, each person and the ${provPct(stake) || 0}% tax provision in one go.</div>`;
+    const read = () => {
+      const bal = num($('sk-bal').value), nb = bal === null ? Number(stake.balance) : bal, lines = []; let pc = 0;
+      people.forEach((l) => { const raw = num(root.querySelector(`[data-skp="${l.id}"]`).value); if (raw === null) return;
+        const nv = (root.querySelector(`[data-sks="${l.id}"]`).value === 'CR' ? -1 : 1) * Math.abs(raw); if (nv === loanVal(l)) return; lines.push({ id: l.id, value: nv }); pc += nv - loanVal(l); });
+      const nn = $('sk-nn').value.trim(), nvv = num($('sk-nv').value);
+      if (nn && nvv) { const v = ($('sk-ns').value === 'CR' ? -1 : 1) * Math.abs(nvv); lines.push({ name: nn, value: v }); pc += v; }
+      const p = num($('sk-pnl').value), noted = p === null ? null : p * Number($('sk-wl').value);
+      const implied = Math.round(((nb - Number(stake.balance)) + pc) * 100) / 100;
+      return { nb, lines, pc, implied, noted, changed: nb !== Number(stake.balance) || lines.length };
+    };
+    const show = () => {
+      const r = read(), diff = r.noted === null ? null : Math.round((r.noted - r.implied) * 100) / 100;
+      $('sk-reco').innerHTML = !r.changed ? '<span class="dim">Enter the new balance and/or people to see the reconciliation.</span>' :
+        `Stake ${signed(r.nb - Number(stake.balance))} + people ${signed(r.pc)} = balances say <b class="${cls(r.implied)}">${signed(r.implied)}</b>` +
+        (r.noted === null ? ' · <span class="dim">your P&amp;L on hold</span>' : diff === 0 ? ` · you noted ${signed(r.noted)} · <b class="pos">✓ reconciles</b>` : ` · you noted ${signed(r.noted)} · <b class="neg">difference ${signed(diff)}</b>`);
+      $('sk-force').style.display = 'none';
+    };
+    root.querySelectorAll('#sk-bal, #sk-nv, #sk-nn, #sk-pnl, [data-skp]').forEach((i) => i.oninput = show);
+    root.querySelectorAll('#sk-wl, #sk-ns, [data-sks]').forEach((i) => i.onchange = show); show();
+    const save = async (accept) => {
+      const r = read(); if (!r.changed) return showMsg($('sk-err'), 'Nothing changed.');
+      showMsg($('sk-err'), '');
+      const { error } = await sb.rpc('fcc_stake_session', { p_date: $('sk-d').value, p_account: stake.id, p_new_balance: r.nb, p_people: r.lines,
+        p_noted_pnl: r.noted, p_note: $('sk-note').value.trim() || null, p_accept_difference: !!accept });
+      if (error) { showMsg($('sk-err'), error.message); if (/reconcile/i.test(error.message)) $('sk-force').style.display = ''; return; }
+      await refresh(); goTo('sessions');
+    };
+    $('sk-save').onclick = () => save(false); $('sk-force').onclick = () => save(true);
+    root.querySelectorAll('[data-skpnl]').forEach((b) => b.onclick = async () => {
+      const x = ss.find((y) => y.id === b.dataset.skpnl), v = prompt(`Your P&L for ${fmtD(x.session_date)} (balances say ${signed(Number(x.implied_pnl))}). Use − for a loss:`, x.noted_pnl ?? '');
+      if (v === null) return; const p = num(v); if (p === null) return alert('Enter a number.');
+      let { error } = await sb.rpc('fcc_stake_session_pnl', { p_id: x.id, p_noted_pnl: p, p_accept_difference: false });
+      if (error && /reconcile/i.test(error.message) && confirm(error.message + '\n\nSave it as unreconciled?')) ({ error } = await sb.rpc('fcc_stake_session_pnl', { p_id: x.id, p_noted_pnl: p, p_accept_difference: true }));
       if (error) return alert(error.message);
       await refresh(); goTo('sessions');
     });

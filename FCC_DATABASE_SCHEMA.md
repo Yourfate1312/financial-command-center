@@ -599,6 +599,12 @@ One-time opening reset. While `profiles.books_start` is NULL nothing changes (no
 
 ---
 
+## GAMBLING (Migration 033)
+- **`game_sessions`** now: game `poker`|`snooker`|`cards`; settled to **either** `account_id` **or** `loan_id` (check `game_sessions_settle_one`); `venue`, `players`. Insert posts the result to the account balance, or a `loan_entries` row (win = DR, loss = CR) dated max(session date, loan opening). Delete reverses; update refused; no future dates; books must be started.
+- **TABLE `stake_sessions`** (id, user_id, session_date, account_id, stake_before, stake_after, people_change, implied_pnl, noted_pnl, difference, status `reconciled`|`unreconciled`|`pnl_pending`, people jsonb, note, batch, created_at). RLS by owner; update only of noted_pnl/difference/status/note; books-start guard.
+- **`fcc_stake_session(p_date, p_account, p_new_balance, p_people jsonb [{id,value}|{name,value}], p_noted_pnl, p_note, p_accept_difference)`** — value = signed (Dr +, Cr −). Builds `fcc_update` lines (new names → new loans), implied P&L = ΔStake + Σ Δpeople; raises "Doesn't reconcile…" on a mismatch unless accepted.
+- **`fcc_stake_session_pnl(p_id, p_noted_pnl, p_accept_difference)`** — add or correct the noted P&L later.
+
 ## TABLE: account_reconciliations
 
 **Purpose:** Manual reconciliation events. Comparison record only — never modifies financial data.

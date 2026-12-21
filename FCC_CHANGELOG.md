@@ -1,5 +1,14 @@
 # FCC CHANGELOG
 
+## 2026-12-21 — Gambling section (Migration 033)
+- Tab **Sessions → Gambling** with chips **Snooker · Cards · Stake · Bets**.
+- **Snooker / Cards:** session-wise P&L (won/lost ₹), settled to a cash/bank account **or a person** (win → Dr up / Cr down; loss → the reverse). Venue, players, note; running total, win rate, best/worst, by month and by venue. Edits refused — delete (auto-reversed) and re-enter. Old `poker` rows show under Cards.
+- **Stake:** one update = new Stake balance + new figure for each Stake person (or a new one). FCC posts all of it in one `fcc_update` (tax provision follows), and checks it: P&L implied = ΔStake + Δpeople (Dr +, Cr −) against the P&L the owner noted. Mismatch is refused unless saved as *unreconciled* (difference kept); P&L can be left *on hold* and added later.
+- Built-in checks run live: backup → dry run with rollback → commit; Net Worth and ledger unchanged by the migration.
+
+**Files modified:** index.html, migrations/033_gambling.sql, FCC_MASTER_SPEC.md, FCC_DATABASE_SCHEMA.md, FCC_CHANGELOG.md
+**Database changes:** `game_sessions` (+ `cards`, `loan_id`, `venue`, `players`; account or person), new `stake_sessions`, functions `fcc_stake_session`, `fcc_stake_session_pnl`
+
 ## 2026-12-18 — Credit Card Auditor chat linked to FCC
 - New **"Credit Card Auditor"** chat (Claude app) audits Kotak and IDFC card statements from Gmail and ends each audit with an **FCC entry** block for Update → Credit cards — statement (statement date, outstanding excl. EMI, EMI outstanding incl. future interest + GST).
 - Owner enters the figures; nothing is written to Supabase from the chat, and no statement figures are stored in this public repo. Provisional figures wait until the bank's own statement confirms them.
