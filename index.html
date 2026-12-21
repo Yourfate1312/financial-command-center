@@ -139,6 +139,7 @@
     .ss-table td:nth-child(6) { grid-column: 1 / 3; } .ss-table td:nth-child(7) { text-align: right !important; }
     .bt-table td:nth-child(3) { grid-column: 1 / -1; } .bt-table td:nth-child(6) { grid-column: auto; } .bt-table td:nth-child(7) { grid-column: 3; text-align: right !important; }
     .bt-table td:nth-child(8) { grid-column: 1 / -1; }
+    .pf-upd { font-size: 11px; margin-top: 3px; min-width: 200px; max-width: 280px; white-space: normal; color: var(--text); } .pf-upd a { color: var(--amber); }
     .pm-table thead { display: none; } .pm-table tr { display: grid; grid-template-columns: 1fr 1fr 1fr; padding: 8px 0; border-bottom: 1px solid var(--border); } .pm-table td { border: none; padding: 2px 0; text-align: left !important; } .pm-table td:nth-child(1) { grid-column: 1 / -1; } .pm-table td:nth-child(2)::before { content: 'Cost '; color: var(--text-dim); font-size: 11px; } .pm-table td:nth-child(3)::before { content: 'MTM '; color: var(--text-dim); font-size: 11px; } .pm-table td:nth-child(4)::before { content: 'Unrl '; color: var(--text-dim); font-size: 11px; } .pm-table td:nth-child(5)::before { content: 'Day '; color: var(--text-dim); font-size: 11px; } .pm-table td:nth-child(6)::before { content: 'Δ '; color: var(--text-dim); font-size: 11px; } .pm-table td:nth-child(7)::before { content: 'Priced '; color: var(--text-dim); font-size: 11px; }
     .gm-table td:nth-child(4) { grid-column: auto; } .gm-table td:nth-child(5) { grid-column: 1 / -1; } .gm-table td:nth-child(6) { grid-column: 1 / -1; }
     .sk-table td:nth-child(2) { grid-column: 2 / -1; text-align: right !important; } .sk-table td:nth-child(6) { grid-column: 1 / -1; } .sk-table td:nth-child(7) { grid-column: 1 / -1; text-align: left !important; }
@@ -946,15 +947,9 @@
     const fmtQ = (q) => q.toLocaleString('en-IN', { maximumFractionDigits: 6 });
     return { tCost, tVal, tPl, html: `
       <h3>${title}</h3>
-      <div class="tiles">
-        <div class="tile"><div class="t">Market value</div><div class="v">${inr(tVal)}</div></div>
-        <div class="tile"><div class="t">Cost</div><div class="v">${inr(tCost)}</div></div>
-        <div class="tile"><div class="t">Unrealised P&amp;L</div><div class="v ${cls(tPl)}">${signed(Math.round(tPl))} <span style="font-size:11px;">${pfPct(tPl, priced.reduce((t, r) => t + r.cost, 0))}</span></div></div>
-        <div class="tile"><div class="t">${note.dayLabel}</div><div class="v ${cls(tDay)}">${signed(Math.round(tDay))}</div></div>
-      </div>
       <div class="panel" style="overflow-x:auto; margin-top:14px;">
-        <table><thead><tr><th>Holding</th><th class="num">Qty</th><th class="num">Avg cost</th><th class="num">${note.priceLabel}</th><th class="num">Value</th><th class="num">P&amp;L</th><th class="num">${note.chgLabel}</th><th class="num">Weight</th></tr></thead><tbody>
-        ${R.map((r) => `<tr><td><b>${esc(r.sym)}</b><div class="dim" style="font-size:11px;">${esc(r.cat)}</div></td>
+        <table><thead><tr><th>Holding</th><th class="num">Qty</th><th class="num">Avg cost</th><th class="num">${note.priceLabel}</th><th class="num">MTM value</th><th class="num">MTM P&amp;L</th><th class="num">${note.chgLabel}</th><th class="num">Weight (MTM)</th></tr></thead><tbody>
+        ${R.map((r) => `<tr><td><b>${esc(r.sym)}</b><div class="dim" style="font-size:11px;">${esc(r.cat)}</div>${r.upd ? `<div class="pf-upd">${esc(r.upd.text || '')}${r.upd.source ? ` <a href="${esc(r.upd.source)}" target="_blank" rel="noopener">source</a>` : ''}${r.upd.date ? ` <span class="dim">· ${fmtD(r.upd.date)}</span>` : ''}</div>` : ''}</td>
           <td class="num">${fmtQ(r.qty)}</td><td class="num">${inr(r.avg, 2)}</td>
           <td class="num">${r.ltp != null ? inr(r.ltp, 2) : '<span class="dim">no price</span>'}</td><td class="num">${inr(r.value ?? r.cost)}</td>
           <td class="num ${cls(r.pl ?? 0)}">${r.pl != null ? signed(Math.round(r.pl)) + '<div style="font-size:11px;">' + pfPct(r.pl, r.cost) + '</div>' : '<span class="dim">—</span>'}</td>
@@ -978,9 +973,10 @@
     } catch (e) { root.innerHTML = `<div class="panel err" style="display:block;">Could not load holdings: ${esc(e.message)}</div>`; return; }
     try { px = await fetch('sectors/data.json?t=' + Date.now(), { cache: 'no-store' }).then((r) => r.json()); } catch { px = null; }
     PF.asof = px?.asof || null;
-    const mk = await sb.from('portfolio_marks').select('mark_date, session, as_of, usd_inr, cost, market_value, unrealised, day_change, priced, unpriced, holdings')
+    const mk = await sb.from('portfolio_marks').select('mark_date, session, as_of, usd_inr, priced, unpriced, holdings, updates')
       .order('mark_date', { ascending: false }).order('as_of', { ascending: false }).limit(60);
     const marks = mk.error ? [] : (mk.data || []), mark = marks[0] || null, mp = {};
+    const latestUpd = {}; [...marks].reverse().forEach((m) => Object.entries(m.updates || {}).forEach(([k, v]) => { latestUpd[k] = v; }));
     if (mark) (mark.holdings || []).forEach((h) => { if (h.price_inr != null) mp[h.sym] = { ltp: Number(h.price_inr), d1: h.prev ? (Number(h.price) / Number(h.prev) - 1) * 100 : null }; });
     PF.realised = sales.reduce((t, x) => t + Number(x.realized_pl || 0), 0);
     const base = inv.map((h) => {
@@ -994,7 +990,7 @@
     PF.rows = base.map((r) => {
       const q = isCry(r) ? cp[r.sym] : (mp[r.sym] || (px?.stocks?.[r.sym] ? { ltp: Number(px.stocks[r.sym][1]), d1: Number(px.stocks[r.sym][2]) } : null));
       const ltp = q ? q.ltp : null, d1 = q ? q.d1 : null, value = ltp != null ? r.qty * ltp : null;
-      return { ...r, ltp, d1, value, pl: value != null ? value - r.cost : null, day: value != null && d1 != null ? value - value / (1 + d1 / 100) : null };
+      return { ...r, ltp, d1, value, upd: latestUpd[r.sym] || null, pl: value != null ? value - r.cost : null, day: value != null && d1 != null ? value - value / (1 + d1 / 100) : null };
     }).sort((a, b) => (b.value ?? b.cost) - (a.value ?? a.cost));
     const SEC = PF.rows.filter((r) => !isCry(r)), CRY = PF.rows.filter(isCry);
     const costAccs = byTmpl('cost'), costAccTotal = costAccs.reduce((t, a) => t + Number(a.balance), 0);
@@ -1003,31 +999,22 @@
       $('pf-copy').onclick = null; return;
     }
     const sec = SEC.length ? pfSection('Securities', SEC, { priceLabel: mark ? 'Price (₹)' : 'Close', chgLabel: 'Day', dayLabel: 'Day change' }) : null;
-    const SESS = { am: 'Morning', pm: 'Evening', adhoc: 'Ad hoc' };
-    const mtm = marks.length ? `<h3>Daily cost &amp; MTM</h3><div class="panel" style="overflow-x:auto;"><table class="pm-table"><thead><tr><th>Mark</th><th class="num">Cost</th><th class="num">MTM</th><th class="num">Unrealised</th><th class="num">Day</th><th class="num">vs previous mark</th><th class="num">Priced</th></tr></thead><tbody>
-      ${marks.slice(0, 30).map((m, i) => { const prev = marks[i + 1], d = prev ? Number(m.market_value) - Number(prev.market_value) : null;
-        return `<tr><td style="white-space:nowrap;">${fmtD(m.mark_date)} <span class="dim">${SESS[m.session] || m.session} · ${new Date(m.as_of).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit' })}</span></td>
-          <td class="num">${inr(m.cost)}</td><td class="num"><b>${inr(m.market_value)}</b></td>
-          <td class="num ${cls(Number(m.unrealised))}">${signed(Math.round(m.unrealised))} <span style="font-size:11px;">${pfPct(Number(m.unrealised), Number(m.cost))}</span></td>
-          <td class="num ${cls(Number(m.day_change))}">${m.day_change != null ? signed(Math.round(m.day_change)) : '—'}</td>
-          <td class="num ${cls(d ?? 0)}">${d != null ? signed(Math.round(d)) : '—'}</td>
-          <td class="num">${m.priced}/${m.priced + (m.unpriced || []).length}</td></tr>`; }).join('')}</tbody></table></div>` : '';
+    const SESS = { am: 'morning', pm: 'evening', adhoc: 'ad hoc' };
     const cry = CRY.length ? pfSection('Crypto', CRY, { priceLabel: 'Live (₹)', chgLabel: '24h', dayLabel: '24h change' }) : null;
     const gVal = (sec?.tVal || 0) + (cry?.tVal || 0), gCost = (sec?.tCost || 0) + (cry?.tCost || 0), gPl = (sec?.tPl || 0) + (cry?.tPl || 0);
     root.innerHTML = `
-      <div class="banner">Information only — Net Worth still counts investment and crypto accounts <b>at cost</b>. ${mark ? `Securities: daily mark of <b>${fmtD(mark.mark_date)}, ${new Date(mark.as_of).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit' })} IST</b> (Yahoo Finance; US stocks at USD/INR ${mark.usd_inr ? Number(mark.usd_inr).toFixed(2) : 'n/a'}), refreshed with each market brief.` : `Securities: end-of-day close${PF.asof ? ' of <b>' + fmtD(PF.asof) + '</b>' : ''} (FCC Sector Radar); holdings outside the radar universe show at cost.`} Crypto: live INR prices from CoinGecko.</div>
+      <div class="banner">The portfolio as a whole is carried <b>at cost</b> (balance-sheet cost plus top-ups) — that is what Net Worth counts. MTM is shown <b>per stock</b> only${mark ? `, from the ${SESS[mark.session] || mark.session} mark of <b>${fmtD(mark.mark_date)}, ${new Date(mark.as_of).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit' })} IST</b> (Yahoo Finance${mark.usd_inr ? `; US at USD/INR ${Number(mark.usd_inr).toFixed(2)}` : ''}), refreshed at 07:40 and 19:40 IST on weekdays` : ''}. Stock updates appear under each name.</div>
       <div class="tiles">
-        <div class="tile"><div class="t">Total value</div><div class="v">${inr(gVal)}</div></div>
-        <div class="tile"><div class="t">Total cost</div><div class="v">${inr(gCost)}</div></div>
-        <div class="tile"><div class="t">Unrealised P&amp;L</div><div class="v ${cls(gPl)}">${signed(Math.round(gPl))}</div></div>
+        <div class="tile"><div class="t">Portfolio at cost</div><div class="v">${inr(costAccTotal)}</div><div class="dim" style="margin-top:4px;">${costAccs.filter((a) => Number(a.balance)).map((a) => `${esc(a.name)} ${inr(a.balance)}`).join(' · ')}</div></div>
+        <div class="tile"><div class="t">Stocks held</div><div class="v">${PF.rows.length}</div><div class="dim" style="margin-top:4px;">${PF.rows.filter((r) => r.ltp != null).length} priced${mark ? ' · ' + fmtD(mark.mark_date) : ''}</div></div>
         <div class="tile"><div class="t">Realised P&amp;L</div><div class="v ${cls(PF.realised)}">${signed(Math.round(PF.realised))}</div></div>
       </div>
-      ${sec ? sec.html : ''}${cry ? cry.html : ''}${mtm}
-      <div class="panel dim" style="font-size:12px;">Check: holdings cost <b>${inr(gCost)}</b> vs accounts at cost (${costAccs.map((a) => esc(a.name)).join(', ') || 'none'}) <b>${inr(costAccTotal)}</b> — difference ${signed(Math.round(costAccTotal - gCost))}. A difference is normal if those accounts also hold cash.</div>`;
+      ${sec ? sec.html : ''}${cry ? cry.html : ''}
+      <div class="panel dim" style="font-size:12px;">Cost check: stock lots ${inr(gCost)} vs portfolio at cost ${inr(costAccTotal)} — not allocated to any stock <b>${signed(Math.round(costAccTotal - gCost))}</b> (cash, written-off losses or top-ups not yet invested).</div>`;
     $('pf-copy').onclick = async () => {
       const line = (r) => [r.sym, r.cat, r.qty, r.avg.toFixed(2), r.ltp ?? 'n/a', Math.round(r.value ?? r.cost), r.pl != null ? Math.round(r.pl) : 'n/a', pfPct(r.value ?? r.cost, gVal)].join(' | ');
-      const lines = [`FCC portfolio (securities close ${PF.asof || 'n/a'}; crypto live INR)`, 'Symbol | Category | Qty | Avg cost | Price | Value | P&L | Weight of total',
-        ...PF.rows.map(line), `Total value ${Math.round(gVal)} | Cost ${Math.round(gCost)} | Unrealised ${Math.round(gPl)} | Realised ${Math.round(PF.realised)}`];
+      const lines = [`FCC portfolio (securities close ${PF.asof || 'n/a'}; crypto live INR)`, 'Symbol | Category | Qty | Avg cost | Price | MTM value | MTM P&L | Weight (MTM)',
+        ...PF.rows.map(line), `Portfolio at cost ${Math.round(costAccTotal)} | Stock lots at cost ${Math.round(gCost)} | Realised ${Math.round(PF.realised)}`];
       try { await navigator.clipboard.writeText(lines.join('\n')); $('pf-copy').textContent = 'Copied ✓'; setTimeout(() => { $('pf-copy').textContent = 'Copy for Claude'; }, 1800); }
       catch { alert(lines.join('\n')); }
     };

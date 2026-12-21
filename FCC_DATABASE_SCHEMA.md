@@ -613,6 +613,10 @@ One-time opening reset. While `profiles.books_start` is NULL nothing changes (no
 - **`fcc_portfolio_mtm_apply(p_uid, p_date, p_session)`** — sets each linked account's `mtm_adjust` from that portfolio mark (`us` = category 'US…', `india` = other non-crypto holdings; unpriced at cost); ledger source `mtm`; returns the Net Worth move. Callable by the owner or the service key.
 - **Ledger** for linked accounts: old/new value = value in Net Worth (cost + MTM); old/new extra = the MTM part.
 
+## PORTFOLIO AT COST (Migration 036)
+- Net Worth carries the portfolio at cost again: no account has `mtm_source`; `mtm_adjust` = 0 (035 kept, unused).
+- **`portfolio_marks.updates`** jsonb `{SYM: {text, source, date}}` — per-stock notes for that mark.
+
 ## TABLE: account_reconciliations
 
 **Purpose:** Manual reconciliation events. Comparison record only — never modifies financial data.

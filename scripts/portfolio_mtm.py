@@ -3,14 +3,18 @@
 
 Reads holdings (investments, investment_lots, investment_sales) from Supabase, prices each one on
 Yahoo Finance (NSE `.NS`, then BSE `.BO`; category 'US Stocks' = US ticker converted at USD/INR),
-and upserts one row per (date, session) into `portfolio_marks`. The account balances (cost) are not touched; after saving, fcc_portfolio_mtm_apply moves the
-MTM adjustment of the linked accounts (accounts.mtm_source) so Net Worth carries them at market value.
+and upserts one row per (date, session) into `portfolio_marks`. MTM is per stock only: the portfolio as a
+whole (and Net Worth) stays at COST = the at-cost account balances (balance-sheet cost plus top-ups).
+
+--updates FILE.json merges per-stock notes into that mark: {"SYM": {"text": "...", "source": "url", "date": "YYYY-MM-DD"}}
+(written by the scheduled run after researching each holding; stocks with nothing new are left out).
 
 The Supabase secret key is NOT in this file or the repo: the session's network proxy adds the
 `apikey` header for the FCC Supabase host. No holdings or figures are stored in this repo.
 
 Usage:
   python3 -I scripts/portfolio_mtm.py --session am|pm|adhoc [--dry-run]
+  python3 -I scripts/portfolio_mtm.py --session pm --updates /path/updates.json   (notes only, no re-pricing)
 Prints a summary (private chat only). Exit 1 if nothing could be priced.
 """
 import argparse, datetime as dt, json, os, ssl, sys, time, urllib.parse, urllib.request, urllib.error
@@ -81,7 +85,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--session", choices=["am", "pm", "adhoc"], required=True)
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--updates", help="JSON file of per-stock notes to merge into today's mark for this session")
     a = ap.parse_args()
+    if a.updates:
+        return add_updates(a.session, a.updates)
     H = holdings()
     if not H:
         print("No holdings in FCC — nothing to mark.")
@@ -124,20 +131,34 @@ def main():
            "holdings": [{k: h.get(k) for k in ("sym", "cat", "ticker", "qty", "cost", "ccy", "price", "prev", "price_inr", "value", "pnl", "day")} for h in H]}
     if not a.dry_run:
         call("POST", "/portfolio_marks?on_conflict=user_id,mark_date,session", [row], "resolution=merge-duplicates,return=minimal")
-        nw_move = call("POST", "/rpc/fcc_portfolio_mtm_apply", {"p_uid": uid, "p_date": row["mark_date"], "p_session": a.session})
     def f(n):  # Indian grouping: ₹12,34,567.89
         s, (w, d) = ("−" if n < 0 else ""), f"{abs(n):.2f}".split(".")
         head, tail = w[:-3], w[-3:]
         grp = ",".join([head[max(0, i - 2):i] for i in range(len(head), 0, -2)][::-1]) if head else ""
         return f"{s}₹{grp + ',' if grp else ''}{tail}.{d}"
-    print(f"Portfolio mark {row['mark_date']} {a.session}{' (dry run, not saved)' if a.dry_run else ''}: "
-          f"cost {f(cost)} · MTM {f(mv)} · unrealised {f(row['unrealised'])} ({row['unrealised'] / cost * 100:+.2f}%) · "
-          f"day {f(row['day_change'])} · priced {len(P)}/{len(H)}" + (f" · USD/INR {fx:.4f}" if fx else "")
-          + (f" · unpriced (at cost): {', '.join(unpriced)}" if unpriced else ""))
-    top = sorted(P, key=lambda x: x["day"])
-    if not a.dry_run:
-        print(f"Net Worth (investments at MTM): moved {f(float(nw_move or 0))} with this mark (ledger source 'MTM').")
-    print("Biggest day moves: " + ", ".join(f"{h['sym']} {f(h['day'])}" for h in (top[:2] + top[-2:])))
+    accs = call("GET", "/accounts?tmpl=eq.cost&closed_on=is.null&include_in_net_worth=is.true&select=name,balance")
+    pcost = sum(float(x["balance"]) for x in accs)
+    print(f"Portfolio mark {row['mark_date']} {a.session}{' (dry run, not saved)' if a.dry_run else ''} · priced {len(P)}/{len(H)}"
+          + (f" · USD/INR {fx:.4f}" if fx else "") + (f" · unpriced: {', '.join(unpriced)}" if unpriced else ""))
+    print(f"Portfolio at cost (balance sheet): {f(pcost)} — " + ", ".join(f"{x['name']} {f(float(x['balance']))}" for x in accs if float(x['balance'])))
+    print("Per stock (price · day · MTM vs own cost):")
+    for h in sorted(P, key=lambda x: -x["value"]):
+        pct = (h["price"] / h["prev"] - 1) * 100 if h["prev"] else 0
+        print(f"  {h['sym']}: {h['price']:,.2f} {h['ccy']} ({pct:+.2f}%, {f(h['day'])}) · MTM {f(h['value'])} vs cost {f(h['cost'])} = {f(h['pnl'])} ({h['pnl'] / h['cost'] * 100:+.2f}%)")
+
+
+def add_updates(session, path):
+    upd = json.load(open(path))
+    if not isinstance(upd, dict):
+        sys.exit("updates file must be a JSON object {SYM: {text, source, date}}")
+    today = dt.datetime.now(IST).date().isoformat()
+    rows = call("GET", f"/portfolio_marks?mark_date=eq.{today}&session=eq.{session}&select=user_id,updates")
+    if not rows:
+        sys.exit(f"No {session} mark for {today} yet — run the mark first.")
+    merged = {**(rows[0].get("updates") or {}), **{k.upper(): v for k, v in upd.items()}}
+    call("PATCH", f"/portfolio_marks?mark_date=eq.{today}&session=eq.{session}&user_id=eq.{rows[0]['user_id']}",
+         {"updates": merged}, "return=minimal")
+    print(f"Saved {len(upd)} stock update(s) to the {today} {session} mark: {', '.join(sorted(k.upper() for k in upd))}")
 
 
 if __name__ == "__main__":

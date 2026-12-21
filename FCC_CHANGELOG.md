@@ -1,5 +1,13 @@
 # FCC CHANGELOG
 
+## 2026-12-21 — Portfolio at cost, MTM per stock, stock updates (Migration 036)
+- Owner rule: the portfolio **as a whole is carried at cost** (the at-cost account balances: balance-sheet cost plus top-ups) — Net Worth back at cost; the 035 links released through the ledger (source MTM). The 035 mechanism stays available, unused.
+- **MTM per stock only:** Portfolio shows each stock's price, day move, MTM value and MTM P&L vs its own lot cost; total tiles are cost only. A cost check shows the part of portfolio cost not allocated to any stock.
+- **Stock updates:** `portfolio_marks.updates` holds per-stock notes; the 07:40 / 19:40 runs research news for each holding and save it with `portfolio_mtm.py --updates`; shown under each stock.
+
+**Files modified:** migrations/036_portfolio_cost_nw.sql, scripts/portfolio_mtm.py, index.html, FCC_DATABASE_SCHEMA.md, FCC_MASTER_SPEC.md, FCC_CHANGELOG.md
+**Database changes:** `portfolio_marks.updates`; linked accounts released (Net Worth at cost)
+
 ## 2026-12-21 — Net Worth at market value (Migration 035)
 - Investment accounts linked to Portfolio (`accounts.mtm_source` = `india` | `us`) now count in Net Worth at **market value**: balance stays the **cost** (Update → add to cost unchanged) plus `mtm_adjust` = holdings market value − holdings cost from the latest portfolio mark.
 - Each mark (07:40 / 19:40 IST, Mon–Fri) calls `fcc_portfolio_mtm_apply`, which moves `mtm_adjust` and writes a ledger row (source **MTM**), so the ledger's running Net Worth still equals Net Worth. Unpriced holdings count at cost.
