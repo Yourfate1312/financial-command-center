@@ -1,0 +1,47 @@
+name: Crypto Radar refresh
+
+# Rebuilds sectors/crypto/data.json (Crypto Sector Radar, FCC → Sectors → Crypto) from Yahoo Finance daily closes
+# and CoinGecko circulating supply (free, no keys). Public market data only — no secrets, no Supabase, no personal data.
+on:
+  # 05:40 IST daily (00:10 UTC), just after the 00:00 UTC daily close; 07:10 IST catch-up. No change → no commit.
+  schedule:
+    - cron: '10 0 * * *'
+    - cron: '40 1 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: crypto-radar
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: sectors/crypto
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Build data.json (Yahoo daily closes + CoinGecko supply)
+        run: node pipeline/refresh-crypto.mjs
+
+      - name: Commit and push
+        run: |
+          if git diff --quiet -- data.json; then echo "No change in data.json."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data.json
+          git commit -m "Crypto Radar data $(node -e "console.log(require('./data.json').asof)")"
+          for i in 1 2 3 4; do git pull --rebase origin main && git push origin HEAD:main && break; sleep $((i * 5)); done
+          curl -s -o /dev/null -w "Pages build request: %{http_code}\n" -X POST \
+            -H "Authorization: Bearer ${{ github.token }}" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/pages/builds" || true

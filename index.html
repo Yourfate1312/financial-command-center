@@ -291,7 +291,8 @@
     <section class="page" id="page-sectors">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
         <h2 style="margin:0;">Sector Radar</h2>
-        <a href="sectors/" target="_blank" rel="noopener" class="dim" style="font-size:12px;">Open full screen ↗</a>
+        <div class="chips" id="sx-kind" style="margin:0;"><button class="chip" data-k="stocks">Indian stocks</button><button class="chip" data-k="crypto">Crypto</button></div>
+        <a href="sectors/" id="sx-full" target="_blank" rel="noopener" class="dim" style="font-size:12px;">Open full screen ↗</a>
       </div>
       <iframe class="sx-frame" id="sx-frame" title="Sector Radar-J: sector rotation vs Nifty 500" loading="lazy"></iframe>
       <div class="dim" style="font-size:11px; margin-top:6px;" id="sx-fresh">End-of-day data. Personal research tool, not investment advice.</div>
@@ -428,7 +429,7 @@
     if (page === 'brief') loadBriefIndex();
     if (page === 'portfolio') renderPortfolio();
     document.body.classList.toggle('wide', page === 'sectors');
-    if (page === 'sectors') { if (!$('sx-frame').src) $('sx-frame').src = 'sectors/?t=' + Date.now(); sectorsFreshness(); }
+    if (page === 'sectors') sectorsShow();
     window.scrollTo(0, 0);
   }
   document.querySelectorAll('#tabs button, #mobile-tabbar button').forEach((b) => b.addEventListener('click', () => goTo(b.dataset.page)));
@@ -899,6 +900,26 @@
     let n = 0; const d = new Date(fromIso + 'T00:00:00Z'), end = new Date(toIso + 'T00:00:00Z');
     while (d < end) { d.setUTCDate(d.getUTCDate() + 1); if (d.getUTCDay() % 6) n++; }
     return n;
+  }
+  // Sectors: Indian stocks (sectors/) or Crypto (sectors/crypto/), same RRG method; choice remembered.
+  function sectorsShow() {
+    let k = localStorage.getItem('fcc.sectors.kind'); if (k !== 'crypto') k = 'stocks';
+    const path = k === 'crypto' ? 'sectors/crypto/' : 'sectors/';
+    document.querySelectorAll('#sx-kind .chip').forEach((c) => { c.classList.toggle('on', c.dataset.k === k);
+      c.onclick = () => { localStorage.setItem('fcc.sectors.kind', c.dataset.k); sectorsShow(); }; });
+    $('sx-full').href = path;
+    $('sx-frame').title = k === 'crypto' ? 'Crypto Sector Radar: crypto sectors vs the crypto market' : 'Sector Radar-J: sector rotation vs Nifty 500';
+    if ($('sx-frame').dataset.k !== k) { $('sx-frame').dataset.k = k; $('sx-frame').src = path + '?t=' + Date.now(); }
+    k === 'crypto' ? cryptoFreshness() : sectorsFreshness();
+  }
+  async function cryptoFreshness() {
+    const el = $('sx-fresh');
+    try {
+      const d = await fetch('sectors/crypto/data.json?t=' + Date.now(), { cache: 'no-store' }).then((r) => r.json());
+      const lag = Math.round((Date.parse(new Date().toISOString().slice(0, 10)) - Date.parse(d.asof)) / 864e5);
+      el.innerHTML = (lag > 2 ? `<div class="banner">Crypto prices are ${lag} days old — the daily refresh may have failed.</div>` : '') +
+        `Daily close of <b>${fmtD(d.asof)}</b> (00:00 UTC; refreshed 05:40 IST daily) · ${esc(String(d.n))} coins in ${Object.keys(d.sectors).length} sectors. Not investment advice.`;
+    } catch { el.textContent = 'Daily crypto data. Personal research tool, not investment advice.'; }
   }
   async function sectorsFreshness() {
     const el = $('sx-fresh');

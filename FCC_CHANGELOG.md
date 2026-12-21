@@ -1,5 +1,13 @@
 # FCC CHANGELOG
 
+## 2026-12-21 — Crypto Sector Radar
+- New **FCC → Sectors → Crypto** (switch beside *Indian stocks*; choice remembered): RRG, leaderboard, timeline, top coins and watchlist for **18 crypto sectors** (~240 liquid coins from CoinGecko's top 500), benchmarked to the whole crypto market. Same method as the stock radar (weekly RS, EMA10/EMA30 RS-Ratio, 4-week RS-Momentum, 2-year RMS scaling, 20%-capped market-cap baskets).
+- Sectors from CoinGecko's own category lists, one per coin in a fixed priority order, plus a few documented overrides (e.g. NEAR / ICP as Layer 1). Stablecoins, wrapped / bridged / liquid-staking tokens and tokenized gold / stocks / funds excluded.
+- Data: Yahoo Finance daily closes (00:00 UTC) + CoinGecko circulating supply, free, no keys. `.github/workflows/crypto-radar.yml` refreshes daily at 05:40 IST (catch-up 07:10). Strip: Bitcoin, Ethereum, ETH/BTC, BTC dominance, Crypto Market index, coin A/D.
+
+**Files added/modified:** sectors/crypto/ (index.html, data.json, README.md, pipeline/), .github/workflows/crypto-radar.yml, index.html, FCC_MASTER_SPEC.md, FCC_CHANGELOG.md
+**Database changes:** None
+
 ## 2026-12-21 — Portfolio at cost, MTM per stock, stock updates (Migration 036)
 - Owner rule: the portfolio **as a whole is carried at cost** (the at-cost account balances: balance-sheet cost plus top-ups) — Net Worth back at cost; the 035 links released through the ledger (source MTM). The 035 mechanism stays available, unused.
 - **MTM per stock only:** Portfolio shows each stock's price, day move, MTM value and MTM P&L vs its own lot cost; total tiles are cost only. A cost check shows the part of portfolio cost not allocated to any stock.
