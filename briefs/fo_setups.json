@@ -64,6 +64,38 @@
       "invalidation": "Nifty spot back above 25,800 on a 15-min close",
       "status": "open",
       "result": null
+    },
+    {
+      "id": "2026-12-21-am-1",
+      "date": "2026-12-21",
+      "session": "am",
+      "underlying": "BANKNIFTY",
+      "structure": "Bull call spread (29 Dec monthly)",
+      "legs": [
+        {
+          "side": "buy",
+          "type": "CE",
+          "strike": 64500,
+          "expiry": "2026-12-29",
+          "lot_size": 30,
+          "premium": 456.4
+        },
+        {
+          "side": "sell",
+          "type": "CE",
+          "strike": 65000,
+          "expiry": "2026-12-29",
+          "lot_size": 30,
+          "premium": 285.05
+        }
+      ],
+      "entry_reference": "Net debit 171.35 pts (18 Dec close LTPs, Quantsapp; recheck at open); only if Bank Nifty holds above 63,900 after the first 30 min",
+      "max_loss_rs": 5140.5,
+      "max_gain_rs": 9859.5,
+      "breakeven": 64671.35,
+      "invalidation": "Bank Nifty spot below 63,500 on a 15-min close",
+      "status": "open",
+      "result": null
     }
   ]
 }
