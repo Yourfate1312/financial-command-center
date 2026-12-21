@@ -31,6 +31,11 @@
 **Files modified:** index.html, sw.js, FCC_MASTER_SPEC.md, FCC_CHANGELOG.md
 **Database changes:** None (uses existing tables; RLS unchanged)
 
+## 2026-12-21 — FCC opened (books start 21 Dec 2026)
+- Opening posted by Claude through the Supabase Management API from the owner's balance sheet (one transaction: private backup → dry run with rollback → real run; Net Worth check built in).
+- Owner rule: no details before the opening in FCC. Pre-opening records were removed from FCC and kept privately outside FCC and this repo.
+- Migration 032 was run from chat the same day; the "SQL only from the home PC" rule is retired.
+
 ## 2026-12-21 — Automatic tax provision (Migration 032; run from the home PC)
 - New account settings `tax_provision_pct` + `tax_provision_loan_id`. With Stake at 5%, a creditor line ("Stake tax provision", or a linked one) is kept at round(max(balance,0) × 5%, 2) by a database trigger after every balance / % / Net-Worth-flag / close change, via single-entry loan entries — so Net Worth (accounts + Dr − Cr) and the permanent ledger stay correct with no change to the Net Worth formula. Moving the provision to another line releases the old one to ₹0. Opening: `fcc_open_books` trues every provision up to the opening figures, dated the opening date. Credit cards can't carry a provision.
 - FCC screens: Settings → account → "Tax provision %" and "Provision line"; Update shows "tax provision ±₹x (5%)" in the line and in the Net Worth preview, and locks the auto line; Opening fills the auto line from the account figure.

@@ -2,7 +2,7 @@
 
 Do these from the personal PC only, in this order. Tick each one off here (or tell Claude) when done.
 
-**Standing rule (owner, 18 Dec):** every SQL run (migrations, imports, data fixes) is deferred to the home PC and listed here; none is run from office or from chat.
+**Rule updated (owner, 21 Dec):** Claude now runs migrations and data loads from chat through the Supabase Management API (token saved as a network secret) — backup first, dry run with rollback, then the real run with a built-in check. The old "SQL only from the home PC" rule is retired.
 
 | # | Task | Where | Status |
 |---|------|-------|--------|
@@ -10,7 +10,7 @@ Do these from the personal PC only, in this order. Tick each one off here (or te
 | 2 | Run `migrations/031_simple_fcc_ledger.sql` (030 is already done). Last lines should list `balance_ledger`, `game_sessions`, `accounts with template` | Supabase → SQL Editor | ☑ done (user, 14 Dec) |
 | 3 | Hard refresh FCC (Ctrl+Shift+R); check the menu is Home · Update · Brief · Sectors · Sessions · Ledger · Settings | Browser | ☑ done (user, 14 Dec) |
 | 4 | Add any missing accounts (Groww, crypto, poker wallet) | FCC → Settings → Add account | ☑ done (user, 14 Dec) |
-| 5 | Opening (do **after 17**): date **18 Dec 2026**, enter every figure from the 18-Dec balance sheet (in the FCC chat, 21 Dec) → check the Net Worth preview → Download backup → Save opening. Cards: leave the pre-filled figures (the card auditor already put the bank-statement figures in FCC). Add the MF allocation as its own **Cr** line. Don't type the Stake tax provision — it is automatic after 17 | FCC → Settings → Opening | ☐ |
+| 5 | Opening balances | FCC → Settings → Opening | ☑ done by Claude, 21 Dec — opening dated 21 Dec 2026; pre-opening history removed from FCC |
 | 6 | Enter terms for each FD | FCC → Update → Fixed deposits | ☑ done (user, 14 Dec) |
 | 7 | Install FCC on the PC (address-bar install icon) and re-add the phone home-screen icon | Browser / phone | ◐ PC done; phone icon pending |
 | 8 | Set the app lock PIN on the phone | FCC on phone → Settings → App lock | ☑ done (user, 14 Dec) |
@@ -18,13 +18,13 @@ Do these from the personal PC only, in this order. Tick each one off here (or te
 | 10 | ~~Turn off the old repo's website~~ — not needed: the old site now redirects to FCC → Sectors (done by Claude, 14 Dec) | — | ☑ |
 | 11 | Only if you used one-click ↻ Refresh on the radar: new fine-grained token for `financial-command-center` with Actions: Read and write, saved in the radar's Refresh dialog | GitHub → Settings → Developer settings → Fine-grained tokens | ☑ done (user, 14 Dec) |
 | 12 | Paste the "Sector Radar-J has moved" prompt (in the FCC chat, 11 Dec) into the sector lens chat | Claude app → sector lens chat (phone is fine) | ☑ done (user, 14 Dec) |
-| 13 | Do task 5 (Opening) first, then run the **portfolio import SQL** — copy it from the Market Brief chat (18 Dec; holdings are private, so the script is NOT in this repo). Check query should show 22 rows (NVDA cost updated 18 Dec — copy the latest version) | Supabase → SQL Editor | ☐ |
+| 13 | Run the **portfolio import SQL** — copy it from the Market Brief chat (18 Dec; holdings are private, so the script is NOT in this repo). Check query should show 22 rows (NVDA cost updated 18 Dec — copy the latest version) | Supabase → SQL Editor | ☐ |
 | 14 | Confirm the two NSE symbols assumed in the import (Karamtara Engineering, Tempsens Instruments) in the broker app; tell the Market Brief chat if either differs | Broker app | ☑ done (both symbols resolve on NSE, 18 Dec) |
 | 15 | Hard refresh FCC (Ctrl+Shift+R) and open **Portfolio**; check values look right | Browser | ☐ |
 | 16 | Add the FCC Supabase **secret key** to the **Default** cloud environment (the one the Card Auditor chat runs on): Network secrets → host `adcgzaiovsmztipkshws.supabase.co`, header `apikey`, no prefix. Enter the key only in that form — never in chat or in this repo. Then tell the Card Auditor chat "write Kotak" (held write, 18 Dec) | Claude app → Card Auditor session → environment menu in the title bar → Edit → Network secrets | ☑ done (user, 21 Dec, via key form) |
-| 17 | Run `migrations/032_tax_provision.sql` (Stake tax provision). Last lines should list `tax_provision_loan_id` and `tax_provision_pct`. Then FCC → Settings → Stake → **Tax provision % = 5**, Provision line = Create automatically → Save | Supabase → SQL Editor, then FCC | ☐ |
+| 17 | Run `migrations/032_tax_provision.sql` (Stake tax provision). Last lines should list `tax_provision_loan_id` and `tax_provision_pct`. Then FCC → Settings → Stake → **Tax provision % = 5**, Provision line = Create automatically → Save | Supabase → SQL Editor, then FCC | ☑ done by Claude, 21 Dec (Management API) |
 
-**Still open (21 Dec):** 17 tax-provision migration, then 5 opening balances, 7 phone icon, 13 and 15 portfolio import (SQL deferred to home).
+**Still open (21 Dec):** 7 phone icon, 13 and 15 portfolio import.
 
 Future migrations will be added to this list instead of being run immediately.
 
