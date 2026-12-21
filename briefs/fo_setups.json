@@ -30,8 +30,13 @@
       "max_gain_rs": 8879.0,
       "breakeven": 25863.4,
       "invalidation": "Nifty spot below 25,650 on a 15-min close",
-      "status": "open",
-      "result": null
+      "status": "stopped",
+      "result": {
+        "date": "2026-12-21",
+        "outcome": "not triggered",
+        "note": "Nifty broke 25,700 and the 25,650 invalidation in the first 5 min (low 25,599.6 at 09:15); no entry. Hypothetical spread value at close 11.30 vs 63.40 debit (-3,386.50/lot) avoided.",
+        "pnl_rs": 0
+      }
     },
     {
       "id": "2026-12-18-pm-2",
@@ -63,7 +68,10 @@
       "breakeven": 25650.25,
       "invalidation": "Nifty spot back above 25,800 on a 15-min close",
       "status": "open",
-      "result": null
+      "result": {
+        "date": "2026-12-21",
+        "mtm_note": "Triggered at 09:15 (spot first below 25,650). Indicative MTM at close: spread 112.60 vs 49.75 reference debit = +4,085.25/lot (actual fill at trigger may differ). Invalidation 25,800 not hit; time stop 14:30 Tue 22 Dec."
+      }
     },
     {
       "id": "2026-12-21-am-1",
@@ -94,6 +102,43 @@
       "max_gain_rs": 9859.5,
       "breakeven": 64671.35,
       "invalidation": "Bank Nifty spot below 63,500 on a 15-min close",
+      "status": "stopped",
+      "result": {
+        "date": "2026-12-21",
+        "outcome": "not triggered",
+        "note": "Bank Nifty fell below 63,500 invalidation at 09:15 and never held 63,900; no entry.",
+        "pnl_rs": 0
+      }
+    },
+    {
+      "id": "2026-12-21-pm-1",
+      "date": "2026-12-21",
+      "session": "pm",
+      "underlying": "BANKNIFTY",
+      "structure": "Bear put spread (29 Dec monthly)",
+      "legs": [
+        {
+          "side": "buy",
+          "type": "PE",
+          "strike": 63000,
+          "expiry": "2026-12-29",
+          "lot_size": 30,
+          "premium": 560.8
+        },
+        {
+          "side": "sell",
+          "type": "PE",
+          "strike": 62500,
+          "expiry": "2026-12-29",
+          "lot_size": 30,
+          "premium": 360.6
+        }
+      ],
+      "entry_reference": "Net debit 200.20 pts (21 Dec 15:45 LTPs, Quantsapp; recheck at open); only on a break below 62,850 after the first 30 min",
+      "max_loss_rs": 6006.0,
+      "max_gain_rs": 8994.0,
+      "breakeven": 62799.8,
+      "invalidation": "Bank Nifty spot above 63,400 on a 15-min close",
       "status": "open",
       "result": null
     }
