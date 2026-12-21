@@ -1,0 +1,141 @@
+#!/usr/bin/env python3
+"""FCC — daily cost + mark-to-market of Portfolio holdings (runs with the market-brief schedule).
+
+Reads holdings (investments, investment_lots, investment_sales) from Supabase, prices each one on
+Yahoo Finance (NSE `.NS`, then BSE `.BO`; category 'US Stocks' = US ticker converted at USD/INR),
+and upserts one row per (date, session) into `portfolio_marks`. Information only: Net Worth and the
+account balances are not touched.
+
+The Supabase secret key is NOT in this file or the repo: the session's network proxy adds the
+`apikey` header for the FCC Supabase host. No holdings or figures are stored in this repo.
+
+Usage:
+  python3 -I scripts/portfolio_mtm.py --session am|pm|adhoc [--dry-run]
+Prints a summary (private chat only). Exit 1 if nothing could be priced.
+"""
+import argparse, datetime as dt, json, os, ssl, sys, time, urllib.parse, urllib.request, urllib.error
+
+URL = "https://adcgzaiovsmztipkshws.supabase.co/rest/v1"
+CA = "/root/.ccr/ca-bundle.crt"
+CTX = ssl.create_default_context(cafile=CA if os.path.exists(CA) else None)
+IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
+UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36"
+
+
+def call(method, path, body=None, prefer=None):
+    h = {"apikey": "sb_secret_placeholder", "Content-Type": "application/json"}  # proxy replaces
+    if prefer:
+        h["Prefer"] = prefer
+    data = json.dumps(body).encode() if body is not None else None
+    req = urllib.request.Request(URL + path, data=data, headers=h, method=method)
+    try:
+        with urllib.request.urlopen(req, context=CTX, timeout=30) as r:
+            txt = r.read().decode()
+            return json.loads(txt) if txt else None
+    except urllib.error.HTTPError as e:
+        sys.exit(f"Supabase {method} {path} → HTTP {e.code}: {e.read().decode()[:400]}")
+
+
+def yahoo(sym):
+    q = urllib.parse.quote(sym, safe="")
+    last = None
+    for i in range(3):
+        try:
+            req = urllib.request.Request(f"https://query1.finance.yahoo.com/v8/finance/chart/{q}?range=7d&interval=1d",
+                                         headers={"User-Agent": UA, "Accept": "application/json"})
+            with urllib.request.urlopen(req, context=CTX, timeout=25) as r:
+                j = json.loads(r.read().decode())
+            res = j["chart"]["result"][0]
+            meta, ts = res.get("meta", {}), res.get("timestamp") or []
+            pts = [(t, c) for t, c in zip(ts, res["indicators"]["quote"][0]["close"]) if c is not None]
+            if not pts:
+                raise RuntimeError("no data")
+            price = meta.get("regularMarketPrice") or pts[-1][1]
+            t_last = meta.get("regularMarketTime") or pts[-1][0]
+            day = max(dt.datetime.fromtimestamp(pts[-1][0], IST).date(), dt.datetime.fromtimestamp(t_last, IST).date())
+            prev = [c for t, c in pts if dt.datetime.fromtimestamp(t, IST).date() < day]
+            return float(price), float(prev[-1] if prev else meta.get("chartPreviousClose") or price), t_last
+        except Exception as e:  # noqa: BLE001
+            last = e
+            time.sleep(2 + 2 * i)
+    raise RuntimeError(str(last))
+
+
+def holdings():
+    inv = call("GET", "/investments?select=id,user_id,name,category")
+    lots = call("GET", "/investment_lots?select=investment_id,quantity,price_per_unit")
+    sales = call("GET", "/investment_sales?select=investment_id,quantity_sold,cost_basis_removed")
+    out = []
+    for h in inv:
+        L = [x for x in lots if x["investment_id"] == h["id"]]
+        S = [x for x in sales if x["investment_id"] == h["id"]]
+        qty = sum(float(x["quantity"]) for x in L) - sum(float(x["quantity_sold"]) for x in S)
+        cost = sum(float(x["quantity"]) * float(x["price_per_unit"]) for x in L) - sum(float(x["cost_basis_removed"]) for x in S)
+        if abs(qty) > 1e-9:
+            out.append({"user_id": h["user_id"], "sym": (h["name"] or "").strip().upper(), "cat": h["category"] or "Stocks",
+                        "qty": round(qty, 6), "cost": round(cost, 2)})
+    return out
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--session", choices=["am", "pm", "adhoc"], required=True)
+    ap.add_argument("--dry-run", action="store_true")
+    a = ap.parse_args()
+    H = holdings()
+    if not H:
+        print("No holdings in FCC — nothing to mark.")
+        return
+    users = {h["user_id"] for h in H}
+    if len(users) != 1:
+        sys.exit(f"Expected one FCC user, found {len(users)}")
+    uid = users.pop()
+    fx = None
+    if any(h["cat"].lower().startswith("us") for h in H):
+        fx = yahoo("INR=X")[0]
+    unpriced, latest = [], 0
+    for h in H:
+        if h["cat"].lower() == "crypto":
+            unpriced.append(h["sym"]); continue
+        us = h["cat"].lower().startswith("us")
+        p = None
+        for s in ([h["sym"]] if us else [h["sym"] + ".NS", h["sym"] + ".BO"]):
+            try:
+                p = yahoo(s); h["ticker"] = s; break
+            except Exception:  # noqa: BLE001
+                pass
+        if not p:
+            unpriced.append(h["sym"]); continue
+        price, prev, t = p
+        latest = max(latest, t)
+        mult = fx if us else 1.0
+        h.update(ccy="USD" if us else "INR", price=round(price, 4), prev=round(prev, 4), price_inr=round(price * mult, 4),
+                 value=round(h["qty"] * price * mult, 2), day=round(h["qty"] * (price - prev) * mult, 2))
+        h["pnl"] = round(h["value"] - h["cost"], 2)
+    P = [h for h in H if "value" in h]
+    if not P:
+        sys.exit("Nothing could be priced (Yahoo unreachable?) — no mark written.")
+    cost = round(sum(h["cost"] for h in H), 2)
+    mv = round(sum(h.get("value", h["cost"]) for h in H), 2)  # unpriced holdings carried at cost
+    row = {"user_id": uid, "mark_date": dt.datetime.now(IST).date().isoformat(), "session": a.session,
+           "as_of": dt.datetime.now(dt.timezone.utc).isoformat(), "usd_inr": fx, "cost": cost, "market_value": mv,
+           "unrealised": round(mv - cost, 2), "day_change": round(sum(h.get("day", 0) for h in H), 2),
+           "priced": len(P), "unpriced": unpriced,
+           "holdings": [{k: h.get(k) for k in ("sym", "cat", "ticker", "qty", "cost", "ccy", "price", "prev", "price_inr", "value", "pnl", "day")} for h in H]}
+    if not a.dry_run:
+        call("POST", "/portfolio_marks?on_conflict=user_id,mark_date,session", [row], "resolution=merge-duplicates,return=minimal")
+    def f(n):  # Indian grouping: ₹12,34,567.89
+        s, (w, d) = ("−" if n < 0 else ""), f"{abs(n):.2f}".split(".")
+        head, tail = w[:-3], w[-3:]
+        grp = ",".join([head[max(0, i - 2):i] for i in range(len(head), 0, -2)][::-1]) if head else ""
+        return f"{s}₹{grp + ',' if grp else ''}{tail}.{d}"
+    print(f"Portfolio mark {row['mark_date']} {a.session}{' (dry run, not saved)' if a.dry_run else ''}: "
+          f"cost {f(cost)} · MTM {f(mv)} · unrealised {f(row['unrealised'])} ({row['unrealised'] / cost * 100:+.2f}%) · "
+          f"day {f(row['day_change'])} · priced {len(P)}/{len(H)}" + (f" · USD/INR {fx:.4f}" if fx else "")
+          + (f" · unpriced (at cost): {', '.join(unpriced)}" if unpriced else ""))
+    top = sorted(P, key=lambda x: x["day"])
+    print("Biggest day moves: " + ", ".join(f"{h['sym']} {f(h['day'])}" for h in (top[:2] + top[-2:])))
+
+
+if __name__ == "__main__":
+    main()

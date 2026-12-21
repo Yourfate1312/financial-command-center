@@ -605,6 +605,9 @@ One-time opening reset. While `profiles.books_start` is NULL nothing changes (no
 - **`fcc_stake_session(p_date, p_account, p_new_balance, p_people jsonb [{id,value}|{name,value}], p_noted_pnl, p_note, p_accept_difference)`** — value = signed (Dr +, Cr −). Builds `fcc_update` lines (new names → new loans), implied P&L = ΔStake + Σ Δpeople; raises "Doesn't reconcile…" on a mismatch unless accepted.
 - **`fcc_stake_session_pnl(p_id, p_noted_pnl, p_accept_difference)`** — add or correct the noted P&L later.
 
+## PORTFOLIO MARKS (Migration 034)
+- **TABLE `portfolio_marks`** (user_id, mark_date, session `am`|`pm`|`adhoc`, as_of, usd_inr, cost, market_value, unrealised, day_change, priced, unpriced text[], holdings jsonb [{sym, cat, ticker, qty, cost, ccy, price, prev, price_inr, value, pnl, day}], created_at). PK (user_id, mark_date, session) — a re-run replaces that session's mark. RLS: owner select/delete; written only by `scripts/portfolio_mtm.py` with the service key. No Net Worth effect.
+
 ## TABLE: account_reconciliations
 
 **Purpose:** Manual reconciliation events. Comparison record only — never modifies financial data.

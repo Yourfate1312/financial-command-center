@@ -1,5 +1,13 @@
 # FCC CHANGELOG
 
+## 2026-12-21 — Daily portfolio cost & MTM (Migration 034)
+- `scripts/portfolio_mtm.py` marks every holding to market (Yahoo Finance: NSE `.NS` → BSE `.BO`; US stocks × USD/INR) and upserts one row per date and session into `portfolio_marks`. Runs at the market-brief times (07:40 and 19:40 IST, Mon–Fri) as scheduled tasks in the FCC chat; secret key from the network proxy, no holdings or figures in the repo.
+- Portfolio uses the latest mark for prices (ETFs and US stocks now priced, not shown at cost) and adds a **Daily cost & MTM** table (cost, MTM, unrealised, day change, change vs previous mark).
+- Information only — Net Worth still carries investment accounts at cost.
+
+**Files modified:** scripts/portfolio_mtm.py, migrations/034_portfolio_marks.sql, index.html, FCC_DATABASE_SCHEMA.md, FCC_MASTER_SPEC.md, FCC_CHANGELOG.md
+**Database changes:** new table `portfolio_marks`
+
 ## 2026-12-21 — Gambling section (Migration 033)
 - Tab **Sessions → Gambling** with chips **Snooker · Cards · Stake · Bets**.
 - **Snooker / Cards:** session-wise P&L (won/lost ₹), settled to a cash/bank account **or a person** (win → Dr up / Cr down; loss → the reverse). Venue, players, note; running total, win rate, best/worst, by month and by venue. Edits refused — delete (auto-reversed) and re-enter. Old `poker` rows show under Cards.
