@@ -1,5 +1,13 @@
 # FCC CHANGELOG
 
+## 2026-12-21 — Nightly backups, daily integrity check, month-end pack
+- **Nightly backup** at 23:40 IST: `scripts/fcc_backup.py` exports every FCC table to one JSON (with a net-worth-vs-ledger check), uploaded to the owner's private Google Drive folder "FCC Backups"; 30 days kept. Pre-opening history and earlier private snapshots archived there once. Nothing goes to the repo.
+- **Daily integrity check** in the 20:40 IST run: `scripts/fcc_integrity.py` (read-only) — Net Worth = ledger, Stake provision, FD accrual / maturities, cards vs statements, open Stake updates, gambling month vs limit, portfolio marks, Groww MTM.
+- **Month-end pack** on the 1st at 09:40 IST: a private page with the balance sheet, Net Worth bridge, gambling vs limit, four portfolio figures, debt movement and takeaways.
+
+**Files modified:** scripts/fcc_backup.py, scripts/fcc_integrity.py, FCC_CHANGELOG.md
+**Database changes:** None
+
 ## 2026-12-21 — App lock: cold start follows the auto-lock timer
 - Fix: a fresh app start always asked for the PIN, so on phones (which often close a backgrounded app) "After 1 / 5 / 15 minutes" behaved like "Immediately". Now a cold start opens straight in if FCC was left unlocked less than the auto-lock time ago; "Immediately", a manual Lock Now, or no record of leaving still ask for the PIN. The time left is recorded on hide/close and never pushed later by a later close.
 - The setting is stored per device and per link (GitHub Pages and the Vercel backup are separate sites with separate storage).
