@@ -23,8 +23,9 @@ Do these from the personal PC only, in this order. Tick each one off here (or te
 | 15 | Hard refresh FCC (Ctrl+Shift+R) and open **Portfolio**; check values look right | Browser | ☐ only a look: open Portfolio once (data is in) |
 | 16 | Add the FCC Supabase **secret key** to the **Default** cloud environment (the one the Card Auditor chat runs on): Network secrets → host `adcgzaiovsmztipkshws.supabase.co`, header `apikey`, no prefix. Enter the key only in that form — never in chat or in this repo. Then tell the Card Auditor chat "write Kotak" (held write, 18 Dec) | Claude app → Card Auditor session → environment menu in the title bar → Edit → Network secrets | ☑ done (user, 21 Dec, via key form) |
 | 17 | Run `migrations/032_tax_provision.sql` (Stake tax provision). Last lines should list `tax_provision_loan_id` and `tax_provision_pct`. Then FCC → Settings → Stake → **Tax provision % = 5**, Provision line = Create automatically → Save | Supabase → SQL Editor, then FCC | ☑ done by Claude, 21 Dec (Management API) |
+| 18 | Delete the 3 old merged branches `claude/fervent-cerf-t2n13t`, `claude/gracious-dirac-hrs43a`, `claude/stoic-mendel-374vt5` (all fully merged into main; they still carry pre-cleanup history). Leave **main**. Then tell the FCC chat "done" so it can rescan | github.com/Yourfate1312/financial-command-center/branches → 🗑 next to each (phone is fine) | ☐ |
 
-**Still open (21 Dec):** 7 phone icon, 15 look at Portfolio.
+**Still open (21 Dec):** 7 phone icon, 15 look at Portfolio, 18 delete 3 old branches.
 
 Future migrations will be added to this list instead of being run immediately.
 
