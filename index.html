@@ -1677,7 +1677,8 @@
   });
   document.getElementById('lock-now-btn').addEventListener('click', () => { if (lockCfg.get()) showLock(null); });
 
-  // Auto-lock after time in the background (cold start always locks — see startup below)
+  // Auto-lock after time in the background; a cold start follows the same timer (see startup below)
+  window.addEventListener('pagehide', () => { if (lockCfg.get() && appEntered && !lockState.locked && !localStorage.getItem(LOCK_HIDDEN_KEY)) localStorage.setItem(LOCK_HIDDEN_KEY, String(Date.now())); });
   document.addEventListener('visibilitychange', () => {
     const c = lockCfg.get();
     if (!c || !appEntered || lockState.locked) return;
@@ -1856,7 +1857,12 @@
 
   (async () => {
     const { data: { session } } = await sb.auth.getSession();
-    if (session) { if (lockFor(session.user.id)) showLock(enterApp); else await enterApp(); }
+    // Cold start honours the auto-lock setting: if the app was closed while unlocked less than the auto-lock time ago,
+    // open straight in (phones often kill a backgrounded app, which used to force a PIN even on "After 5 minutes").
+    // "Immediately", a manual "Lock now", or no record of when it was left all still ask for the PIN.
+    const recentlyLeft = () => { const c = lockCfg.get(), t = Number(localStorage.getItem(LOCK_HIDDEN_KEY) || 0);
+      return !!(c && t && (c.timeoutSec ?? 60) > 0 && Date.now() - t >= 0 && Date.now() - t < (c.timeoutSec ?? 60) * 1000); };
+    if (session) { if (lockFor(session.user.id) && !recentlyLeft()) showLock(enterApp); else { localStorage.removeItem(LOCK_HIDDEN_KEY); await enterApp(); } }
   })();
 </script>
 </body>

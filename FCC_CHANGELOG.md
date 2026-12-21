@@ -1,5 +1,12 @@
 # FCC CHANGELOG
 
+## 2026-12-21 — App lock: cold start follows the auto-lock timer
+- Fix: a fresh app start always asked for the PIN, so on phones (which often close a backgrounded app) "After 1 / 5 / 15 minutes" behaved like "Immediately". Now a cold start opens straight in if FCC was left unlocked less than the auto-lock time ago; "Immediately", a manual Lock Now, or no record of leaving still ask for the PIN. The time left is recorded on hide/close and never pushed later by a later close.
+- The setting is stored per device and per link (GitHub Pages and the Vercel backup are separate sites with separate storage).
+
+**Files modified:** index.html, FCC_CHANGELOG.md
+**Database changes:** None
+
 ## 2026-12-21 — Groww at MTM with cost alongside, FD terms, gambling guardrail (Migration 037)
 - Owner rule (supersedes 036): Groww counts in **Net Worth at MTM** (cost + shares' gain/loss), cost shown alongside. Each 07:40 / 19:40 mark re-values the linked accounts through the ledger (source MTM).
 - **Portfolio:** four tiles — Portfolio (cost) = at-cost account balances; Portfolio (MTM) = that + Shares (MTM) − Shares (cost); Shares (cost) = lot cost; Shares (MTM) = market value. `portfolio_mtm.py` prints the same four.
