@@ -490,6 +490,8 @@
     const parts = [];
     if (opening) parts.push(`<span>Since opening (${fmtD(S.bs)}): <b class="${cls(nw - opening.nw_after)}">${signed(nw - opening.nw_after)}</b></span>`);
     if (beforeMonth) parts.push(`<span>This month: <b class="${cls(nw - beforeMonth.nw_after)}">${signed(nw - beforeMonth.nw_after)}</b></span>`);
+    const mtmAccs = openAcc().filter((a) => a.mtm_source && a.include_in_net_worth), mtmAdj = mtmAccs.reduce((t, a) => t + Number(a.mtm_adjust || 0), 0);
+    if (mtmAccs.length) parts.push(`<span>At cost: <b>${inr(nw - mtmAdj)}</b> · MTM <b class="${cls(mtmAdj)}">${signed(Math.round(mtmAdj))}</b> <span class="dim">(${esc(mtmAccs.map((a) => a.name).join(', '))}: cost ${inr(mtmAccs.reduce((t, a) => t + Number(a.balance), 0))} → market ${inr(mtmAccs.reduce((t, a) => t + Number(a.balance) + Number(a.mtm_adjust || 0), 0))})</span></span>`);
     if (lastBatch) parts.push(`<span class="dim">Last change ${fmtD(istDateOf(lastBatch.created_at))} · ${esc(lastBatch.label)}</span>`);
     $('home-nw-sub').innerHTML = parts.join('');
     drawChart($('home-chart'), chartPoints());

@@ -5,6 +5,7 @@
 - Each mark (07:40 / 19:40 IST, Mon–Fri) calls `fcc_portfolio_mtm_apply`, which moves `mtm_adjust` and writes a ledger row (source **MTM**), so the ledger's running Net Worth still equals Net Worth. Unpriced holdings count at cost.
 - Opening: MTM is zeroed before the reset and the latest mark re-applied at books start.
 - App: Home group "Investments (MTM)", ledger shows the MTM part of each move.
+- Cost kept for comparison: account balances stay at cost; Home shows **Net Worth at cost** and the MTM difference under the headline figure; Portfolio's *Daily cost & MTM* table keeps both for every mark; each ledger MTM row shows the before/after MTM part.
 
 **Files modified:** migrations/035_nw_at_mtm.sql, scripts/portfolio_mtm.py, index.html, FCC_DATABASE_SCHEMA.md, FCC_MASTER_SPEC.md, FCC_CHANGELOG.md
 **Database changes:** `accounts.mtm_source`, `mtm_adjust`, `mtm_as_of`; `fcc_reset_nw`, `fcc_ledger_accounts`, `fcc_open_books` redefined; new `fcc_portfolio_mtm_apply`
