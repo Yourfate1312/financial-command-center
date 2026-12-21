@@ -21,9 +21,9 @@ Do these from the personal PC only, in this order. Tick each one off here (or te
 | 13 | Do task 5 (Opening) first, then run the **portfolio import SQL** — copy it from the Market Brief chat (18 Dec; holdings are private, so the script is NOT in this repo). Check query should show 22 rows (NVDA cost updated 18 Dec — copy the latest version) | Supabase → SQL Editor | ☐ |
 | 14 | Confirm the two NSE symbols assumed in the import (Karamtara Engineering, Tempsens Instruments) in the broker app; tell the Market Brief chat if either differs | Broker app | ☑ done (both symbols resolve on NSE, 18 Dec) |
 | 15 | Hard refresh FCC (Ctrl+Shift+R) and open **Portfolio**; check values look right | Browser | ☐ |
-| 16 | Add the FCC Supabase **secret key** to the **Default** cloud environment (the one the Card Auditor chat runs on): Network secrets → host `adcgzaiovsmztipkshws.supabase.co`, header `apikey`, no prefix. Enter the key only in that form — never in chat or in this repo. Then tell the Card Auditor chat "write Kotak" (held write, 18 Dec) | Claude app → Card Auditor session → environment menu in the title bar → Edit → Network secrets | ☐ |
+| 16 | Add the FCC Supabase **secret key** to the **Default** cloud environment (the one the Card Auditor chat runs on): Network secrets → host `adcgzaiovsmztipkshws.supabase.co`, header `apikey`, no prefix. Enter the key only in that form — never in chat or in this repo. Then tell the Card Auditor chat "write Kotak" (held write, 18 Dec) | Claude app → Card Auditor session → environment menu in the title bar → Edit → Network secrets | ☑ done (user, 21 Dec, via key form) |
 
-**Still open (18 Dec):** 5 opening balances, 7 phone icon, 13 and 15 portfolio import (SQL deferred to home), 16 Supabase key for the Card Auditor.
+**Still open (18 Dec):** 5 opening balances, 7 phone icon, 13 and 15 portfolio import (SQL deferred to home).
 
 Future migrations will be added to this list instead of being run immediately.
 
