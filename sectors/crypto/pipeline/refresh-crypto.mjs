@@ -65,7 +65,9 @@ const tiny = Object.keys(D).filter(k => { const v = Object.values(D[k].c); retur
 const cgUsed = [];
 for (const k of tiny) {
   try {
-    const j = await getJSON(`https://api.coingecko.com/api/v3/coins/${M[k][3]}/market_chart?vs_currency=usd&days=365&interval=daily`, 3);
+    let j = null;   // CoinGecko free tier rate-limits shared cloud IPs: back off and retry
+    for (let a = 0; a < 4 && !j; a++) { try { j = await getJSON(`https://api.coingecko.com/api/v3/coins/${M[k][3]}/market_chart?vs_currency=usd&days=365&interval=daily`, 1); } catch { await sleep(20000 * (a + 1)); } }
+    if (!j) throw new Error('rate-limited');
     const c = {}, tv = {};
     // CoinGecko's 00:00 UTC point = the previous day's close; Yahoo dates a bar by its own day. Shift by one day to align.
     const day = t => new Date(t - 864e5).toISOString().slice(0, 10);
@@ -73,7 +75,7 @@ for (const k of tiny) {
     j.total_volumes.forEach(([t, v]) => { if (t % 864e5 === 0) tv[day(t)] = v; });
     if (Object.keys(c).length > 100) { D[k] = { c, tv }; cgUsed.push(k); }
   } catch (e) { console.log(`CoinGecko history for ${k} failed, keeping Yahoo: ${e.message}`); }
-  await sleep(7000);
+  await sleep(10000);
 }
 
 // 3. Calendar (BTC days; drop today's partial UTC day)
