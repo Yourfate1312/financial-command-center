@@ -249,7 +249,7 @@
     <section class="page active" id="page-home">
       <div id="home-open-banner" class="banner" style="display:none;">Books not started yet. Go to <b>Settings → Opening</b> and save your opening balances.</div>
       <div class="panel">
-        <div class="dim" style="font-size:11px; letter-spacing:1px; text-transform:uppercase;">Net Worth</div>
+        <div class="dim" style="font-size:11px; letter-spacing:1px; text-transform:uppercase;">Net Worth · at market</div>
         <div class="nw-big" id="home-nw">—</div>
         <div class="nw-sub" id="home-nw-sub"></div>
       </div>
@@ -495,8 +495,6 @@
     if (beforeMonth) parts.push(`<span>This month: <b class="${cls(nw - beforeMonth.nw_after)}">${signed(nw - beforeMonth.nw_after)}</b></span>`);
     if (S.gLimit) { const gm = gambleMonth(), used = Math.max(0, -gm.total) / S.gLimit;
       if (used >= 0.75) parts.push(`<span class="neg"><b>${used >= 1 ? '⛔ Gambling loss limit reached' : '⚠ ' + Math.round(used * 100) + '% of gambling loss limit used'}</b> (${signed(Math.round(gm.total))} this month)</span>`); }
-    const mtmAccs = openAcc().filter((a) => a.mtm_source && a.include_in_net_worth), mtmAdj = mtmAccs.reduce((t, a) => t + Number(a.mtm_adjust || 0), 0);
-    if (mtmAccs.length) parts.push(`<span>At cost: <b>${inr(nw - mtmAdj)}</b> · MTM <b class="${cls(mtmAdj)}">${signed(Math.round(mtmAdj))}</b> <span class="dim">(${esc(mtmAccs.map((a) => a.name).join(', '))}: cost ${inr(mtmAccs.reduce((t, a) => t + Number(a.balance), 0))} → market ${inr(mtmAccs.reduce((t, a) => t + Number(a.balance) + Number(a.mtm_adjust || 0), 0))})</span></span>`);
     if (lastBatch) parts.push(`<span class="dim">Last change ${fmtD(istDateOf(lastBatch.created_at))} · ${esc(lastBatch.label)}</span>`);
     $('home-nw-sub').innerHTML = parts.join('');
     drawChart($('home-chart'), chartPoints());
