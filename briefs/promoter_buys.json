@@ -1,0 +1,159 @@
+{
+  "note": "Promoter / promoter-group open-market purchases (>= Rs 50 lakh, inter-se transfers excluded) logged by the FCC evening brief. Market information from exchange disclosures; not advice.",
+  "buys": [
+    {
+      "company": "Supreme Industries",
+      "buyer": "Jovial Investment And Trading Company",
+      "qty": 118000,
+      "avg_price": 2941.2,
+      "value_rs": 347061000,
+      "stake_after_pct": 16.26,
+      "trade_date": "2026-12-17",
+      "reported": "2026-12-19",
+      "source": "Trendlyne insider-trading/SAST page (exchange PIT/SAST disclosures), fetched 2026-12-22"
+    },
+    {
+      "company": "Supreme Industries",
+      "buyer": "Venktesh Investment And Trading Company",
+      "qty": 35200,
+      "avg_price": 2961.5,
+      "value_rs": 104245000,
+      "stake_after_pct": 14.23,
+      "trade_date": "2026-12-17/18",
+      "reported": "2026-12-19",
+      "source": "Trendlyne insider-trading/SAST page (exchange PIT/SAST disclosures), fetched 2026-12-22"
+    },
+    {
+      "company": "Supreme Industries",
+      "buyer": "Boon Investment and Trading Company",
+      "qty": 35000,
+      "avg_price": 2951.4,
+      "value_rs": 103299000,
+      "stake_after_pct": 16.2,
+      "trade_date": "2026-12-17",
+      "reported": "2026-12-19",
+      "source": "Trendlyne insider-trading/SAST page (exchange PIT/SAST disclosures), fetched 2026-12-22"
+    },
+    {
+      "company": "ABC Gas Intl",
+      "buyer": "Onix Renewable Limited",
+      "qty": 915000,
+      "avg_price": 315.4,
+      "value_rs": 288631000,
+      "stake_after_pct": 38.53,
+      "trade_date": "2026-12-21",
+      "reported": "2026-12-22",
+      "source": "Trendlyne insider-trading/SAST page (exchange PIT/SAST disclosures), fetched 2026-12-22"
+    },
+    {
+      "company": "Varmora Granito",
+      "buyer": "Varmora International",
+      "qty": 400000,
+      "avg_price": 142.8,
+      "value_rs": 57124000,
+      "stake_after_pct": 1.25,
+      "trade_date": "2026-12-14",
+      "reported": "2026-12-21",
+      "source": "Trendlyne insider-trading/SAST page (exchange PIT/SAST disclosures), fetched 2026-12-22"
+    },
+    {
+      "company": "Varmora Granito",
+      "buyer": "Varmora International",
+      "qty": 200000,
+      "avg_price": 145.5,
+      "value_rs": 29103000,
+      "stake_after_pct": 1.43,
+      "trade_date": "2026-12-16",
+      "reported": "2026-12-21",
+      "source": "Trendlyne insider-trading/SAST page (exchange PIT/SAST disclosures), fetched 2026-12-22"
+    },
+    {
+      "company": "Varmora Granito",
+      "buyer": "Varmora International",
+      "qty": 200000,
+      "avg_price": 145.5,
+      "value_rs": 29101000,
+      "stake_after_pct": 1.34,
+      "trade_date": "2026-12-15",
+      "reported": "2026-12-21",
+      "source": "Trendlyne insider-trading/SAST page (exchange PIT/SAST disclosures), fetched 2026-12-22"
+    },
+    {
+      "company": "Westlife Foodworld",
+      "buyer": "Horizon Impex Private Limited",
+      "qty": 34600,
+      "avg_price": 574.9,
+      "value_rs": 19891000,
+      "stake_after_pct": 31.39,
+      "trade_date": "2026-12-18",
+      "reported": "2026-12-22",
+      "source": "Trendlyne insider-trading/SAST page (exchange PIT/SAST disclosures), fetched 2026-12-22"
+    },
+    {
+      "company": "Pranav Constructions",
+      "buyer": "Nine Realms Advisory LLP",
+      "qty": 202000,
+      "avg_price": 81.3,
+      "value_rs": 16426000,
+      "stake_after_pct": 0.59,
+      "trade_date": "2026-12-21",
+      "reported": "2026-12-21",
+      "source": "Trendlyne insider-trading/SAST page (exchange PIT/SAST disclosures), fetched 2026-12-22"
+    },
+    {
+      "company": "Hi-Tech Pipes",
+      "buyer": "Rakesh Kumar Bansal",
+      "qty": 125100,
+      "avg_price": 79.5,
+      "value_rs": 9945000,
+      "stake_after_pct": 0.06,
+      "trade_date": "2026-12-16",
+      "reported": "2026-12-22",
+      "source": "Trendlyne insider-trading/SAST page (exchange PIT/SAST disclosures), fetched 2026-12-22"
+    },
+    {
+      "company": "Arfin India",
+      "buyer": "Mahendrakumar Shah",
+      "qty": 75000,
+      "avg_price": 122.7,
+      "value_rs": 9204000,
+      "stake_after_pct": 15.23,
+      "trade_date": "2026-12-21",
+      "reported": "2026-12-21",
+      "source": "Trendlyne insider-trading/SAST page (exchange PIT/SAST disclosures), fetched 2026-12-22"
+    },
+    {
+      "company": "Freshtrop Fruits",
+      "buyer": "Ashok V Motiani",
+      "qty": 40000,
+      "avg_price": 175.0,
+      "value_rs": 7000000,
+      "stake_after_pct": 22.71,
+      "trade_date": "2026-12-18",
+      "reported": "2026-12-19",
+      "source": "Trendlyne insider-trading/SAST page (exchange PIT/SAST disclosures), fetched 2026-12-22"
+    },
+    {
+      "company": "Navneet Education",
+      "buyer": "Mohini Devish Gala",
+      "qty": 50000,
+      "avg_price": 120.0,
+      "value_rs": 6000000,
+      "stake_after_pct": 0.02,
+      "trade_date": "2026-12-17",
+      "reported": "2026-12-21",
+      "source": "Trendlyne insider-trading/SAST page (exchange PIT/SAST disclosures), fetched 2026-12-22"
+    },
+    {
+      "company": "HFCL",
+      "buyer": "MNV Alliances (promoter group)",
+      "qty": 1500000,
+      "avg_price": null,
+      "value_rs": null,
+      "stake_after_pct": 28.39,
+      "trade_date": "2026-12-14",
+      "reported": null,
+      "source": "Multibagg market-pulse report (single source; price not stated)"
+    }
+  ]
+}
