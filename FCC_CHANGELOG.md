@@ -1,5 +1,13 @@
 # FCC CHANGELOG
 
+## 2026-12-22 — Statement reconciliation (Migration 039)
+- `fcc_reconcile(account, date, statement_balance, note, source)` records a statement's closing balance against FCC's balance for that account on that date (from the ledger) and stores the difference. Comparison only; never changes a balance. New `account_reconciliations.source`.
+- `scripts/fcc_reconcile.py` records one reconciliation; `scripts/open_pdf.py` opens a password-protected statement PDF and prints its text — name+DOB statements (Kotak, CSB) by trying the 366 day/month combinations locally (no DOB stored), PAN/CRN statements with a one-time password that is never written anywhere.
+- Daily statement watcher (21:20 IST) scans the connected inboxes, reconciles each new statement, labels the email, and reports matches / differences. Books start 21 Dec, so the first real reconciliation is the December statements (early January).
+
+**Files modified:** migrations/039_reconcile.sql, scripts/fcc_reconcile.py, scripts/open_pdf.py, FCC_DATABASE_SCHEMA.md, FCC_CHANGELOG.md
+**Database changes:** `account_reconciliations.source`; new `fcc_reconcile`
+
 ## 2026-12-22 — Groww at true market value + "To recover" (Migration 038)
 - Fix: Net Worth at market used cost + (holdings MV − holdings lot cost), so the part of cost not in any share stayed at cost and overstated market value. Now Groww at market = **holdings at market + broker wallet cash** (`accounts.mtm_cash`, owner-supplied); `mtm_adjust` = market − cost. Nothing is written off: cost = money put in.
 - Portfolio tiles: **Portfolio (cost) · money put in**, **Portfolio (MTM)**, **To recover** (money put in − market), **Shares (cost)**, **Shares (MTM)**. `portfolio_mtm.py` and `fcc_integrity.py` use the same definitions.

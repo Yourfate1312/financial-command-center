@@ -642,7 +642,7 @@ One-time opening reset. While `profiles.books_start` is NULL nothing changes (no
 | note | text | nullable | |
 | created_at | timestamptz | NOT NULL | |
 
-**No financial effect. Read-only history.**
+**No financial effect. Read-only history.** `source` ('manual' | 'statement' | ...) tags how the row was made. `fcc_reconcile(account, date, statement, note, source, uid)` inserts one, computing the FCC balance from the ledger on that date.
 **Expected balance reconstruction:** most recent reconciliation's actual_statement_balance + sum of txnDeltaForAccount() for all transactions after reconciliation_date.
 **RLS policies:** All 4 operations: `auth.uid() = user_id`.
 **⚠ NOT BACKED UP by the current backup function.**
