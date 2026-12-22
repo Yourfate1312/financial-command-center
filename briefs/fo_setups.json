@@ -67,10 +67,12 @@
       "max_gain_rs": 9766.25,
       "breakeven": 25650.25,
       "invalidation": "Nifty spot back above 25,800 on a 15-min close",
-      "status": "open",
+      "status": "time-stop",
       "result": {
-        "date": "2026-12-21",
-        "mtm_note": "Triggered at 09:15 (spot first below 25,650). Indicative MTM at close: spread 112.60 vs 49.75 reference debit = +4,085.25/lot (actual fill at trigger may differ). Invalidation 25,800 not hit; time stop 14:30 Tue 22 Dec."
+        "date": "2026-12-22",
+        "outcome": "time-stop (expired in the money)",
+        "note": "Triggered 21 Dec 09:15. At the 14:30 22 Dec time stop Nifty ~25,397 (Yahoo 5-min), below 25,500, so spread ~full 200-pt width; expiry settlement ~25,427 (Quantsapp fair price). Indicative P&L (200 - 49.75) x 65.",
+        "pnl_rs": 9766.25
       }
     },
     {
@@ -139,6 +141,73 @@
       "max_gain_rs": 8994.0,
       "breakeven": 62799.8,
       "invalidation": "Bank Nifty spot above 63,400 on a 15-min close",
+      "status": "open",
+      "result": {
+        "date": "2026-12-22",
+        "mtm_note": "Triggered 09:45 22 Dec (Bank Nifty 62,481 < 62,850 after first 30 min). Invalidation 63,400 not hit (high after trigger 62,808.5). Close: 63000PE 607.60 - 62500PE 373.60 = 234.00 vs 200.20 debit = +1,014/lot indicative. Time stop 14:30 Mon 28 Dec."
+      }
+    },
+    {
+      "id": "2026-12-22-pm-1",
+      "date": "2026-12-22",
+      "session": "pm",
+      "underlying": "NIFTY",
+      "structure": "Bear put spread (29 Dec monthly)",
+      "legs": [
+        {
+          "side": "buy",
+          "type": "PE",
+          "strike": 25400,
+          "expiry": "2026-12-29",
+          "lot_size": 65,
+          "premium": 113.15
+        },
+        {
+          "side": "sell",
+          "type": "PE",
+          "strike": 25200,
+          "expiry": "2026-12-29",
+          "lot_size": 65,
+          "premium": 54.6
+        }
+      ],
+      "entry_reference": "Net debit 58.55 pts (22 Dec 15:45 LTPs, Quantsapp; recheck at open); only on a 15-min close below 25,400 after 09:45 on 23 Dec",
+      "max_loss_rs": 3805.75,
+      "max_gain_rs": 9194.25,
+      "breakeven": 25341.45,
+      "invalidation": "Nifty spot above 25,560 on a 15-min close",
+      "status": "open",
+      "result": null
+    },
+    {
+      "id": "2026-12-22-pm-2",
+      "date": "2026-12-22",
+      "session": "pm",
+      "underlying": "NIFTY",
+      "structure": "Bull call spread (29 Dec monthly)",
+      "legs": [
+        {
+          "side": "buy",
+          "type": "CE",
+          "strike": 25500,
+          "expiry": "2026-12-29",
+          "lot_size": 65,
+          "premium": 146.05
+        },
+        {
+          "side": "sell",
+          "type": "CE",
+          "strike": 25700,
+          "expiry": "2026-12-29",
+          "lot_size": 65,
+          "premium": 67.35
+        }
+      ],
+      "entry_reference": "Net debit 78.70 pts (22 Dec 15:45 LTPs, Quantsapp; recheck at open); only if Nifty holds above 25,550 after 10:00 on 23 Dec and pm-1 not triggered",
+      "max_loss_rs": 5115.5,
+      "max_gain_rs": 7884.5,
+      "breakeven": 25578.7,
+      "invalidation": "Nifty spot below 25,440 on a 15-min close",
       "status": "open",
       "result": null
     }

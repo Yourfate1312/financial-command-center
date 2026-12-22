@@ -1,4 +1,67 @@
 {
   "note": "IPO lock-in expiry tracker (market information only). One row per unlock event. Filled by the evening brief, section 16. post_unlock is completed once the 5- and 20-session windows after unlock_date have passed.",
-  "lockins": []
+  "lockins": [
+    {
+      "company": "Moneyview",
+      "symbol": "MONEYVIEW",
+      "board": "Main",
+      "listing_date": null,
+      "issue_price": null,
+      "unlock_date": "2026-12-28",
+      "category": "anchor 30-day (1-month)",
+      "shares_unlocked": 48000000,
+      "pct_equity": 3,
+      "source": "Nuvama Alternative & Quantitative Research via Business Standard, 7 Dec 2026",
+      "post_unlock": null,
+      "verdict": null
+    },
+    {
+      "company": "Hero Motors",
+      "symbol": "HEROMOTORS",
+      "board": "Main",
+      "listing_date": null,
+      "issue_price": null,
+      "unlock_date": "2026-12-28",
+      "category": "anchor 30-day (1-month)",
+      "shares_unlocked": 18000000,
+      "pct_equity": 4,
+      "source": "Nuvama Alternative & Quantitative Research via Business Standard, 7 Dec 2026",
+      "post_unlock": null,
+      "verdict": null
+    },
+    {
+      "company": "Acevector",
+      "symbol": "ACEVECTOR",
+      "board": "Main",
+      "listing_date": null,
+      "issue_price": null,
+      "unlock_date": "2026-12-29",
+      "category": "anchor 30-day (1-month)",
+      "shares_unlocked": 30000000,
+      "pct_equity": 5,
+      "source": "Nuvama Alternative & Quantitative Research via Business Standard, 7 Dec 2026",
+      "post_unlock": null,
+      "verdict": null
+    },
+    {
+      "company": "National Stock Exchange of India",
+      "symbol": "NSE",
+      "board": "Main",
+      "listing_date": null,
+      "issue_price": null,
+      "unlock_date": "2026-12-21",
+      "category": "anchor 90-day (remaining 50%)",
+      "shares_unlocked": 19000000,
+      "pct_equity": null,
+      "source": "Business Standard / Kotak Neo, 21 Dec 2026",
+      "post_unlock": {
+        "bulk_block_sales": [],
+        "pct_of_unlocked_sold": null,
+        "price_chg_pct": null,
+        "nifty_chg_pct": null,
+        "sessions_since": 1
+      },
+      "verdict": "Too early"
+    }
+  ]
 }

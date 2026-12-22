@@ -154,6 +154,54 @@
       "trade_date": "2026-12-14",
       "reported": null,
       "source": "Multibagg market-pulse report (single source; price not stated)"
+    },
+    {
+      "company": "N R Agarwal Industries",
+      "buyer": "Rajendra Nagin Agarwal; Reena Rajendra Agarwal",
+      "qty": 26706,
+      "avg_price": 669.1,
+      "value_rs": 17870000,
+      "stake_after_pct": 47.21,
+      "mcap_cr": 1167,
+      "trade_date": "2026-12-21",
+      "reported": "2026-12-22",
+      "source": "Trendlyne insider-trading/SAST page (exchange PIT/SAST disclosures), fetched 2026-12-22 evening; trades 21-22 Dec grouped"
+    },
+    {
+      "company": "Navneet Education",
+      "buyer": "Gala family (9 promoter-group members)",
+      "qty": 245000,
+      "avg_price": 125.6,
+      "value_rs": 30770000,
+      "stake_after_pct": null,
+      "mcap_cr": null,
+      "trade_date": "2026-12-21",
+      "reported": "2026-12-22",
+      "source": "Trendlyne insider-trading/SAST page, fetched 2026-12-22 evening; grouped"
+    },
+    {
+      "company": "Pranav Constructions",
+      "buyer": "Nine Realms Advisory LLP",
+      "qty": 250000,
+      "avg_price": 80.8,
+      "value_rs": 20193648,
+      "stake_after_pct": 0.81,
+      "mcap_cr": null,
+      "trade_date": "2026-12-22",
+      "reported": "2026-12-22",
+      "source": "Trendlyne insider-trading/SAST page, fetched 2026-12-22 evening"
+    },
+    {
+      "company": "Tieramet",
+      "buyer": "Devendra Surana",
+      "qty": 40000,
+      "avg_price": 227.8,
+      "value_rs": 9110000,
+      "stake_after_pct": 10.54,
+      "mcap_cr": null,
+      "trade_date": "2026-12-21",
+      "reported": "2026-12-22",
+      "source": "Trendlyne insider-trading/SAST page, fetched 2026-12-22 evening"
     }
   ]
 }
