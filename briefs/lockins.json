@@ -1,0 +1,4 @@
+{
+  "note": "IPO lock-in expiry tracker (market information only). One row per unlock event. Filled by the evening brief, section 16. post_unlock is completed once the 5- and 20-session windows after unlock_date have passed.",
+  "lockins": []
+}
