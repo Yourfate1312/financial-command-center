@@ -6,7 +6,8 @@ Yahoo Finance (NSE `.NS`, then BSE `.BO`; category 'US Stocks' = US ticker conve
 'Crypto' = CoinGecko live INR price, day change = 24h),
 and upserts one row per (date, session) into `portfolio_marks`, then re-values the linked Groww accounts
 (fcc_portfolio_mtm_apply) so Net Worth carries them at MTM, with cost alongside. Four figures (owner, 21 Dec):
-Portfolio (cost) = at-cost account balances; Portfolio (MTM) = that + shares' MTM gain/loss;
+Portfolio (cost) = money put in (at-cost account balances); Portfolio (MTM) = holdings at market + wallet cash
+(owner, 22 Dec; nothing written off); To recover = cost − MTM;
 Shares (cost) = lot cost of the holdings; Shares (MTM) = their market value.
 
 --updates FILE.json merges per-stock notes into that mark: {"SYM": {"text": "...", "source": "url", "date": "YYYY-MM-DD"}}
@@ -168,15 +169,17 @@ def main():
         head, tail = w[:-3], w[-3:]
         grp = ",".join([head[max(0, i - 2):i] for i in range(len(head), 0, -2)][::-1]) if head else ""
         return f"{s}₹{grp + ',' if grp else ''}{tail}.{d}"
-    accs = call("GET", "/accounts?tmpl=eq.cost&closed_on=is.null&include_in_net_worth=is.true&select=name,balance")
+    accs = call("GET", "/accounts?tmpl=eq.cost&closed_on=is.null&include_in_net_worth=is.true&select=name,balance,mtm_cash,mtm_source")
     pcost = sum(float(x["balance"]) for x in accs)
     print(f"Portfolio mark {row['mark_date']} {a.session}{' (dry run, not saved)' if a.dry_run else ''} · priced {len(P)}/{len(H)}"
           + (f" · USD/INR {fx:.4f}" if fx else "") + (f" · unpriced: {', '.join(unpriced)}" if unpriced else ""))
     scost, smtm = cost, mv
-    print(f"Portfolio (cost) {f(pcost)} · Portfolio (MTM) {f(pcost + smtm - scost)} · Shares (cost) {f(scost)} · Shares (MTM) {f(smtm)} "
-          f"· MTM vs cost {f(smtm - scost)} ({(smtm - scost) / scost * 100:+.2f}%)")
-    print("  Portfolio (cost) = " + ", ".join(f"{x['name']} {f(float(x['balance']))}" for x in accs if float(x['balance']))
-          + f"; not in any share {f(pcost - scost)} (cash / written-off losses / top-ups)")
+    cash = sum(float(x.get("mtm_cash") or 0) for x in accs)
+    pmkt = smtm + cash + sum(float(x["balance"]) for x in accs if not x.get("mtm_source"))   # unlinked at-cost accounts stay at cost
+    print(f"Portfolio (cost, money put in) {f(pcost)} · Portfolio (MTM) {f(pmkt)} · To recover {f(max(0, pcost - pmkt))} · "
+          f"Shares (cost) {f(scost)} · Shares (MTM) {f(smtm)} ({(smtm - scost) / scost * 100:+.2f}% vs shares' cost)")
+    print("  Money put in = " + ", ".join(f"{x['name']} {f(float(x['balance']))}" for x in accs if float(x['balance']))
+          + f"; Portfolio (MTM) = holdings at market + wallet cash {f(cash)}")
     if not a.dry_run:
         print(f"Net Worth carries Groww at MTM: moved {f(float(nw_move or 0))} with this mark (ledger source MTM).")
     print("Per stock (price · day · MTM vs own cost):")

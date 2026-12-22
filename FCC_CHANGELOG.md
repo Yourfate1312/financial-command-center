@@ -1,5 +1,13 @@
 # FCC CHANGELOG
 
+## 2026-12-22 — Groww at true market value + "To recover" (Migration 038)
+- Fix: Net Worth at market used cost + (holdings MV − holdings lot cost), so the part of cost not in any share stayed at cost and overstated market value. Now Groww at market = **holdings at market + broker wallet cash** (`accounts.mtm_cash`, owner-supplied); `mtm_adjust` = market − cost. Nothing is written off: cost = money put in.
+- Portfolio tiles: **Portfolio (cost) · money put in**, **Portfolio (MTM)**, **To recover** (money put in − market), **Shares (cost)**, **Shares (MTM)**. `portfolio_mtm.py` and `fcc_integrity.py` use the same definitions.
+- Requested by the owner via the Market Brief chat and confirmed in the FCC chat (four figures kept).
+
+**Files modified:** migrations/038_portfolio_market_value.sql, index.html, scripts/portfolio_mtm.py, scripts/fcc_integrity.py, FCC_DATABASE_SCHEMA.md, FCC_MASTER_SPEC.md, FCC_CHANGELOG.md
+**Database changes:** `accounts.mtm_cash`; `fcc_portfolio_mtm_apply` redefined
+
 ## 2026-12-21 — Nightly backups, daily integrity check, month-end pack
 - **Nightly backup** at 23:40 IST: `scripts/fcc_backup.py` exports every FCC table to one JSON (with a net-worth-vs-ledger check), uploaded to the owner's private Google Drive folder "FCC Backups"; 30 days kept. Pre-opening history and earlier private snapshots archived there once. Nothing goes to the repo.
 - **Daily integrity check** in the 20:40 IST run: `scripts/fcc_integrity.py` (read-only) — Net Worth = ledger, Stake provision, FD accrual / maturities, cards vs statements, open Stake updates, gambling month vs limit, portfolio marks, Groww MTM.

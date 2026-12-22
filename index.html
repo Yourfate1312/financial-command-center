@@ -1018,6 +1018,8 @@
     }).sort((a, b) => (b.value ?? b.cost) - (a.value ?? a.cost));
     const SEC = PF.rows.filter((r) => !isCry(r)), CRY = PF.rows.filter(isCry);
     const costAccs = byTmpl('cost'), costAccTotal = costAccs.reduce((t, a) => t + Number(a.balance), 0);
+    const pfCash = costAccs.reduce((t, a) => t + Number(a.mtm_cash || 0), 0);
+    const pfMkt = costAccs.reduce((t, a) => t + Number(a.balance) + (a.mtm_source ? Number(a.mtm_adjust || 0) : 0), 0);
     if (!PF.rows.length) {
       root.innerHTML = `<div class="panel"><div class="dim">No holdings yet. Holdings are added to the database with an SQL script (from the Market Brief chat), run in Supabase → SQL Editor. This screen is information only and does not change Net Worth.</div></div>`;
       $('pf-copy').onclick = null; return;
@@ -1027,20 +1029,21 @@
     const cry = CRY.length ? pfSection('Crypto', CRY, { priceLabel: 'Live (₹)', chgLabel: '24h', dayLabel: '24h change' }) : null;
     const gVal = (sec?.tVal || 0) + (cry?.tVal || 0), gCost = (sec?.tCost || 0) + (cry?.tCost || 0), gPl = (sec?.tPl || 0) + (cry?.tPl || 0);
     root.innerHTML = `
-      <div class="banner">Groww counts in Net Worth at <b>MTM</b> (cost + the shares' gain/loss), with cost alongside${mark ? `. Prices: ${SESS[mark.session] || mark.session} mark of <b>${fmtD(mark.mark_date)}, ${new Date(mark.as_of).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit' })} IST</b> (Yahoo Finance${mark.usd_inr ? `; US at USD/INR ${Number(mark.usd_inr).toFixed(2)}` : ''}), refreshed 07:40 and 19:40 IST on weekdays` : ''}. Stock updates appear under each name.</div>
+      <div class="banner">Groww counts in Net Worth at <b>market value</b> (holdings + wallet cash), with money put in alongside${mark ? `. Prices: ${SESS[mark.session] || mark.session} mark of <b>${fmtD(mark.mark_date)}, ${new Date(mark.as_of).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit' })} IST</b> (Yahoo Finance${mark.usd_inr ? `; US at USD/INR ${Number(mark.usd_inr).toFixed(2)}` : ''}), refreshed 07:40 and 19:40 IST on weekdays` : ''}. Stock updates appear under each name.</div>
       <div class="tiles">
-        <div class="tile"><div class="t">Portfolio (cost)</div><div class="v">${inr(costAccTotal)}</div><div class="dim" style="margin-top:4px;">${costAccs.filter((a) => Number(a.balance)).map((a) => `${esc(a.name)} ${inr(a.balance)}`).join(' · ')}</div></div>
-        <div class="tile"><div class="t">Portfolio (MTM)</div><div class="v">${inr(costAccTotal + gVal - gCost)}</div><div class="dim" style="margin-top:4px;">vs cost <span class="${cls(gVal - gCost)}">${signed(Math.round(gVal - gCost))}</span> · in Net Worth</div></div>
-        <div class="tile"><div class="t">Shares (cost)</div><div class="v">${inr(gCost)}</div><div class="dim" style="margin-top:4px;">${PF.rows.length} holdings · ${inr(costAccTotal - gCost)} of cost not in any share</div></div>
-        <div class="tile"><div class="t">Shares (MTM)</div><div class="v">${inr(gVal)}</div><div class="dim" style="margin-top:4px;"><span class="${cls(gPl)}">${signed(Math.round(gPl))} ${pfPct(gPl, gCost)}</span> · ${PF.rows.filter((r) => r.ltp != null).length} priced</div></div>
+        <div class="tile"><div class="t">Portfolio (cost) · money put in</div><div class="v">${inr(costAccTotal)}</div><div class="dim" style="margin-top:4px;">${costAccs.filter((a) => Number(a.balance)).map((a) => `${esc(a.name)} ${inr(a.balance)}`).join(' · ')}</div></div>
+        <div class="tile"><div class="t">Portfolio (MTM)</div><div class="v">${inr(pfMkt)}</div><div class="dim" style="margin-top:4px;">holdings at market + wallet cash ${inr(pfCash)} · in Net Worth</div></div>
+        <div class="tile"><div class="t">To recover</div><div class="v ${pfMkt < costAccTotal ? 'neg' : 'pos'}">${inr(Math.max(0, costAccTotal - pfMkt))}</div><div class="dim" style="margin-top:4px;">money put in − market value${pfMkt >= costAccTotal ? ' · fully recovered' : ''}</div></div>
+        <div class="tile"><div class="t">Shares (cost)</div><div class="v">${inr(gCost)}</div><div class="dim" style="margin-top:4px;">${PF.rows.length} holdings at their buy prices</div></div>
+        <div class="tile"><div class="t">Shares (MTM)</div><div class="v">${inr(gVal)}</div><div class="dim" style="margin-top:4px;"><span class="${cls(gPl)}">${signed(Math.round(gPl))} ${pfPct(gPl, gCost)}</span> vs shares' cost · ${PF.rows.filter((r) => r.ltp != null).length} priced</div></div>
         <div class="tile"><div class="t">Realised P&amp;L</div><div class="v ${cls(PF.realised)}">${signed(Math.round(PF.realised))}</div></div>
       </div>
       ${sec ? sec.html : ''}${cry ? cry.html : ''}
-      <div class="panel dim" style="font-size:12px;">Portfolio (MTM) = Portfolio (cost) + Shares (MTM) − Shares (cost). The ${inr(costAccTotal - gCost)} of cost not in any share (cash, written-off losses, top-ups not yet invested) stays at cost.</div>`;
+      <div class="panel dim" style="font-size:12px;">Portfolio (MTM) = every holding at its market price + broker wallet cash (updated at each 07:40 / 19:40 mark). Portfolio (cost) = money put in (balance sheet + top-ups); nothing is written off. To recover = money put in − market value. Shares (cost/MTM) compare the holdings with their own buy prices.</div>`;
     $('pf-copy').onclick = async () => {
       const line = (r) => [r.sym, r.cat, r.qty, r.avg.toFixed(2), r.ltp ?? 'n/a', Math.round(r.value ?? r.cost), r.pl != null ? Math.round(r.pl) : 'n/a', pfPct(r.value ?? r.cost, gVal)].join(' | ');
       const lines = [`FCC portfolio (securities close ${PF.asof || 'n/a'}; crypto live INR)`, 'Symbol | Category | Qty | Avg cost | Price | MTM value | MTM P&L | Weight (MTM)',
-        ...PF.rows.map(line), `Portfolio cost ${Math.round(costAccTotal)} | Portfolio MTM ${Math.round(costAccTotal + gVal - gCost)} | Shares cost ${Math.round(gCost)} | Shares MTM ${Math.round(gVal)} | Realised ${Math.round(PF.realised)}`];
+        ...PF.rows.map(line), `Portfolio cost (money put in) ${Math.round(costAccTotal)} | Portfolio MTM ${Math.round(pfMkt)} | To recover ${Math.round(Math.max(0, costAccTotal - pfMkt))} | Shares cost ${Math.round(gCost)} | Shares MTM ${Math.round(gVal)} | Realised ${Math.round(PF.realised)}`];
       try { await navigator.clipboard.writeText(lines.join('\n')); $('pf-copy').textContent = 'Copied ✓'; setTimeout(() => { $('pf-copy').textContent = 'Copy for Claude'; }, 1800); }
       catch { alert(lines.join('\n')); }
     };

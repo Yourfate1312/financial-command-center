@@ -105,8 +105,9 @@ def main():
         if last:
             for a in linked:
                 us = a["mtm_source"] == "us"
-                want = round(sum(float(h["value"]) - float(h["cost"]) for h in last[0]["holdings"] if h.get("value") is not None
-                                 and (h.get("cat") or "").lower() != "crypto" and (h.get("cat") or "").lower().startswith("us") == us), 2)
+                mvh = sum(float(h["value"]) if h.get("value") is not None else float(h["cost"]) for h in last[0]["holdings"]
+                          if (h.get("cat") or "").lower() != "crypto" and (h.get("cat") or "").lower().startswith("us") == us)
+                want = round(mvh + float(a.get("mtm_cash") or 0) - float(a["balance"]), 2)   # market (holdings + cash) − money put in
                 ok = abs(float(a.get("mtm_adjust") or 0) - want) < 0.01
                 res.append(("OK" if ok else "WARN", f"{a['name']} MTM adjustment {f(float(a.get('mtm_adjust') or 0))} vs latest mark {f(want)}"))
     for s, t in res:
