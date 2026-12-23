@@ -143,8 +143,8 @@
       "invalidation": "Bank Nifty spot above 63,400 on a 15-min close",
       "status": "open",
       "result": {
-        "date": "2026-12-22",
-        "mtm_note": "Triggered 09:45 22 Dec (Bank Nifty 62,481 < 62,850 after first 30 min). Invalidation 63,400 not hit (high after trigger 62,808.5). Close: 63000PE 607.60 - 62500PE 373.60 = 234.00 vs 200.20 debit = +1,014/lot indicative. Time stop 14:30 Mon 28 Dec."
+        "date": "2026-12-23",
+        "mtm_note": "Close: 63000PE 430.40 - 62500PE 234.00 = 196.40 vs 200.20 debit = -114/lot indicative. Invalidation 63,400 not hit (high 63,027.6). Time stop 14:30 Mon 28 Dec."
       }
     },
     {
@@ -177,7 +177,10 @@
       "breakeven": 25341.45,
       "invalidation": "Nifty spot above 25,560 on a 15-min close",
       "status": "open",
-      "result": null
+      "result": {
+        "date": "2026-12-23",
+        "mtm_note": "Triggered 10:15 (15-min close 25,375.1 < 25,400 after 09:45). Invalidation 25,560 not hit. Close: 25400PE 89.40 - 25200PE 37.95 = 51.45 vs 58.55 debit = -461.50/lot indicative. Time stop 14:30 Mon 28 Dec."
+      }
     },
     {
       "id": "2026-12-22-pm-2",
@@ -208,6 +211,43 @@
       "max_gain_rs": 7884.5,
       "breakeven": 25578.7,
       "invalidation": "Nifty spot below 25,440 on a 15-min close",
+      "status": "stopped",
+      "result": {
+        "date": "2026-12-23",
+        "outcome": "not triggered",
+        "note": "Conditional on pm-1 not triggering; pm-1 triggered at 10:15 and Nifty never held above 25,550 after 10:00.",
+        "pnl_rs": 0
+      }
+    },
+    {
+      "id": "2026-12-23-pm-1",
+      "date": "2026-12-23",
+      "session": "pm",
+      "underlying": "NIFTY",
+      "structure": "Bear call spread (29 Dec monthly, credit)",
+      "legs": [
+        {
+          "side": "sell",
+          "type": "CE",
+          "strike": 25700,
+          "expiry": "2026-12-29",
+          "lot_size": 65,
+          "premium": 54.1
+        },
+        {
+          "side": "buy",
+          "type": "CE",
+          "strike": 25800,
+          "expiry": "2026-12-29",
+          "lot_size": 65,
+          "premium": 32.1
+        }
+      ],
+      "entry_reference": "Net credit 22.00 pts (23 Dec 15:45 LTPs, Quantsapp; recheck at open); only if Nifty fails to hold above 25,600 by 11:00 on 24 Dec",
+      "max_loss_rs": 5070.0,
+      "max_gain_rs": 1430.0,
+      "breakeven": 25722.0,
+      "invalidation": "Nifty spot above 25,650 on a 15-min close",
       "status": "open",
       "result": null
     }

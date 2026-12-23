@@ -96,6 +96,12 @@
       "fii": -2534,
       "dii": 3331,
       "source": "NSE provisional via Quantsapp (FII buy 11,543 / sell 14,077; DII buy 15,437 / sell 12,105)"
+    },
+    {
+      "date": "2026-12-23",
+      "fii": 14.3,
+      "dii": 161,
+      "source": "NSE provisional via Quantsapp (FII buy 10,368 / sell 10,354; DII buy 12,905 / sell 12,745)"
     }
   ]
 }

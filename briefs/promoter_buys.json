@@ -202,6 +202,66 @@
       "trade_date": "2026-12-21",
       "reported": "2026-12-22",
       "source": "Trendlyne insider-trading/SAST page, fetched 2026-12-22 evening"
+    },
+    {
+      "company": "Maharashtra Seamless",
+      "buyer": "Global Jindal Fin-Invest Limited",
+      "qty": 229084,
+      "avg_price": 501.1,
+      "value_rs": 114800000,
+      "stake_after_pct": 8.88,
+      "mcap_cr": 7013,
+      "trade_date": "2026-12-17/22",
+      "reported": "2026-12-23",
+      "source": "Trendlyne insider-trading/SAST page (exchange PIT/SAST disclosures), fetched 2026-12-23 evening; grouped"
+    },
+    {
+      "company": "SS Retail",
+      "buyer": "Gunvant Anant Shah; Minal Gunvant Shah; Pallavi Deepesh Jivani",
+      "qty": 30049,
+      "avg_price": 622.6,
+      "value_rs": 18700000,
+      "stake_after_pct": null,
+      "mcap_cr": 4562,
+      "trade_date": "2026-12-18/22",
+      "reported": "2026-12-23",
+      "source": "Trendlyne insider-trading/SAST page (exchange PIT/SAST disclosures), fetched 2026-12-23 evening; grouped"
+    },
+    {
+      "company": "Aurum PropTech",
+      "buyer": "Aurum RealEstate Developers Limited",
+      "qty": 33000,
+      "avg_price": 210.9,
+      "value_rs": 7000000,
+      "stake_after_pct": 38.37,
+      "mcap_cr": 2016,
+      "trade_date": "2026-12-22/23",
+      "reported": "2026-12-23",
+      "source": "Trendlyne insider-trading/SAST page (exchange PIT/SAST disclosures), fetched 2026-12-23 evening; grouped"
+    },
+    {
+      "company": "Hexagon Nutrition",
+      "buyer": "Kelkar family (5 members)",
+      "qty": 145195,
+      "avg_price": 56.8,
+      "value_rs": 8200000,
+      "stake_after_pct": 17.33,
+      "mcap_cr": null,
+      "trade_date": "2026-12-21/22",
+      "reported": "2026-12-23",
+      "source": "Trendlyne insider-trading/SAST page (exchange PIT/SAST disclosures), fetched 2026-12-23 evening; grouped"
+    },
+    {
+      "company": "Meta Infotech",
+      "buyer": "Venu Gopal Peruri",
+      "qty": 83200,
+      "avg_price": 71.6,
+      "value_rs": 6000000,
+      "stake_after_pct": 70.99,
+      "mcap_cr": null,
+      "trade_date": "2026-12-22/23",
+      "reported": "2026-12-23",
+      "source": "Trendlyne insider-trading/SAST page (exchange PIT/SAST disclosures), fetched 2026-12-23 evening; grouped"
     }
   ]
 }
