@@ -262,6 +262,102 @@
       "trade_date": "2026-12-22/23",
       "reported": "2026-12-23",
       "source": "Trendlyne insider-trading/SAST page (exchange PIT/SAST disclosures), fetched 2026-12-23 evening; grouped"
+    },
+    {
+      "company": "Star Cement",
+      "buyer": "Prem Kumar Bhajanka",
+      "qty": 75044,
+      "avg_price": 150.5,
+      "value_rs": 11300000,
+      "stake_after_pct": 10.86,
+      "mcap_cr": 6040,
+      "trade_date": "2026-12-21/22",
+      "reported": "2026-12-24",
+      "source": "Trendlyne insider-trading/SAST page (exchange PIT/SAST disclosures), fetched 2026-12-24 evening; grouped"
+    },
+    {
+      "company": "Piccadily Agro",
+      "buyer": "Prominent Enterprises Private Limited",
+      "qty": 24967,
+      "avg_price": 423.0,
+      "value_rs": 10600000,
+      "stake_after_pct": 0.02,
+      "mcap_cr": 4221,
+      "trade_date": "2026-12-22/23",
+      "reported": "2026-12-24",
+      "source": "Trendlyne insider-trading/SAST page (exchange PIT/SAST disclosures), fetched 2026-12-24 evening; grouped"
+    },
+    {
+      "company": "Imagicaaworld",
+      "buyer": "Malpani Parks Private Limited",
+      "qty": 1844623,
+      "avg_price": 35.3,
+      "value_rs": 65100000,
+      "stake_after_pct": 74.27,
+      "mcap_cr": 2237,
+      "trade_date": "2026-12-22/23",
+      "reported": "2026-12-24",
+      "source": "Trendlyne insider-trading/SAST page (exchange PIT/SAST disclosures), fetched 2026-12-24 evening; grouped"
+    },
+    {
+      "company": "Confidence Petroleum",
+      "buyer": "Confidence LPG Bottling Private Limited",
+      "qty": 280000,
+      "avg_price": 56.8,
+      "value_rs": 15900000,
+      "stake_after_pct": 6.96,
+      "mcap_cr": 1817,
+      "trade_date": "2026-12-22",
+      "reported": "2026-12-24",
+      "source": "Trendlyne insider-trading/SAST page (exchange PIT/SAST disclosures), fetched 2026-12-24 evening; grouped"
+    },
+    {
+      "company": "Omax Autos",
+      "buyer": "Forerunner Capital Investments",
+      "qty": 82535,
+      "avg_price": 200.6,
+      "value_rs": 16600000,
+      "stake_after_pct": 20.94,
+      "mcap_cr": null,
+      "trade_date": "2026-12-23",
+      "reported": "2026-12-24",
+      "source": "Trendlyne insider-trading/SAST page (exchange PIT/SAST disclosures), fetched 2026-12-24 evening; grouped"
+    },
+    {
+      "company": "Arihant Capital",
+      "buyer": "Ashok Kumar Jain",
+      "qty": 251231,
+      "avg_price": 64.7,
+      "value_rs": 16300000,
+      "stake_after_pct": 30.82,
+      "mcap_cr": null,
+      "trade_date": "2026-12-23",
+      "reported": "2026-12-24",
+      "source": "Trendlyne insider-trading/SAST page (exchange PIT/SAST disclosures), fetched 2026-12-24 evening; grouped"
+    },
+    {
+      "company": "Lincoln Pharma",
+      "buyer": "Munjal Mahendrabhai Patel",
+      "qty": 10000,
+      "avg_price": 597.6,
+      "value_rs": 6000000,
+      "stake_after_pct": 14.46,
+      "mcap_cr": null,
+      "trade_date": "2026-12-23",
+      "reported": "2026-12-24",
+      "source": "Trendlyne insider-trading/SAST page (exchange PIT/SAST disclosures), fetched 2026-12-24 evening; grouped"
+    },
+    {
+      "company": "Sugs Lloyd",
+      "buyer": "Santosh Kumar Shah; SKS HUF",
+      "qty": 26500,
+      "avg_price": 200.7,
+      "value_rs": 5300000,
+      "stake_after_pct": 0.86,
+      "mcap_cr": null,
+      "trade_date": "2026-12-22/23",
+      "reported": "2026-12-24",
+      "source": "Trendlyne insider-trading/SAST page (exchange PIT/SAST disclosures), fetched 2026-12-24 evening; grouped"
     }
   ]
 }

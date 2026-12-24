@@ -143,8 +143,8 @@
       "invalidation": "Bank Nifty spot above 63,400 on a 15-min close",
       "status": "open",
       "result": {
-        "date": "2026-12-23",
-        "mtm_note": "Close: 63000PE 430.40 - 62500PE 234.00 = 196.40 vs 200.20 debit = -114/lot indicative. Invalidation 63,400 not hit (high 63,027.6). Time stop 14:30 Mon 28 Dec."
+        "date": "2026-12-24",
+        "mtm_note": "Close: 63000PE 374.20 - 62500PE 165.95 = 208.25 vs 200.20 debit = +241.50/lot indicative. Invalidation 63,400 not hit. Time stop 14:30 Mon 28 Dec."
       }
     },
     {
@@ -178,8 +178,8 @@
       "invalidation": "Nifty spot above 25,560 on a 15-min close",
       "status": "open",
       "result": {
-        "date": "2026-12-23",
-        "mtm_note": "Triggered 10:15 (15-min close 25,375.1 < 25,400 after 09:45). Invalidation 25,560 not hit. Close: 25400PE 89.40 - 25200PE 37.95 = 51.45 vs 58.55 debit = -461.50/lot indicative. Time stop 14:30 Mon 28 Dec."
+        "date": "2026-12-24",
+        "mtm_note": "Close: 25400PE 182.00 - 25200PE 72.55 = 109.45 vs 58.55 debit = +3,308.50/lot indicative. Time stop 14:30 Mon 28 Dec."
       }
     },
     {
@@ -248,8 +248,13 @@
       "max_gain_rs": 1430.0,
       "breakeven": 25722.0,
       "invalidation": "Nifty spot above 25,650 on a 15-min close",
-      "status": "open",
-      "result": null
+      "status": "target",
+      "result": {
+        "date": "2026-12-24",
+        "outcome": "target",
+        "note": "Triggered 24 Dec (Nifty never held 25,600; 11:00 bar close 25,350.7). Spread 25700CE 11.10 - 25800CE 7.15 = 3.95 vs 22.00 credit; below 30%-of-credit buyback (6.60). Indicative P&L (22.00-3.95) x 65.",
+        "pnl_rs": 1173.25
+      }
     }
   ]
 }
