@@ -29,7 +29,12 @@ if (out.n < 0.6 * out.universe) throw new Error(`only ${out.n} of ${out.universe
 if (!/^\d{4}-\d{2}-\d{2}$/.test(out.asof)) throw new Error('bad as-of date');
 let prev = null;
 try { prev = JSON.parse(await readFile('data.json', 'utf8')); } catch {}
-if (prev && out.asof < prev.asof) throw new Error(`as-of ${out.asof} is older than current ${prev.asof}`);
+// Yahoo sometimes drops the latest NSE index bar for a few hours late at night IST (seen most nights since 16 Dec 2026).
+// The published data.json is already newer, so keep it and finish cleanly instead of failing the run.
+if (prev && out.asof < prev.asof) {
+  console.log(`Yahoo returned as-of ${out.asof}, older than published ${prev.asof}; keeping data.json unchanged.`);
+  process.exit(0);
+}
 
 await writeFile('data.json', JSON.stringify(out));
 console.log(`data.json written: as of ${out.asof}, ${out.n} of ${out.universe} stocks (${out.illiquid} below liquidity cut-off), no data: ${out.dropped.join(', ') || 'none'}`);
