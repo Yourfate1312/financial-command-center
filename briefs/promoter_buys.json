@@ -358,6 +358,90 @@
       "trade_date": "2026-12-22/23",
       "reported": "2026-12-24",
       "source": "Trendlyne insider-trading/SAST page (exchange PIT/SAST disclosures), fetched 2026-12-24 evening; grouped"
+    },
+    {
+      "company": "Varmora Granito",
+      "buyer": "Varmora International",
+      "qty": 500000,
+      "avg_price": 141.0,
+      "value_rs": 70500000,
+      "stake_after_pct": null,
+      "mcap_cr": 3177,
+      "trade_date": "2026-12-21",
+      "reported": "2026-12-25",
+      "source": "Trendlyne insider-trading/SAST page (exchange PIT/SAST disclosures), fetched 2026-12-25 evening"
+    },
+    {
+      "company": "Varmora Granito",
+      "buyer": "Varmora International",
+      "qty": 515000,
+      "avg_price": 139.4,
+      "value_rs": 71807995,
+      "stake_after_pct": null,
+      "mcap_cr": 3177,
+      "trade_date": "2026-12-22",
+      "reported": "2026-12-25",
+      "source": "Trendlyne insider-trading/SAST page (exchange PIT/SAST disclosures), fetched 2026-12-25 evening"
+    },
+    {
+      "company": "Varmora Granito",
+      "buyer": "Varmora International",
+      "qty": 970740,
+      "avg_price": 142.2,
+      "value_rs": 138063691,
+      "stake_after_pct": null,
+      "mcap_cr": 3177,
+      "trade_date": "2026-12-23",
+      "reported": "2026-12-25",
+      "source": "Trendlyne insider-trading/SAST page (exchange PIT/SAST disclosures), fetched 2026-12-25 evening"
+    },
+    {
+      "company": "Varmora Granito",
+      "buyer": "Varmora International",
+      "qty": 475000,
+      "avg_price": 140.8,
+      "value_rs": 66887790,
+      "stake_after_pct": null,
+      "mcap_cr": 3177,
+      "trade_date": "2026-12-24",
+      "reported": "2026-12-25",
+      "source": "Trendlyne insider-trading/SAST page (exchange PIT/SAST disclosures), fetched 2026-12-25 evening"
+    },
+    {
+      "company": "Hi-Tech Pipes",
+      "buyer": "Rakesh Kumar Bansal",
+      "qty": 440000,
+      "avg_price": 77.1,
+      "value_rs": 33921952,
+      "stake_after_pct": null,
+      "mcap_cr": 1534,
+      "trade_date": "2026-12-22/23",
+      "reported": "2026-12-25",
+      "source": "Trendlyne insider-trading/SAST page (exchange PIT/SAST disclosures), fetched 2026-12-25 evening"
+    },
+    {
+      "company": "Supreme Industries",
+      "buyer": "Rachna Rajesh Rathi; Radhika Khaitan (promoter immediate relatives)",
+      "qty": 6710,
+      "avg_price": 2975.1,
+      "value_rs": 19962439,
+      "stake_after_pct": null,
+      "mcap_cr": 36735,
+      "trade_date": "2026-12-17/18",
+      "reported": "2026-12-25",
+      "source": "Trendlyne insider-trading/SAST page (exchange PIT/SAST disclosures), fetched 2026-12-25 evening"
+    },
+    {
+      "company": "Nityas Gems and Jewellery",
+      "buyer": "Rajnikant Lallubhai Chanchad",
+      "qty": 162573,
+      "avg_price": 58.7,
+      "value_rs": 9537023,
+      "stake_after_pct": null,
+      "mcap_cr": null,
+      "trade_date": "2026-12-22/24",
+      "reported": "2026-12-25",
+      "source": "Trendlyne insider-trading/SAST page (exchange PIT/SAST disclosures), fetched 2026-12-25 evening"
     }
   ]
 }
