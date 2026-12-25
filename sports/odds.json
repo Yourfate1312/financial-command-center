@@ -1,4 +1,86 @@
-{"generated_ist": "2026-12-24 08:10", "window": "Sports brief: Thu 24 Dec – Sun 27 Dec 2026 (IST)", "matches": [
- {"sport": "Football", "league": "Premier League, Matchweek 17 (Boxing Day)", "match": "Hull City vs Liverpool", "when_ist": "2026-12-26T23:00", "names": ["Hull City", "Draw", "Liverpool"], "odds": [5.25, 4.33, 1.53]},
- {"sport": "Football", "league": "Premier League, Matchweek 17 (Boxing Day)", "match": "Newcastle United vs Manchester City", "when_ist": "2026-12-27T01:30", "names": ["Newcastle United", "Draw", "Manchester City"], "odds": [3.70, 3.90, 1.85]}
-]}
+{
+ "generated_ist": "2026-12-25 08:10",
+ "window": "Sports brief: Fri 25 Dec – Mon 28 Dec 2026 (IST)",
+ "matches": [
+  {
+   "sport": "Football",
+   "league": "Premier League, Matchweek 17 (Boxing Day)",
+   "match": "Hull City vs Liverpool",
+   "when_ist": "2026-12-26T23:00",
+   "names": [
+    "Hull City",
+    "Draw",
+    "Liverpool"
+   ],
+   "odds": [
+    5.25,
+    4.33,
+    1.53
+   ]
+  },
+  {
+   "sport": "Football",
+   "league": "Premier League, Matchweek 17 (Boxing Day)",
+   "match": "Newcastle United vs Manchester City",
+   "when_ist": "2026-12-27T01:30",
+   "names": [
+    "Newcastle United",
+    "Draw",
+    "Manchester City"
+   ],
+   "odds": [
+    3.7,
+    3.9,
+    1.85
+   ]
+  },
+  {
+   "sport": "Football",
+   "league": "Premier League, Matchweek 17",
+   "match": "Coventry City vs Chelsea",
+   "when_ist": "2026-12-27T19:30",
+   "names": [
+    "Coventry City",
+    "Draw",
+    "Chelsea"
+   ],
+   "odds": [
+    4.4,
+    4.0,
+    1.65
+   ]
+  },
+  {
+   "sport": "Football",
+   "league": "Premier League, Matchweek 17",
+   "match": "Manchester United vs Nottingham Forest",
+   "when_ist": "2026-12-27T22:00",
+   "names": [
+    "Manchester United",
+    "Draw",
+    "Nottingham Forest"
+   ],
+   "odds": [
+    2.0,
+    3.5,
+    3.3
+   ]
+  },
+  {
+   "sport": "Football",
+   "league": "Premier League, Matchweek 17",
+   "match": "Crystal Palace vs Arsenal",
+   "when_ist": "2026-12-28T00:30",
+   "names": [
+    "Crystal Palace",
+    "Draw",
+    "Arsenal"
+   ],
+   "odds": [
+    6.5,
+    4.4,
+    1.44
+   ]
+  }
+ ]
+}
