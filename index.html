@@ -63,6 +63,7 @@
   main { max-width: 1000px; margin: 0 auto; padding: 20px 16px 110px; }
   body.wide main { max-width: 1440px; }
   .sx-frame { width: 100%; height: calc(100vh - 190px); min-height: 520px; border: 1px solid var(--border); border-radius: 12px; background: #fff; display: block; }
+  .sx-frame[hidden], .chips[hidden] { display: none; }
   .page { display: none; } .page.active { display: block; }
   h2 { font-family: var(--font-display); font-size: 18px; margin-bottom: 14px; }
   h3 { font-family: var(--font-display); font-size: 13px; letter-spacing: 1px; text-transform: uppercase; color: var(--amber); margin: 22px 0 10px; }
@@ -284,7 +285,14 @@
         <select id="br-date" style="width:auto; min-width:170px;"></select>
       </div>
       <div class="chips" id="br-kind"><button class="chip on" data-k="market">Market</button><button class="chip" data-k="sports">Sports</button></div>
+      <div id="br-pdfbar" hidden>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
+          <div class="chips" id="br-view" style="margin:0;"><button class="chip on" data-v="text">Text</button><button class="chip" data-v="pdf">PDF</button></div>
+          <a id="br-pdf" class="chip" target="_blank" rel="noopener" style="text-decoration:none;">Open PDF ↗</a>
+        </div>
+      </div>
       <div class="panel brief" id="br-body"><div class="dim">Loading…</div></div>
+      <iframe class="sx-frame" id="br-frame" title="Market brief PDF" hidden></iframe>
       <div class="dim" style="font-size:11px;" id="br-foot"></div>
     </section>
 
@@ -883,17 +891,38 @@
   }
   // Market entries: 'YYYY-MM-DD' = morning (~7:40 IST), 'YYYY-MM-DD-pm' = evening (~19:40 IST). Sports: 'YYYY-MM-DD'.
   const brLabel = (d) => fmtD(d.slice(0, 10)) + (BR.kind === 'sports' ? '' : d.endsWith('-pm') ? ' · Evening' : ' · Morning');
+  // PDF of the selected market brief (briefs/pdf/<id>.pdf, public market info only). Older briefs and sports have none: the bar stays hidden.
+  function briefView(url) {
+    const can = navigator.pdfViewerEnabled !== false; // e.g. Android Chrome can't show a PDF in a page: button only
+    const pdf = !!url && can && localStorage.getItem('fcc.brief.view') === 'pdf', fr = $('br-frame');
+    $('br-view').hidden = !can;
+    $('br-pdfbar').hidden = !url;
+    if (url) $('br-pdf').href = url;
+    $('br-body').hidden = pdf; fr.hidden = !pdf;
+    if (!pdf) { fr.removeAttribute('src'); delete fr.dataset.u; }
+    else if (fr.dataset.u !== url) { fr.dataset.u = url; fr.src = url; }
+    document.querySelectorAll('#br-view .chip').forEach((c) => { c.classList.toggle('on', (c.dataset.v === 'pdf') === pdf);
+      c.onclick = () => { localStorage.setItem('fcc.brief.view', c.dataset.v); briefView(url); }; });
+  }
+  async function briefPdf(d, seq) {
+    const url = `briefs/pdf/${d}.pdf`;
+    try { const r = await fetch(url, { method: 'HEAD', cache: 'no-store' }); if (seq === BR.seq && r.ok) briefView(url); } catch { /* offline: text only */ }
+  }
   async function showBrief(d) {
     const body = $('br-body');
     const K = BR_KINDS[BR.kind];
+    const seq = BR.seq = (BR.seq || 0) + 1; // a slower reply for an earlier pick is ignored
+    briefView(null);
     if (!d || !/^\d{4}-\d{2}-\d{2}(-pm)?$/.test(d)) { body.innerHTML = `<div class="dim">${K.none}</div>`; return; }
     body.innerHTML = '<div class="dim">Loading…</div>';
+    if (BR.kind === 'market') briefPdf(d, seq);
     try {
       const r = await fetch(`${K.dir}/${d}.md?t=${Date.now()}`, { cache: 'no-store' });
       if (!r.ok) throw new Error('HTTP ' + r.status);
+      const md = await r.text(); if (seq !== BR.seq) return;
       const stale = d.slice(0, 10) < istToday() && d === (BR.index.dates || []).slice().sort().pop();
-      body.innerHTML = (stale ? `<div class="banner">Today's ${BR.kind === 'sports' ? 'sports report' : 'brief'} isn't in yet — showing ${brLabel(d)}.</div>` : '') + mdToHtml(await r.text());
-    } catch (e) { body.innerHTML = `<div class="dim">Could not load the ${BR.kind === 'sports' ? 'sports report' : 'brief'} for ${brLabel(d)} (${esc(e.message)}).</div>`; }
+      body.innerHTML = (stale ? `<div class="banner">Today's ${BR.kind === 'sports' ? 'sports report' : 'brief'} isn't in yet — showing ${brLabel(d)}.</div>` : '') + mdToHtml(md);
+    } catch (e) { if (seq === BR.seq) body.innerHTML = `<div class="dim">Could not load the ${BR.kind === 'sports' ? 'sports report' : 'brief'} for ${brLabel(d)} (${esc(e.message)}).</div>`; }
   }
 
   // ---------- SECTORS freshness (sectors/ = Sector Radar-J, refreshed by .github/workflows/sector-radar.yml) ----------

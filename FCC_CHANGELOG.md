@@ -1,5 +1,11 @@
 # FCC CHANGELOG
 
+## 2026-12-27 — Brief: PDF button and in-page viewer
+- Brief → Market shows **Open PDF** and a **Text / PDF** switch when `briefs/pdf/<id>.pdf` exists for the selected brief (hidden for older briefs and sports). The Text / PDF choice is remembered on the device; browsers that can't show a PDF in a page (e.g. Android Chrome) get the button only.
+- Switching dates quickly no longer lets a slower, earlier brief overwrite the newer one. No migration.
+
+**Files modified:** index.html, FCC_CHANGELOG.md, FCC_MASTER_SPEC.md
+
 ## 2026-12-27 — Portfolio MTM moved to the Market Brief chat
 - The 07:40 / 19:40 IST portfolio MTM + stock-update tasks now run and report in the **"Market Brief"** chat; the FCC chat copies are switched off. Same script, times and marks; nothing changes in the app.
 - Owner rule: the FCC chat is only for edits and changes to FCC. It keeps the 20:40 checks, 21:20 reconciliation, 23:40 backup and the month-end pack.
