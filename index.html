@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>FCC — Financial Command Center</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#08090b">
+<meta name="theme-color" content="#0d0f13">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FCC">
@@ -13,38 +13,40 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   :root {
-    --bg: #08090b; --panel: #101216; --panel-2: #15181d; --border: #24282f;
-    --amber: #ffb020; --amber-dim: #7a5a1a; --text: #e8e6e1; --text-dim: #7b7f89;
-    --green: #3ddc84; --red: #ff5c5c;
-    --font-display: 'Space Grotesk', sans-serif; --font-mono: 'JetBrains Mono', monospace;
+    --bg: #0d0f13; --panel: #161920; --panel-2: #1e222b; --border: #282d37;
+    --amber: #ffb020; --amber-dim: #7a5a1a; --text: #eceef2; --text-dim: #9aa1ad; --line: #6ea8fe;
+    --green: #46d68c; --red: #ff6b6b; --r: 14px; --r-sm: 10px;
+    --font-display: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; --font-mono: var(--font-display);
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { background: var(--bg); color: var(--text); font-family: var(--font-mono); min-height: 100vh; font-size: 13px; }
+  body { background: var(--bg); color: var(--text); font-family: var(--font-mono); min-height: 100vh; font-size: 14px; line-height: 1.45; font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
+  [hidden] { display: none !important; }
   button { font-family: var(--font-mono); }
   input, select, textarea {
     background: var(--panel-2); border: 1px solid var(--border); color: var(--text);
-    font-family: var(--font-mono); font-size: 13px; padding: 8px 10px; width: 100%; border-radius: 0;
+    font-family: var(--font-mono); font-size: 14px; padding: 10px 12px; width: 100%; border-radius: var(--r-sm);
   }
   input:focus, select:focus { outline: none; border-color: var(--amber); }
   input.changed { border-color: var(--amber); background: rgba(255,176,32,0.08); }
-  label { display: block; font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: var(--text-dim); margin-bottom: 4px; }
+  label { display: block; font-size: 12px; color: var(--text-dim); margin-bottom: 5px; }
   .field { margin-bottom: 12px; }
-  .btn-primary { background: var(--amber); color: #08090b; border: none; padding: 10px 16px; font-weight: 700; cursor: pointer; letter-spacing: .5px; }
+  .btn-primary { background: var(--amber); color: #08090b; border: none; padding: 11px 18px; font-weight: 600; font-size: 14px; cursor: pointer; border-radius: var(--r-sm); }
   .btn-primary:disabled { opacity: .4; cursor: not-allowed; }
-  .btn-ghost { background: transparent; color: var(--text); border: 1px solid var(--border); padding: 8px 12px; cursor: pointer; }
+  .btn-ghost { background: var(--panel-2); color: var(--text); border: 1px solid transparent; padding: 9px 14px; font-size: 13px; cursor: pointer; border-radius: var(--r-sm); }
+  button:focus-visible, summary:focus-visible, a:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
   .btn-ghost:hover { border-color: var(--amber); color: var(--amber); }
-  .btn-sm { padding: 5px 9px; font-size: 11px; }
+  .btn-sm { padding: 7px 11px; font-size: 12px; border-radius: 8px; }
   .pos { color: var(--green); } .neg { color: var(--red); } .dim { color: var(--text-dim); }
   .err { color: var(--red); font-size: 12px; margin-top: 8px; display: none; white-space: pre-wrap; }
   .ok { color: var(--green); font-size: 12px; margin-top: 8px; display: none; }
 
   /* login */
   #login-view { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
-  .login-box { width: 100%; max-width: 360px; background: var(--panel); border: 1px solid var(--border); border-top: 2px solid var(--amber); padding: 32px 26px; }
+  .login-box { width: 100%; max-width: 360px; background: var(--panel); border-radius: var(--r); padding: 32px 26px; }
   .login-title { font-family: var(--font-display); font-size: 22px; font-weight: 700; margin-bottom: 4px; }
   .login-sub { color: var(--text-dim); font-size: 12px; margin-bottom: 22px; }
   .login-error { color: var(--red); font-size: 12px; margin-top: 10px; display: none; }
@@ -52,39 +54,39 @@
 
   /* app shell */
   #app-view { display: none; min-height: 100vh; }
-  .topbar { display: flex; align-items: center; justify-content: space-between; padding: 12px 20px; border-bottom: 1px solid var(--border);
+  .topbar { display: flex; align-items: center; justify-content: space-between; padding: 12px 20px;
             background: var(--panel); position: sticky; top: 0; z-index: 20; padding-top: calc(12px + env(safe-area-inset-top)); }
-  .brand { display: flex; align-items: center; gap: 10px; font-family: var(--font-display); font-weight: 700; letter-spacing: 1px; }
-  .brand-mark { width: 10px; height: 10px; background: var(--amber); }
+  .brand { display: flex; align-items: center; gap: 10px; font-family: var(--font-display); font-weight: 700; }
+  .brand-mark { width: 10px; height: 10px; border-radius: 3px; background: var(--amber); }
   .tabs { display: flex; gap: 4px; }
-  .tabs button { background: none; border: none; color: var(--text-dim); padding: 8px 12px; cursor: pointer; font-size: 12px; letter-spacing: .5px; border-bottom: 2px solid transparent; }
-  .tabs button.active { color: var(--amber); border-bottom-color: var(--amber); }
+  .tabs button { background: none; border: none; color: var(--text-dim); padding: 8px 12px; cursor: pointer; font-size: 13px; font-weight: 500; border-radius: 8px; }
+  .tabs button.active { color: var(--amber); background: rgba(255,176,32,.10); }
   .top-right { display: flex; gap: 8px; align-items: center; }
   main { max-width: 1000px; margin: 0 auto; padding: 20px 16px 110px; }
   body.wide main { max-width: 1440px; }
   .sx-frame { width: 100%; height: calc(100vh - 190px); min-height: 520px; border: 1px solid var(--border); border-radius: 12px; background: #fff; display: block; }
   .sx-frame[hidden], .chips[hidden] { display: none; }
   .page { display: none; } .page.active { display: block; }
-  h2 { font-family: var(--font-display); font-size: 18px; margin-bottom: 14px; }
-  h3 { font-family: var(--font-display); font-size: 13px; letter-spacing: 1px; text-transform: uppercase; color: var(--amber); margin: 22px 0 10px; }
-  .panel { background: var(--panel); border: 1px solid var(--border); padding: 16px; margin-bottom: 14px; }
-  .banner { border: 1px solid var(--amber); background: rgba(255,176,32,0.06); padding: 12px 14px; margin-bottom: 14px; font-size: 12px; }
+  h2 { font-family: var(--font-display); font-size: 22px; letter-spacing: -.3px; margin-bottom: 16px; }
+  h3 { font-family: var(--font-display); font-size: 15px; font-weight: 600; margin: 26px 0 10px; }
+  .panel { background: var(--panel); border: 1px solid transparent; border-radius: var(--r); padding: 18px; margin-bottom: 16px; }
+  .banner { border-left: 3px solid var(--amber); background: var(--panel); border-radius: var(--r-sm); padding: 12px 14px; margin-bottom: 16px; font-size: 13px; }
   .mobile-tabbar { display: none; }
 
   /* home */
-  .nw-big { font-family: var(--font-display); font-size: 40px; font-weight: 700; letter-spacing: -.5px; }
-  .nw-sub { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 6px; font-size: 12px; }
+  .nw-big { font-family: var(--font-display); font-size: 48px; line-height: 1.15; font-weight: 700; letter-spacing: -1.2px; margin-top: 4px; }
+  .nw-sub { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 8px; font-size: 13px; }
   .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
-  .tile { background: var(--panel); border: 1px solid var(--border); padding: 12px; }
-  .tile .t { font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: var(--text-dim); }
-  .tile .v { font-size: 16px; font-weight: 600; margin-top: 4px; }
+  .tile { background: var(--panel); border-radius: var(--r); padding: 14px 16px; }
+  .tile .t { font-size: 12px; color: var(--text-dim); }
+  .tile .v { font-size: 20px; font-weight: 600; letter-spacing: -.3px; margin-top: 4px; }
   #home-chart svg { width: 100%; height: 200px; display: block; }
   .alerts div { padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 12px; }
   .alerts div:last-child { border-bottom: none; }
 
   /* tables / rows */
   table { width: 100%; border-collapse: collapse; }
-  th { text-align: left; font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: var(--text-dim); font-weight: 500; padding: 8px 6px; border-bottom: 1px solid var(--border); }
+  th { text-align: left; font-size: 12px; color: var(--text-dim); font-weight: 500; padding: 8px 6px; border-bottom: 1px solid var(--border); }
   td { padding: 8px 6px; border-bottom: 1px solid var(--border); vertical-align: top; }
   td.num, th.num { text-align: right; white-space: nowrap; }
   .urow { display: grid; grid-template-columns: 1.3fr 1fr 1.2fr 1.2fr; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); }
@@ -96,62 +98,95 @@
   .cost-row { grid-template-columns: 1.3fr 1fr 1fr 1.2fr 1.2fr; }
   .loan-row { grid-template-columns: 1.3fr 1fr 1.4fr 1.2fr; }
   .pair { display: flex; gap: 6px; } .pair select { width: 70px; flex: none; }
-  .ub-summary { position: sticky; bottom: 0; background: var(--panel); border: 1px solid var(--amber); padding: 12px 16px; display: flex; gap: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; z-index: 10; }
+  .ub-summary { position: sticky; bottom: 0; background: var(--panel-2); border-radius: var(--r); box-shadow: 0 8px 30px rgba(0,0,0,.5); padding: 12px 16px; display: flex; gap: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; z-index: 10; }
   .fd-card { border: 1px solid var(--border); padding: 12px; margin-bottom: 10px; background: var(--panel-2); }
   .fd-card .row { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
   .form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
   .subform { border: 1px dashed var(--amber-dim); padding: 12px; margin-top: 10px; }
   .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
-  .chip { border: 1px solid var(--border); padding: 4px 9px; font-size: 11px; cursor: pointer; background: none; color: var(--text); }
-  .chip.on { border-color: var(--amber); color: var(--amber); }
+  .chip { border: 1px solid transparent; border-radius: 999px; padding: 7px 13px; font-size: 13px; cursor: pointer; background: var(--panel-2); color: var(--text-dim); }
+  .chip.on { background: rgba(255,176,32,.14); color: var(--amber); font-weight: 600; }
   .bt-om { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
   .bt-px { display: flex; gap: 6px; flex-wrap: wrap; } .bt-px .chip { margin: 0; }
   .bt-mini { width: 100%; border-collapse: collapse; } .bt-mini th { text-align: left; color: var(--text-dim); font-weight: 500; font-size: 11px; }
   .bt-mini th, .bt-mini td { padding: 6px 8px; border-bottom: 1px solid var(--border); } .bt-mini .num { text-align: right; }
-  .src { font-size: 10px; letter-spacing: .5px; text-transform: uppercase; border: 1px solid var(--border); padding: 1px 5px; color: var(--text-dim); white-space: nowrap; }
-  .acc-set { border: 1px solid var(--border); padding: 12px; margin-bottom: 10px; }
+  .src { font-size: 11px; font-weight: 500; background: var(--panel-2); border-radius: 6px; padding: 2px 7px; color: var(--text-dim); white-space: nowrap; }
+  .acc-set { border-bottom: 1px solid var(--border); padding: 13px 0; } .acc-set:last-of-type { border-bottom: none; }
   .acc-set summary { cursor: pointer; display: flex; justify-content: space-between; gap: 10px; list-style: none; }
   .acc-set summary::-webkit-details-marker { display: none; }
   .ob-row { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 10px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--border); }
 
   .brief h1 { font-family: var(--font-display); font-size: 20px; margin: 4px 0 10px; }
-  .brief h2 { font-size: 15px; color: var(--amber); margin: 22px 0 8px; }
+  .brief h2 { font-size: 17px; color: var(--text); margin: 22px 0 8px; }
   .brief h3 { font-size: 13px; color: var(--text); text-transform: none; letter-spacing: 0; margin: 14px 0 6px; }
   .brief p { margin: 6px 0; line-height: 1.6; } .brief ul, .brief ol { margin: 6px 0 6px 20px; line-height: 1.6; }
   .brief li { margin: 3px 0; } .brief a { color: var(--amber); word-break: break-word; }
   .brief table { margin: 8px 0; display: block; overflow-x: auto; } .brief td, .brief th { font-size: 12px; }
   .brief code { background: var(--panel-2); padding: 1px 4px; } .brief hr { border: none; border-top: 1px solid var(--border); margin: 14px 0; }
   .brief blockquote { border-left: 2px solid var(--amber-dim); padding-left: 10px; color: var(--text-dim); margin: 6px 0; }
+  /* fold-away rows (tap to open) */
+  details > summary { cursor: pointer; list-style: none; } details > summary::-webkit-details-marker { display: none; }
+  .fold { border-bottom: 1px solid var(--border); } .fold:last-of-type { border-bottom: none; }
+  .fold > summary { display: flex; align-items: center; gap: 10px; padding: 12px 0; }
+  .fold > summary .n { font-weight: 600; flex: 1; min-width: 0; overflow-wrap: anywhere; } .fold > summary .r { text-align: right; color: var(--text-dim); }
+  .fold > summary::after, .sec > summary::after { content: ''; width: 7px; height: 7px; border-right: 2px solid var(--text-dim); border-bottom: 2px solid var(--text-dim); transform: rotate(-45deg); flex: none; margin: 0 3px; }
+  .fold[open] > summary::after, .sec[open] > summary::after { transform: rotate(45deg); }
+  .fold.edited > summary .n { color: var(--amber); }
+  .fold .urow { align-items: start; border-bottom: none; padding: 0 0 14px; grid-template-columns: 1fr 1.2fr 1.2fr; }
+  .fold .card-row, .fold .cost-row { grid-template-columns: 1fr 1fr 1fr 1fr; }
+  .fold .body { padding: 0 0 12px; line-height: 1.6; } .fold .body .btn-ghost { margin-top: 8px; }
+  .sec { border-radius: var(--r); background: var(--panel); margin-bottom: 10px; }
+  .sec > summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 16px 18px; font-weight: 600; }
+  .sec > .in { padding: 0 18px 18px; }
+  .addf { margin-bottom: 14px; } .addf > summary { display: inline-block; } .addf[open] > summary { display: none; }
+  .info > summary { display: inline-block; color: var(--text-dim); font-size: 12px; } .info > div { font-size: 12px; margin-top: 8px; line-height: 1.6; }
+  .bs { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; } .bs .panel { margin: 0; }
+  .bs .ln { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--border); } .bs .ln:last-child { border-bottom: none; }
+  .bs .tot { font-weight: 700; font-size: 15px; } .bs .ln span:first-child { color: var(--text-dim); } .bs .tot span:first-child { color: var(--text); }
+  .rec { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--border); } .rec:last-of-type { border-bottom: none; }
+  .rec .n { min-width: 0; overflow-wrap: anywhere; } .rec .num { white-space: nowrap; }
+  .linkb { background: none; border: none; color: var(--amber); cursor: pointer; font-size: 12px; padding: 8px 0 0; }
+  .lg-day td { color: var(--text-dim); font-size: 13px; padding: 18px 6px 6px; }
+  .pf-upd { font-size: 11px; margin-top: 3px; max-width: 280px; white-space: normal; color: var(--text); } .pf-upd a { color: var(--amber); }
+  .pf-cards { display: none; }
+  .i { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; display: block; }
+  #home-chart { position: relative; } #home-chart .tip { position: absolute; top: 0; pointer-events: none; background: var(--panel-2); border-radius: 8px; padding: 6px 10px; font-size: 12px; white-space: nowrap; box-shadow: 0 4px 14px rgba(0,0,0,.5); }
+  #more-sheet { display: none; }
   @media (max-width: 720px) {
     .tabs, #signout-top { display: none; }
     .topbar { padding: 10px 14px; padding-top: calc(10px + env(safe-area-inset-top)); }
     main { padding: 14px 12px calc(96px + env(safe-area-inset-bottom)); }
-    .nw-big { font-size: 32px; }
-    .urow, .card-row, .cost-row, .loan-row { grid-template-columns: 1fr 1fr; }
+    .nw-big { font-size: 40px; }
+    input, select, textarea { font-size: 16px; }   /* stops iPhone zooming into a box */
+    .urow, .card-row, .cost-row, .loan-row, .fold .urow, .fold .card-row, .fold .cost-row { grid-template-columns: 1fr 1fr; }
+    .fold .urow:not(.card-row):not(.cost-row) > .hint { grid-column: 1 / -1; margin-bottom: -4px; }
+    .bs { grid-template-columns: 1fr; } .lg-f { grid-template-columns: 1fr 1fr; }
+    .pf-table { display: none; } .pf-cards { display: block; }
     .urow .name-cell { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 8px; }
     .ob-row { grid-template-columns: 1fr 1fr; } .ob-row .name { grid-column: 1 / -1; }
     .ledger-table thead { display: none; }
     .ledger-table tr { display: grid; grid-template-columns: 1fr auto; padding: 8px 0; border-bottom: 1px solid var(--border); }
     .ledger-table td { border: none; padding: 2px 0; }
-    .ledger-table td.lg-note, .ledger-table td.lg-move { grid-column: 1 / -1; }
+    .ledger-table td.num { order: 1; } .ledger-table td.lg-move { order: 2; } .ledger-table td.lg-nw { order: 3; } .ledger-table td.lg-note { order: 4; grid-column: 1 / -1; }
+    .ledger-table td.lg-note:empty { display: none; }
+    .ledger-table tr.lg-day { display: block; padding: 0; } .ledger-table .lg-day td { display: block; padding: 16px 0 6px; }
     .ss-table thead { display: none; }
     .ss-table tr { display: grid; grid-template-columns: 1fr 1fr 1fr; padding: 8px 0; border-bottom: 1px solid var(--border); }
     .ss-table td { border: none; padding: 2px 0; text-align: left !important; }
     .ss-table td:nth-child(6) { grid-column: 1 / 3; } .ss-table td:nth-child(7) { text-align: right !important; }
-    .bt-table td:nth-child(3) { grid-column: 1 / -1; } .bt-table td:nth-child(6) { grid-column: auto; } .bt-table td:nth-child(7) { grid-column: 3; text-align: right !important; }
-    .bt-table td:nth-child(8) { grid-column: 1 / -1; }
-    .pf-upd { font-size: 11px; margin-top: 3px; min-width: 200px; max-width: 280px; white-space: normal; color: var(--text); } .pf-upd a { color: var(--amber); }
     .pm-table thead { display: none; } .pm-table tr { display: grid; grid-template-columns: 1fr 1fr 1fr; padding: 8px 0; border-bottom: 1px solid var(--border); } .pm-table td { border: none; padding: 2px 0; text-align: left !important; } .pm-table td:nth-child(1) { grid-column: 1 / -1; } .pm-table td:nth-child(2)::before { content: 'Cost '; color: var(--text-dim); font-size: 11px; } .pm-table td:nth-child(3)::before { content: 'MTM '; color: var(--text-dim); font-size: 11px; } .pm-table td:nth-child(4)::before { content: 'Unrl '; color: var(--text-dim); font-size: 11px; } .pm-table td:nth-child(5)::before { content: 'Day '; color: var(--text-dim); font-size: 11px; } .pm-table td:nth-child(6)::before { content: 'Δ '; color: var(--text-dim); font-size: 11px; } .pm-table td:nth-child(7)::before { content: 'Priced '; color: var(--text-dim); font-size: 11px; }
-    .gm-table td:nth-child(4) { grid-column: auto; } .gm-table td:nth-child(5) { grid-column: 1 / -1; } .gm-table td:nth-child(6) { grid-column: 1 / -1; }
     .sk-table td:nth-child(2) { grid-column: 2 / -1; text-align: right !important; } .sk-table td:nth-child(6) { grid-column: 1 / -1; } .sk-table td:nth-child(7) { grid-column: 1 / -1; text-align: left !important; }
     .sk-table td:nth-child(3)::before { content: 'People '; color: var(--text-dim); font-size: 11px; } .sk-table td:nth-child(4)::before { content: 'Balances '; color: var(--text-dim); font-size: 11px; } .sk-table td:nth-child(5)::before { content: 'Noted '; color: var(--text-dim); font-size: 11px; }
     .bt-mini { font-size: 12px; } .bt-mini th, .bt-mini td { padding: 5px 4px; }
-    .mobile-tabbar { display: grid; grid-template-columns: repeat(8, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+    .mobile-tabbar { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
       background: var(--panel); border-top: 1px solid var(--border); padding-bottom: env(safe-area-inset-bottom); }
-    .mobile-tabbar button { background: none; border: none; color: var(--text-dim); padding: 9px 0 8px; font-size: 10px; display: flex; flex-direction: column; align-items: center; gap: 3px; }
-    .mobile-tabbar button .ico { font-size: 17px; line-height: 1; }
+    .mobile-tabbar button { background: none; border: none; color: var(--text-dim); padding: 9px 0 8px; font-size: 11px; font-weight: 500; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .mobile-tabbar button svg { width: 22px; height: 22px; }
     .mobile-tabbar button.active { color: var(--amber); }
-    .ub-summary { bottom: calc(58px + env(safe-area-inset-bottom)); }
+    #more-sheet:not([hidden]) { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; position: fixed; left: 0; right: 0; bottom: calc(56px + env(safe-area-inset-bottom)); z-index: 29;
+      background: var(--panel); border-radius: 18px 18px 0 0; padding: 14px; box-shadow: 0 -14px 40px rgba(0,0,0,.65); }
+    #more-sheet button { background: var(--panel-2); border: none; border-radius: var(--r-sm); color: var(--text); padding: 14px; font-size: 14px; display: flex; align-items: center; gap: 10px; } #more-sheet button svg { width: 20px; height: 20px; } #more-sheet button.active { color: var(--amber); }
+    .ub-summary { bottom: calc(68px + env(safe-area-inset-bottom)); }
     .sx-frame { height: calc(100dvh - 255px - env(safe-area-inset-bottom)); min-height: 420px; }
   }
   /* ---------- App lock (device-only) ---------- */
@@ -182,7 +217,7 @@
   .lock-link { background: none; border: none; color: var(--text-dim); font-family: var(--font-mono); font-size: 11px; text-decoration: underline; cursor: pointer; margin-top: 14px; }
   #lock-bio-btn { width: 100%; }
   .applock-banner { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap;
-    border: 1px solid var(--amber); background: rgba(255,176,32,0.06); padding: 12px 14px; margin-bottom: 16px; font-size: 12px; }
+    background: var(--panel); border-radius: var(--r); padding: 12px 16px; margin-bottom: 16px; font-size: 13px; }
   .applock-banner .actions { display: flex; gap: 8px; }
   .txn-form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; margin-bottom: 12px; }
   .txn-form { }
@@ -250,14 +285,14 @@
     <section class="page active" id="page-home">
       <div id="home-open-banner" class="banner" style="display:none;">Books not started yet. Go to <b>Settings → Opening</b> and save your opening balances.</div>
       <div class="panel">
-        <div class="dim" style="font-size:11px; letter-spacing:1px; text-transform:uppercase;">Net Worth · at market</div>
+        <div class="dim">Net Worth, at market</div>
         <div class="nw-big" id="home-nw">—</div>
         <div class="nw-sub" id="home-nw-sub"></div>
       </div>
       <div class="panel"><div id="home-chart"></div></div>
-      <div class="tiles" id="home-tiles"></div>
-      <h3>Needs attention</h3>
-      <div class="panel alerts" id="home-alerts"></div>
+      <div id="home-attn"><h3>Needs attention</h3>
+      <div class="panel alerts" id="home-alerts"></div></div>
+      <div class="bs" id="home-tiles"></div>
       <h3>Latest changes</h3>
       <div class="panel" id="home-recent"></div>
     </section>
@@ -325,32 +360,30 @@
     <!-- SETTINGS -->
     <section class="page" id="page-settings">
       <h2>Settings</h2>
-      <h3>Opening</h3>
-      <div class="panel" id="ob-root"></div>
-      <h3>Accounts &amp; templates</h3>
-      <div id="as-root"></div>
-      <h3>Backup</h3>
-      <div class="panel">
+      <details class="sec" id="set-accounts"><summary>Accounts</summary><div class="in" id="as-root"></div></details>
+      <details class="sec" id="set-lock"><summary>App lock (this device)</summary><div class="in" id="applock-settings"></div></details>
+      <details class="sec"><summary>Backup</summary><div class="in">
         <div class="dim" style="margin-bottom:10px;">Downloads every FCC table as one JSON file.</div>
         <button class="btn-ghost" id="backup-btn">Download backup</button>
         <div class="ok" id="backup-ok"></div><div class="err" id="backup-err"></div>
-      </div>
-      <h3>App lock (this device)</h3>
-      <div class="panel" id="applock-settings"></div>
-      <h3>Account</h3>
-      <div class="panel"><div class="dim" id="user-email" style="margin-bottom:10px;"></div><button class="btn-ghost" id="signout-btn">Sign Out</button></div>
+      </div></details>
+      <details class="sec" id="set-opening"><summary>Opening balances</summary><div class="in" id="ob-root"></div></details>
+      <details class="sec"><summary>Sign out</summary><div class="in"><div class="dim" id="user-email" style="margin-bottom:10px;"></div><button class="btn-ghost" id="signout-btn">Sign Out</button></div></details>
     </section>
   </main>
 
+  <div id="more-sheet" hidden>
+    <button data-page="sectors"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l6.5 6.2M12 12l8.6-2.5"/></svg>Sectors</button>
+    <button data-page="sessions"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01" stroke-width="2.6"/></svg>Gambling</button>
+    <button data-page="ledger"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>Ledger</button>
+    <button data-page="settings"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/></svg>Settings</button>
+  </div>
   <nav class="mobile-tabbar" id="mobile-tabbar">
-    <button data-page="home" class="active"><span class="ico">◉</span>Home</button>
-    <button data-page="update"><span class="ico">＋</span>Update</button>
-    <button data-page="brief"><span class="ico">✎</span>Brief</button>
-    <button data-page="sectors"><span class="ico">◎</span>Sectors</button>
-    <button data-page="portfolio"><span class="ico">▤</span>Folio</button>
-    <button data-page="sessions"><span class="ico">♠</span>Gambling</button>
-    <button data-page="ledger"><span class="ico">☰</span>Ledger</button>
-    <button data-page="settings"><span class="ico">⚙</span>Settings</button>
+    <button data-page="home" class="active"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>Home</button>
+    <button data-page="update"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Update</button>
+    <button data-page="portfolio"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 012-2h4a2 2 0 012 2v2M3 13h18"/></svg>Portfolio</button>
+    <button data-page="brief"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h10l4 4v14H5z"/><path d="M9 9h4M9 13h6M9 17h6"/></svg>Brief</button>
+    <button id="more-btn" aria-expanded="false" aria-controls="more-sheet"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg>More</button>
   </nav>
 </div>
 
@@ -431,9 +464,12 @@
   }
 
   // ---------- navigation ----------
+  function moreSheet(open) { $('more-sheet').hidden = !open; $('more-btn').setAttribute('aria-expanded', open); }
   function goTo(page) {
     document.querySelectorAll('.page').forEach((p) => p.classList.toggle('active', p.id === 'page-' + page));
-    document.querySelectorAll('#tabs button, #mobile-tabbar button').forEach((b) => b.classList.toggle('active', b.dataset.page === page));
+    document.querySelectorAll('#tabs button, #mobile-tabbar [data-page], #more-sheet button').forEach((b) => b.classList.toggle('active', b.dataset.page === page));
+    moreSheet(false); $('more-btn').classList.toggle('active', !!document.querySelector(`#more-sheet [data-page="${page}"]`));
+    if (page === 'home' && S.ledger) drawChart($('home-chart'), chartPoints());
     if (page === 'settings') renderLockSettings();
     if (page === 'brief') loadBriefIndex();
     if (page === 'portfolio') renderPortfolio();
@@ -441,7 +477,9 @@
     if (page === 'sectors') sectorsShow();
     window.scrollTo(0, 0);
   }
-  document.querySelectorAll('#tabs button, #mobile-tabbar button').forEach((b) => b.addEventListener('click', () => goTo(b.dataset.page)));
+  document.querySelectorAll('#tabs button, #mobile-tabbar [data-page], #more-sheet button').forEach((b) => b.addEventListener('click', () => goTo(b.dataset.page)));
+  $('more-btn').addEventListener('click', () => moreSheet($('more-sheet').hidden));
+  document.addEventListener('click', (e) => { if (!e.target.closest('#more-sheet, #more-btn')) moreSheet(false); });
 
   // ---------- HOME ----------
   function groups() {
@@ -468,19 +506,32 @@
 
   function drawChart(el, pts) {
     if (pts.length < 2) { el.innerHTML = `<div class="dim" style="padding:30px 0; text-align:center;">The Net Worth trend appears after your second day of updates.</div>`; return; }
-    const W = Math.max(320, el.clientWidth || 640), H = 200, P = { l: 8, r: 8, t: 14, b: 22 };
+    const W = Math.max(280, el.clientWidth || 640), H = 200, P = { l: 6, r: 58, t: 12, b: 24 };
     const xs = pts.map((p) => new Date(p[0] + 'T00:00:00Z').getTime()), ys = pts.map((p) => p[1]);
-    const x0 = Math.min(...xs), x1 = Math.max(...xs), yMin = Math.min(...ys), yMax = Math.max(...ys), pad = (yMax - yMin) * 0.1 || Math.abs(yMax) * 0.05 || 1;
-    const X = (x) => P.l + (x - x0) / ((x1 - x0) || 1) * (W - P.l - P.r);
-    const Y = (y) => P.t + (1 - (y - (yMin - pad)) / ((yMax + pad) - (yMin - pad))) * (H - P.t - P.b);
-    const d = pts.map((p, i) => (i ? 'L' : 'M') + X(xs[i]).toFixed(1) + ' ' + Y(p[1]).toFixed(1)).join(' ');
-    el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Net Worth trend">
-      <path d="${d} L ${X(x1).toFixed(1)} ${H - P.b} L ${X(x0).toFixed(1)} ${H - P.b} Z" fill="rgba(255,176,32,0.08)"/>
-      <path d="${d}" fill="none" stroke="#ffb020" stroke-width="2" vector-effect="non-scaling-stroke"/>
-      ${pts.map((p, i) => `<circle cx="${X(xs[i]).toFixed(1)}" cy="${Y(p[1]).toFixed(1)}" r="2.5" fill="#ffb020"><title>${fmtD(p[0])}: ${inr(p[1])}</title></circle>`).join('')}
-      <text x="${P.l}" y="${H - 6}" fill="#7b7f89" font-size="10" font-family="JetBrains Mono">${fmtD(pts[0][0])}</text>
-      <text x="${W - P.r}" y="${H - 6}" fill="#7b7f89" font-size="10" text-anchor="end" font-family="JetBrains Mono">${fmtD(pts[pts.length - 1][0])}</text>
-    </svg>`;
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), lo = Math.min(...ys), hi = Math.max(...ys), pad = (hi - lo) * 0.12 || Math.abs(hi) * 0.05 || 1;
+    const y0 = lo - pad, y1 = hi + pad;
+    const X = (x) => P.l + (x - x0) / ((x1 - x0) || 1) * (W - P.l - P.r), Y = (y) => P.t + (1 - (y - y0) / (y1 - y0)) * (H - P.t - P.b);
+    // round gridlines (1 / 2 / 5 steps), labels in lakhs or thousands
+    const raw = (y1 - y0) / 3, mag = 10 ** Math.floor(Math.log10(raw)), step = [1, 2, 5, 10].map((k) => k * mag).find((k) => k >= raw), ticks = [];
+    for (let t = Math.ceil(y0 / step) * step; t <= y1; t += step) ticks.push(t);
+    const short = (n) => { const a = Math.abs(n), f = (v) => String(Math.round(v * 100) / 100); return (n < 0 ? '−' : '') + '₹' + (a >= 1e7 ? f(a / 1e7) + 'Cr' : a >= 1e5 ? f(a / 1e5) + 'L' : a >= 1e3 ? f(a / 1e3) + 'k' : f(a)); };
+    const d = pts.map((p, i) => (i ? 'L' : 'M') + X(xs[i]).toFixed(1) + ' ' + Y(p[1]).toFixed(1)).join(' '), n = pts.length - 1;
+    const T = 'fill="var(--text-dim)" font-size="11" font-family="Inter, system-ui, sans-serif"', dot = (i) => `cx="${X(xs[i]).toFixed(1)}" cy="${Y(ys[i]).toFixed(1)}"`;
+    el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Net Worth trend from ${fmtD(pts[0][0])} to ${fmtD(pts[n][0])}" style="touch-action:pan-y;">
+      ${ticks.map((t) => `<line x1="${P.l}" x2="${W - P.r}" y1="${Y(t).toFixed(1)}" y2="${Y(t).toFixed(1)}" stroke="var(--border)"/><text x="${W}" y="${(Y(t) + 4).toFixed(1)}" text-anchor="end" ${T}>${short(t)}</text>`).join('')}
+      <line class="x" y1="${P.t}" y2="${H - P.b}" stroke="var(--text-dim)" visibility="hidden"/>
+      <path d="${d}" fill="none" stroke="var(--line)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle class="pt" ${dot(n)} r="5" fill="var(--line)" stroke="var(--panel)" stroke-width="2"/>
+      <text x="${P.l}" y="${H - 5}" ${T}>${fmtD(pts[0][0]).slice(0, 6)}</text><text x="${W - P.r}" y="${H - 5}" text-anchor="end" ${T}>${fmtD(pts[n][0]).slice(0, 6)}</text>
+    </svg><div class="tip" hidden></div>`;
+    const svg = el.querySelector('svg'), tip = el.querySelector('.tip'), ln = el.querySelector('.x'), pt = el.querySelector('.pt');
+    const at = (i) => { pt.setAttribute('cx', X(xs[i])); pt.setAttribute('cy', Y(ys[i])); };
+    const move = (e) => { const b = svg.getBoundingClientRect(), mx = (e.clientX - b.left) / b.width * W; let i = 0; xs.forEach((x, j) => { if (Math.abs(X(x) - mx) < Math.abs(X(xs[i]) - mx)) i = j; });
+      at(i); ln.setAttribute('x1', X(xs[i])); ln.setAttribute('x2', X(xs[i])); ln.setAttribute('visibility', 'visible');
+      tip.hidden = false; tip.innerHTML = `<b>${inr(ys[i])}</b> <span class="dim">${fmtD(pts[i][0])}</span>`;
+      tip.style.left = Math.max(0, Math.min(X(xs[i]) / W * b.width - tip.offsetWidth / 2, b.width - tip.offsetWidth)) + 'px'; };
+    svg.onpointermove = move; svg.onpointerdown = move;
+    svg.onpointerleave = () => { tip.hidden = true; ln.setAttribute('visibility', 'hidden'); at(n); };
   }
 
   function lastTouched(id) {
@@ -507,8 +558,10 @@
     $('home-nw-sub').innerHTML = parts.join('');
     drawChart($('home-chart'), chartPoints());
     const g = groups();
-    $('home-tiles').innerHTML = Object.entries(g).filter(([, v]) => v).map(([k, v]) => `<div class="tile"><div class="t">${k}</div><div class="v ${v < 0 ? 'neg' : ''}">${inr(v)}</div></div>`).join('')
-      + (openAcc().some((a) => !a.include_in_net_worth && Number(a.balance)) ? `<div class="tile"><div class="t">Not in Net Worth</div><div class="v dim">${inr(openAcc().filter((a) => !a.include_in_net_worth).reduce((t, a) => t + Number(a.balance), 0))}</div></div>` : '');
+    const side = (title, xs, c) => `<div class="panel"><div class="ln tot"><span>${title}</span><span class="${c}">${inr(xs.reduce((t, [, v]) => t + v, 0))}</span></div>${xs.map(([k, v]) => `<div class="ln"><span>${k}</span><span>${inr(v)}</span></div>`).join('')}</div>`;
+    const gl = Object.entries(g).filter(([, v]) => v), outNW = openAcc().filter((a) => !a.include_in_net_worth && Number(a.balance));
+    $('home-tiles').innerHTML = side('Assets', gl.filter(([, v]) => v > 0), '') + side('Liabilities', gl.filter(([, v]) => v < 0), 'neg')
+      + (outNW.length ? `<div class="dim" style="font-size:12px;">Not in Net Worth: ${inr(outNW.reduce((t, a) => t + Number(a.balance), 0))}</div>` : '');
 
     const al = [];
     for (const a of openAcc()) {
@@ -523,8 +576,20 @@
         if (age === null || age >= a.remind_days) al.push(`<div>🔄 <b>${esc(a.name)}</b>: ${age === null ? 'never updated' : `not updated for ${age} days`} (every ${a.remind_days} days).</div>`);
       }
     }
-    $('home-alerts').innerHTML = al.join('') || '<div class="dim">Nothing due.</div>';
-    $('home-recent').innerHTML = S.ledger.length ? ledgerTable(S.ledger.slice(0, 8)) : '<div class="dim">No changes yet.</div>';
+    $('home-alerts').innerHTML = al.join(''); $('home-attn').hidden = !al.length;
+    $('home-recent').innerHTML = S.ledger.length ? recentLines(5) + '<button class="linkb" id="home-all">See all in Ledger →</button>' : '<div class="dim">No changes yet.</div>';
+    if ($('home-all')) $('home-all').onclick = () => goTo('ledger');
+  }
+  // Short list for Home: one line per change; the day's price marks (MTM) and FD interest are each rolled into one line. Full rows stay in the Ledger.
+  function recentLines(n) {
+    const out = [], roll = {}, NAMES = { mtm: 'Price updates', accrual: 'FD interest' };
+    for (const r of S.ledger) {
+      if (!NAMES[r.source]) { out.push({ d: r.as_of, t: r.label, c: Number(r.change) }); continue; }
+      const k = r.source + r.as_of;
+      if (roll[k]) roll[k].c += Number(r.change); else out.push(roll[k] = { d: r.as_of, t: NAMES[r.source], c: Number(r.change) });
+    }
+    return out.slice(0, n).map((x) => { const c = Math.round(x.c * 100) / 100;
+      return `<div class="rec"><span class="n"><span class="dim">${fmtD(x.d).slice(0, 6)}</span>&nbsp; ${esc(x.t)}</span><span class="num ${cls(c)}">${signed(c)}</span></div>`; }).join('');
   }
 
   // ---------- LEDGER ----------
@@ -536,17 +601,16 @@
     return `${o} → ${n}`;
   }
   function ledgerTable(rows) {
-    return `<table class="ledger-table"><thead><tr><th>Date</th><th>Item</th><th>Before → after</th><th class="num">Change</th><th class="num">Net Worth</th><th>Note</th></tr></thead><tbody>
-      ${rows.map((r) => `<tr>
-        <td class="dim" style="white-space:nowrap;">${fmtD(r.as_of)}</td>
+    return `<table class="ledger-table"><thead><tr><th>Item</th><th>Before → after</th><th class="num">Change</th><th class="num">Net Worth</th><th>Note</th></tr></thead><tbody>
+      ${rows.map((r, i) => `${i && rows[i - 1].as_of === r.as_of ? '' : `<tr class="lg-day"><td colspan="5"><b>${fmtD(r.as_of)}</b></td></tr>`}<tr>
         <td><b>${esc(r.label)}</b> <span class="src">${esc(SRC[r.source] || r.source)}</span></td>
         <td class="lg-move dim">${moveText(r)}</td>
         <td class="num ${cls(Number(r.change))}">${signed(Number(r.change))}</td>
-        <td class="num dim">${inr(Number(r.nw_after))}</td>
+        <td class="lg-nw dim" style="text-align:right; white-space:nowrap;">${inr(Number(r.nw_after))}</td>
         <td class="lg-note dim">${esc(r.note || '')}</td></tr>`).join('')}</tbody></table>`;
   }
 
-  const LG = { item: '', month: '', hideAccrual: true };
+  const LG = { item: '', month: '', hideAccrual: true, show: 30 };
   function renderLedger() {
     const items = [...new Map(S.ledger.map((r) => [r.entity_id, r.label])).entries()].sort((a, b) => a[1].localeCompare(b[1]));
     const months = [...new Set(S.ledger.map((r) => r.as_of.slice(0, 7)))].sort().reverse();
@@ -554,18 +618,20 @@
     const total = rows.reduce((t, r) => t + Number(r.change), 0);
     $('lg-root').innerHTML = `
       <div class="panel">
-        <div class="form-grid">
+        <div class="form-grid lg-f">
           <div><label>Item</label><select id="lg-item"><option value="">All items</option>${items.map(([id, n]) => `<option value="${id}" ${LG.item === id ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></div>
           <div><label>Month</label><select id="lg-month"><option value="">All months</option>${months.map((m) => `<option value="${m}" ${LG.month === m ? 'selected' : ''}>${new Date(m + '-01T00:00:00Z').toLocaleDateString('en-IN', { month: 'short', year: 'numeric', timeZone: 'UTC' })}</option>`).join('')}</select></div>
           <div style="display:flex; align-items:flex-end; gap:8px;"><label style="display:flex; gap:6px; align-items:center; margin:0 0 9px; text-transform:none; letter-spacing:0;"><input type="checkbox" id="lg-accr" style="width:auto;" ${LG.hideAccrual ? 'checked' : ''}> Hide daily FD interest</label></div>
           <div style="display:flex; align-items:flex-end;"><button class="btn-ghost" id="lg-csv" style="width:100%;">Export CSV</button></div>
         </div>
-        <div class="dim" style="margin-top:10px;">${rows.length} row${rows.length === 1 ? '' : 's'} · net effect on Net Worth <b class="${cls(total)}">${signed(total)}</b>. Rows are permanent — a wrong figure is corrected by a new update.</div>
+        <div class="dim" style="margin-top:10px;">${rows.length} row${rows.length === 1 ? '' : 's'} · net effect on Net Worth <b class="${cls(total)}">${signed(total)}</b>. Rows are permanent; correct a figure with a new update.</div>
       </div>
-      <div class="panel">${rows.length ? ledgerTable(rows) : '<div class="dim">No rows.</div>'}</div>`;
-    $('lg-item').onchange = (e) => { LG.item = e.target.value; renderLedger(); };
-    $('lg-month').onchange = (e) => { LG.month = e.target.value; renderLedger(); };
-    $('lg-accr').onchange = (e) => { LG.hideAccrual = e.target.checked; renderLedger(); };
+      <div class="panel">${rows.length ? ledgerTable(rows.slice(0, LG.show)) : '<div class="dim">No rows.</div>'}
+        ${rows.length > LG.show ? `<button class="btn-ghost" id="lg-more" style="width:100%; margin-top:12px;">Show ${Math.min(30, rows.length - LG.show)} more (${rows.length - LG.show} left)</button>` : ''}</div>`;
+    if ($('lg-more')) $('lg-more').onclick = () => { LG.show += 30; const y = window.scrollY; renderLedger(); window.scrollTo(0, y); };
+    $('lg-item').onchange = (e) => { LG.item = e.target.value; LG.show = 30; renderLedger(); };
+    $('lg-month').onchange = (e) => { LG.month = e.target.value; LG.show = 30; renderLedger(); };
+    $('lg-accr').onchange = (e) => { LG.hideAccrual = e.target.checked; LG.show = 30; renderLedger(); };
     $('lg-csv').onclick = () => {
       const q = (s) => '"' + String(s ?? '').replace(/"/g, '""') + '"';
       const csv = ['Date,Item,Type,Before,After,EMI before,EMI after,Change,Net Worth after,Note,Recorded at']
@@ -592,6 +658,7 @@
     const today = istToday();
     const bal = balanceAccs(), cards = byTmpl('card'), cost = byTmpl('cost'), fds = byTmpl('fd');
     const sec = (title, inner) => inner ? `<h3>${title}</h3><div class="panel">${inner}</div>` : '';
+    const fold = (id, name, cur, row) => `<details class="fold" data-fold="${id}"><summary><span class="n">${name}</span><span class="r">${cur}</span></summary>${row}</details>`;
     const noteIn = (key, a) => `<input data-note="${key}" placeholder="${esc(a?.default_note || 'Note (optional)')}">`;
 
     root.innerHTML = `
@@ -599,48 +666,44 @@
         <div><label>As of</label><input type="date" id="ub-date" value="${today}" min="${S.bs}" max="${today}"></div>
         <div style="grid-column: span 2;"><label>Note for this update (optional)</label><input id="ub-note" placeholder="e.g. weekly update"></div>
       </div>
-      <div class="dim" style="margin:-4px 0 6px;">Type only what changed. Empty boxes stay as they are.</div>
-      ${sec('Bank, cash &amp; balances', bal.map((a) => `
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;"><span class="dim">Tap an item, type only what changed.</span><button class="btn-ghost btn-sm" id="ub-all">Open all</button></div>
+      ${sec('Bank, cash &amp; balances', bal.map((a) => fold(a.id, esc(a.name), inr2(a.balance), `
         <div class="urow" data-kind="account" data-id="${a.id}">
-          <div class="name-cell"><div class="name">${esc(a.name)}</div><div class="cur">${inr2(a.balance)}</div></div>
-          <div class="cur">${a.entry_style === 'change' ? 'Change (+ / −)' : 'New balance'}</div>
+          <div class="cur hint">${a.entry_style === 'change' ? 'Change (+ / −)' : 'New balance'}</div>
           <div><input data-v="${a.id}" inputmode="decimal" placeholder="${a.entry_style === 'change' ? '+ / − amount' : inr2(a.balance)}"><div class="delta" id="d-${a.id}"></div></div>
           <div>${noteIn(a.id, a)}</div>
-        </div>`).join(''))}
-      ${sec('Credit cards — statement', cards.map((a) => `
+        </div>`)).join(''))}
+      ${sec('Credit cards — statement', cards.map((a) => fold(a.id, esc(a.name), `${inr2(a.balance)}${Number(a.emi_liability) ? ` + EMI ${inr2(a.emi_liability)}` : ''}`, `
         <div class="urow card-row" data-kind="card" data-id="${a.id}">
-          <div class="name-cell"><div class="name">${esc(a.name)}</div><div class="cur">${inr2(a.balance)} + EMI ${inr2(a.emi_liability)}</div></div>
           <div><label>Statement date</label><input type="date" data-date="${a.id}" value="${lastStatementDate(a)}" min="${S.bs}" max="${today}"></div>
           <div><label>Outstanding (excl. EMI)</label><input data-v="${a.id}" inputmode="decimal" placeholder="${inr2(a.balance)}"></div>
           <div><label>EMI outstanding</label><input data-x="${a.id}" inputmode="decimal" placeholder="${inr2(a.emi_liability)}"><div class="delta" id="d-${a.id}"></div></div>
           <div><label>Note</label>${noteIn(a.id, a)}</div>
-        </div>`).join(''))}
-      ${sec('Investments at cost — added / withdrawn', cost.map((a) => `
+        </div>`)).join(''))}
+      ${sec('Investments at cost — added / withdrawn', cost.map((a) => fold(a.id, esc(a.name), `cost ${inr2(a.balance)}`, `
         <div class="urow cost-row" data-kind="cost" data-id="${a.id}">
-          <div class="name-cell"><div class="name">${esc(a.name)}</div><div class="cur">cost ${inr2(a.balance)}</div></div>
           <div><label>Added ₹</label><input data-add="${a.id}" inputmode="decimal" placeholder="0"></div>
           <div><label>Withdrawn ₹</label><input data-wd="${a.id}" inputmode="decimal" placeholder="0"><div class="delta" id="d-${a.id}"></div></div>
           <div><label>From / to</label><select data-link="${a.id}">${accOpts(a.link_account_id, 'No bank movement')}</select></div>
           <div><label>Note</label>${noteIn(a.id, a)}</div>
-        </div>`).join(''))}
-      ${sec('Debtors &amp; creditors', openLoans().map((l) => { const v = loanVal(l), pa = provLoans()[l.id]; return `
+        </div>`)).join(''))}
+      ${sec('Debtors &amp; creditors', openLoans().map((l) => { const v = loanVal(l), pa = provLoans()[l.id]; return fold(l.id, esc(l.counterparty), v < 0 ? inr2(-v) + ' Cr' : inr2(v) + ' Dr', `
         <div class="urow loan-row" data-kind="loan" data-id="${l.id}">
-          <div class="name-cell"><div class="name">${esc(l.counterparty)}</div><div class="cur">${v < 0 ? inr2(-v) + ' Cr (you owe)' : inr2(v) + ' Dr (owes you)'}${pa ? ` · auto ${provPct(pa)}% of ${esc(pa.name)}` : ''}</div></div>
-          <div class="cur">${pa ? 'Automatic' : 'New figure'}</div>
+          <div class="cur hint">${pa ? `Automatic: ${provPct(pa)}% of ${esc(pa.name)}` : `New figure (now ${v < 0 ? 'you owe' : 'owes you'})`}</div>
           <div><div class="pair"><input data-v="${l.id}" inputmode="decimal" placeholder="${inr2(Math.abs(v))}"${pa ? ' disabled title="Kept at ' + provPct(pa) + '% of ' + esc(pa.name) + ' automatically"' : ''}><select data-side="${l.id}"${pa ? ' disabled' : ''}><option value="DR" ${v >= 0 ? 'selected' : ''}>Dr</option><option value="CR" ${v < 0 ? 'selected' : ''}>Cr</option></select></div><div class="delta" id="d-${l.id}"></div></div>
           <div>${noteIn(l.id)}</div>
-        </div>`; }).join('') + `
+        </div>`); }).join('') + fold('new', '+ New person / loan', '', `
         <div class="urow loan-row" data-kind="new_loan">
-          <div class="name-cell"><input id="nl-name" placeholder="+ New person / loan"></div>
-          <div class="cur">Dr = owes you · Cr = you owe</div>
+          <div style="grid-column:1 / -1;"><input id="nl-name" placeholder="Name"></div>
+          <div class="cur hint">Dr = owes you · Cr = you owe</div>
           <div><div class="pair"><input id="nl-v" inputmode="decimal" placeholder="Amount"><select id="nl-side"><option value="DR">Dr</option><option value="CR">Cr</option></select></div><div class="delta" id="d-new"></div></div>
           <div><input id="nl-note" placeholder="Note (optional)"></div>
-        </div>`)}
+        </div>`))}
       <h3>Fixed deposits</h3>
       <div class="panel" id="fd-root">${fds.map(fdCard).join('') || '<div class="dim">No open FDs.</div>'}
         <button class="btn-ghost btn-sm" id="fd-new-btn" style="margin-top:6px;">+ New FD</button><div id="fd-new-form"></div>
       </div>
-      <div class="ub-summary">
+      <div class="ub-summary" hidden>
         <div>Net Worth <b id="ub-nw-now">${inr(netWorth())}</b> → <b id="ub-nw-new">${inr(netWorth())}</b> <span id="ub-nw-d" class="dim"></span> · <span id="ub-count" class="dim">0 changes</span></div>
         <button class="btn-primary" id="ub-save" disabled>Save update</button>
       </div>
@@ -648,6 +711,9 @@
     root.querySelectorAll('input[data-v], input[data-x], input[data-add], input[data-wd], select[data-side], select[data-link], #nl-v, #nl-side, #nl-name').forEach((el) => el.addEventListener('input', ubRecalc));
     root.querySelectorAll('select').forEach((el) => el.addEventListener('change', ubRecalc));
     $('ub-save').onclick = ubSave;
+    $('ub-all').onclick = () => { const f = [...root.querySelectorAll('details.fold')], open = f.some((d) => !d.open); f.forEach((d) => { d.open = open; }); $('ub-all').textContent = open ? 'Close all' : 'Open all'; };
+    // Opening one item puts the cursor in its first box ("Open all" doesn't).
+    root.querySelectorAll('details.fold > summary').forEach((x) => x.addEventListener('click', () => setTimeout(() => { if (x.parentElement.open) x.parentElement.querySelector('.urow input:not([type=date]):not([disabled])')?.focus(); })));
     $('fd-new-btn').onclick = () => fdForm('new');
     root.querySelectorAll('[data-fdterms]').forEach((b) => b.onclick = () => fdForm('terms', b.dataset.fdterms));
     root.querySelectorAll('[data-fdclose]').forEach((b) => b.onclick = () => fdForm('close', b.dataset.fdclose));
@@ -714,11 +780,12 @@
 
   function ubRecalc() {
     const { lines, delta } = ubCollect();
+    const ed = new Set(lines.map((l) => l.id || 'new')); document.querySelectorAll('#ub-root [data-fold]').forEach((f) => f.classList.toggle('edited', ed.has(f.dataset.fold)));
     $('ub-nw-new').textContent = inr(netWorth() + delta);
     $('ub-nw-d').textContent = lines.length ? `(${signed(delta)})` : '';
     $('ub-nw-d').className = cls(delta);
     $('ub-count').textContent = `${lines.length} change${lines.length === 1 ? '' : 's'}`;
-    $('ub-save').disabled = !lines.length;
+    $('ub-save').disabled = !lines.length; document.querySelector('.ub-summary').hidden = !lines.length;
   }
 
   async function ubSave() {
@@ -741,9 +808,9 @@
       return `<div class="dim" style="margin-top:6px;">Principal ${inr2(a.fd_principal)} · ${fmtD(a.fd_start)} → ${fmtD(a.maturity_date)} (${total} days) · maturity ${inr2(a.maturity_amount)}<br>
         Interest ${inr2(daily)}/day · accrued ${inr2(a.balance - a.fd_principal)} over ${el} days · ${a.maturity_date <= today ? '<b class="pos">matured — close it</b>' : daysBetween(today, a.maturity_date) + ' days to go'}</div>`;
     })() : `<div class="dim" style="margin-top:6px;">No terms yet — value is fixed at ${inr2(a.balance)} until you enter them.</div>`;
-    return `<div class="fd-card"><div class="row"><b>${esc(a.name)}</b><b>${inr2(a.balance)}</b></div>${t}
+    return `<details class="fold"><summary><span class="n">${esc(a.name)}</span><span class="r">${inr2(a.balance)}</span></summary><div class="body">${t}
       <div style="margin-top:8px; display:flex; gap:6px;"><button class="btn-ghost btn-sm" data-fdterms="${a.id}">${a.fd_principal ? 'Edit terms' : 'Enter terms'}</button><button class="btn-ghost btn-sm" data-fdclose="${a.id}">Close (matured / broken)</button></div>
-      <div id="fdf-${a.id}"></div></div>`;
+      <div id="fdf-${a.id}"></div></div></details>`;
   }
 
   function fdForm(kind, id) {
@@ -863,7 +930,7 @@
         if (list !== kind) { closeL(); out.push(`<${kind}>`); list = kind; }
         out.push(`<li>${inline(m[1])}</li>`); continue;
       }
-      if ((m = tl.match(/^>\s?(.*)$/))) { flushP(); closeL(); out.push(`<blockquote>${inline(m[1])}</blockquote>`); continue; }
+      if ((m = tl.match(/^>\s?(.*)$/))) { flushP(); closeL(); out.push(`<blockquote>${inline(m[1].replace(/^[-*]\s+/, '• '))}</blockquote>`); continue; }
       closeL(); para.push(tl);
     }
     flushP(); closeL();
@@ -999,7 +1066,7 @@
     return { tCost, tVal, tPl, html: `
       <h3>${title}</h3>
       <div class="panel" style="overflow-x:auto; margin-top:14px;">
-        <table><thead><tr><th>Holding</th><th class="num">Qty</th><th class="num">Avg cost</th><th class="num">${note.priceLabel}</th><th class="num">MTM value</th><th class="num">MTM P&amp;L</th><th class="num">${note.chgLabel}</th><th class="num">Weight (MTM)</th></tr></thead><tbody>
+        <table class="pf-table"><thead><tr><th>Holding</th><th class="num">Qty</th><th class="num">Avg cost</th><th class="num">${note.priceLabel}</th><th class="num">MTM value</th><th class="num">MTM P&amp;L</th><th class="num">${note.chgLabel}</th><th class="num">Weight (MTM)</th></tr></thead><tbody>
         ${R.map((r) => `<tr><td><b>${esc(r.sym)}</b><div class="dim" style="font-size:11px;">${esc(r.cat)}</div>${r.upd ? `<div class="pf-upd">${esc(r.upd.text || '')}${r.upd.source ? ` <a href="${esc(r.upd.source)}" target="_blank" rel="noopener">source</a>` : ''}${r.upd.date ? ` <span class="dim">· ${fmtD(r.upd.date)}</span>` : ''}</div>` : ''}</td>
           <td class="num">${fmtQ(r.qty)}</td><td class="num">${inr(r.avg, 2)}</td>
           <td class="num">${r.ltp != null ? inr(r.ltp, 2) : '<span class="dim">no price</span>'}</td><td class="num">${inr(r.value ?? r.cost)}</td>
@@ -1007,6 +1074,10 @@
           <td class="num ${cls(r.d1 ?? 0)}">${r.d1 != null ? (r.d1 > 0 ? '+' : '') + r.d1.toFixed(2) + '%' : '—'}</td>
           <td class="num">${pfPct(r.value ?? r.cost, tVal)}</td></tr>`).join('')}
         </tbody></table>
+        <div class="pf-cards">${R.map((r) => `<details class="fold"><summary><span class="n">${esc(r.sym)}${r.upd ? ' <span class="src">news</span>' : ''}<div class="dim" style="font-weight:400; font-size:12px; margin-top:3px;">${r.d1 != null ? `Day <span class="${cls(r.d1)}">${(r.d1 > 0 ? '+' : '') + r.d1.toFixed(2)}%</span>` : r.ltp != null ? 'Day —' : 'no price, at cost'}</div></span>
+          <span class="r"><span style="color:var(--text); font-weight:600;">${inr(r.value ?? r.cost)}</span><div class="${cls(r.pl ?? 0)}" style="font-size:12px; margin-top:3px;">${r.pl != null ? signed(Math.round(r.pl)) + ' · ' + pfPct(r.pl, r.cost) : '—'}</div></span></summary>
+          <div class="body dim">${esc(r.cat)} · ${fmtQ(r.qty)} @ ${inr(r.avg, 2)}${r.ltp != null ? ` · now ${inr(r.ltp, 2)}` : ''} · ${pfPct(r.value ?? r.cost, tVal)} of holdings
+            ${r.upd ? `<div class="pf-upd" style="max-width:none;">${esc(r.upd.text || '')}${r.upd.source ? ` <a href="${esc(r.upd.source)}" target="_blank" rel="noopener">source</a>` : ''}${r.upd.date ? ` <span class="dim">· ${fmtD(r.upd.date)}</span>` : ''}</div>` : ''}</div></details>`).join('')}</div>
       </div>` };
   }
   async function renderPortfolio() {
@@ -1056,17 +1127,20 @@
     const cry = CRY.length ? pfSection('Crypto', CRY, { priceLabel: 'Live (₹)', chgLabel: '24h', dayLabel: '24h change' }) : null;
     const gVal = (sec?.tVal || 0) + (cry?.tVal || 0), gCost = (sec?.tCost || 0) + (cry?.tCost || 0), gPl = (sec?.tPl || 0) + (cry?.tPl || 0);
     root.innerHTML = `
-      <div class="banner">Groww counts in Net Worth at <b>market value</b> (holdings + wallet cash), with money put in alongside${mark ? `. Prices: ${SESS[mark.session] || mark.session} mark of <b>${fmtD(mark.mark_date)}, ${new Date(mark.as_of).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit' })} IST</b> (Yahoo Finance${mark.usd_inr ? `; US at USD/INR ${Number(mark.usd_inr).toFixed(2)}` : ''}), refreshed 07:40 and 19:40 IST on weekdays` : ''}. Stock updates appear under each name.</div>
       <div class="tiles">
-        <div class="tile"><div class="t">Portfolio (cost) · money put in</div><div class="v">${inr(costAccTotal)}</div><div class="dim" style="margin-top:4px;">${costAccs.filter((a) => Number(a.balance)).map((a) => `${esc(a.name)} ${inr(a.balance)}`).join(' · ')}</div></div>
-        <div class="tile"><div class="t">Portfolio (MTM)</div><div class="v">${inr(pfMkt)}</div><div class="dim" style="margin-top:4px;">holdings at market + wallet cash ${inr(pfCash)} · in Net Worth</div></div>
-        <div class="tile"><div class="t">To recover</div><div class="v ${pfMkt < costAccTotal ? 'neg' : 'pos'}">${inr(Math.max(0, costAccTotal - pfMkt))}</div><div class="dim" style="margin-top:4px;">money put in − market value${pfMkt >= costAccTotal ? ' · fully recovered' : ''}</div></div>
-        <div class="tile"><div class="t">Shares (cost)</div><div class="v">${inr(gCost)}</div><div class="dim" style="margin-top:4px;">${PF.rows.length} holdings at their buy prices</div></div>
-        <div class="tile"><div class="t">Shares (MTM)</div><div class="v">${inr(gVal)}</div><div class="dim" style="margin-top:4px;"><span class="${cls(gPl)}">${signed(Math.round(gPl))} ${pfPct(gPl, gCost)}</span> vs shares' cost · ${PF.rows.filter((r) => r.ltp != null).length} priced</div></div>
+        <div class="tile"><div class="t">Portfolio (cost)</div><div class="v">${inr(costAccTotal)}</div></div>
+        <div class="tile"><div class="t">Portfolio (MTM)</div><div class="v">${inr(pfMkt)}</div></div>
+        <div class="tile"><div class="t">To recover</div><div class="v ${pfMkt < costAccTotal ? 'neg' : 'pos'}">${inr(Math.max(0, costAccTotal - pfMkt))}</div></div>
         <div class="tile"><div class="t">Realised P&amp;L</div><div class="v ${cls(PF.realised)}">${signed(Math.round(PF.realised))}</div></div>
+        <div class="tile"><div class="t">Shares (cost)</div><div class="v">${inr(gCost)}</div></div>
+        <div class="tile"><div class="t">Shares (MTM)</div><div class="v">${inr(gVal)}</div><div class="${cls(gPl)}" style="font-size:12px; margin-top:3px;">${signed(Math.round(gPl))} · ${pfPct(gPl, gCost)}</div></div>
       </div>
-      ${sec ? sec.html : ''}${cry ? cry.html : ''}
-      <div class="panel dim" style="font-size:12px;">Portfolio (MTM) = every holding at its market price + broker wallet cash (updated at each 07:40 / 19:40 mark). Portfolio (cost) = money put in (balance sheet + top-ups); nothing is written off. To recover = money put in − market value. Shares (cost/MTM) compare the holdings with their own buy prices.</div>`;
+      <details class="info" style="margin-top:10px;"><summary>${mark ? `Prices: ${fmtD(mark.mark_date)}, ${SESS[mark.session] || mark.session}` : 'How these are worked out'} &nbsp;ⓘ</summary><div class="dim">
+        <b>Portfolio (cost)</b> = money put in${costAccs.some((a) => Number(a.balance)) ? `: ${costAccs.filter((a) => Number(a.balance)).map((a) => `${esc(a.name)} ${inr(a.balance)}`).join(' + ')}` : ''}. Nothing is written off.<br>
+        <b>Portfolio (MTM)</b> = holdings at market + wallet cash ${inr(pfCash)}. This is what counts in Net Worth.<br>
+        <b>To recover</b> = money put in − market value.<br>
+        <b>Shares (cost / MTM)</b> = ${PF.rows.length} holdings at their own buy prices vs market; ${PF.rows.filter((r) => r.ltp != null).length} priced.${mark ? `<br>Marked ${new Date(mark.as_of).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit' })} IST from Yahoo Finance${mark.usd_inr ? `, US at USD/INR ${Number(mark.usd_inr).toFixed(2)}` : ''}; refreshed 07:40 and 19:40 IST on weekdays.` : ''}</div></details>
+      ${sec ? sec.html : ''}${cry ? cry.html : ''}`;
     $('pf-copy').onclick = async () => {
       const line = (r) => [r.sym, r.cat, r.qty, r.avg.toFixed(2), r.ltp ?? 'n/a', Math.round(r.value ?? r.cost), r.pl != null ? Math.round(r.pl) : 'n/a', pfPct(r.value ?? r.cost, gVal)].join(' | ');
       const lines = [`FCC portfolio (securities close ${PF.asof || 'n/a'}; crypto live INR)`, 'Symbol | Category | Qty | Avg cost | Price | MTM value | MTM P&L | Weight (MTM)',
@@ -1108,7 +1182,7 @@
       <div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; align-items:baseline;">
         <div><b>This month, all gambling:</b> <span class="${cls(g.total)}" style="font-weight:700;">${signed(Math.round(g.total))}</span>
           <span class="dim" style="font-size:12px;">· Snooker ${signed(Math.round(g.snooker))} · Cards ${signed(Math.round(g.cards))} · Stake ${signed(Math.round(g.stake))} · Bets ${signed(Math.round(g.bets))}</span></div>
-        <div style="display:flex; gap:6px; align-items:center;"><span class="dim" style="font-size:12px;">Monthly loss limit ₹</span><input id="gl-in" inputmode="decimal" style="width:100px;" value="${L ?? ''}" placeholder="set"><button class="btn-ghost btn-sm" id="gl-save">Save</button></div>
+        <details class="info"><summary>${L ? 'Change limit' : 'Set loss limit'}</summary><div style="display:flex; gap:6px; align-items:center;">₹ <input id="gl-in" inputmode="decimal" style="width:100px;" value="${L ?? ''}" placeholder="monthly"><button class="btn-ghost btn-sm" id="gl-save">Save</button></div></details>
       </div>
       ${L ? `<div style="margin-top:8px; height:8px; background:var(--panel-2); border-radius:6px; overflow:hidden;"><div style="height:100%; width:${Math.min(100, Math.round(used * 100))}%; background:${used >= 1 ? 'var(--red)' : used >= 0.75 ? 'var(--amber)' : 'var(--green)'};"></div></div>
         <div class="${tone}" style="font-size:12px; margin-top:6px;">${used >= 1 ? `⛔ Limit reached: lost ${inr(loss)} against a ${inr(L)} limit this month. Stop for the month.` : used >= 0.75 ? `⚠ ${Math.round(used * 100)}% of your ${inr(L)} monthly loss limit used (${inr(L - loss)} left).` : g.total >= 0 ? `Up for the month — limit ${inr(L)} untouched.` : `${Math.round(used * 100)}% of your ${inr(L)} monthly loss limit used (${inr(L - loss)} left).`}</div>`
@@ -1144,7 +1218,7 @@
         ${tile('All time', signed(sum(all)), cls(sum(all)), `${all.length} session${all.length === 1 ? "" : "s"} · win ${all.length ? Math.round(wins / all.length * 100) : 0}% · avg ${all.length ? signed(sum(all) / all.length) : '—'}`)}
         ${tile('Best / worst', all.length ? `${signed(res(sorted[0]))} / ${signed(res(sorted[sorted.length - 1]))}` : '—', '', all.length ? `${fmtD(sorted[0].session_date)} / ${fmtD(sorted[sorted.length - 1].session_date)}` : '')}
       </div>
-      <div class="panel">
+      <details class="addf" id="gm-form"><summary class="btn-primary">+ Add ${G_KINDS[game].toLowerCase()} session</summary><div class="panel" style="margin:0;">
         <div style="font-weight:600; margin-bottom:8px;">Record a ${G_KINDS[game].toLowerCase()} session</div>
         <div class="form-grid">
           <div><label>Date</label><input type="date" id="gm-d" value="${today}" min="${S.bs}" max="${today}"></div>
@@ -1158,12 +1232,10 @@
         <div style="margin-top:10px; display:flex; gap:12px; align-items:center;"><button class="btn-primary" id="gm-save">Save session</button><span id="gm-res" class="dim"></span></div>
         <div class="err" id="gm-err"></div>
         <div class="dim" style="font-size:11px; margin-top:6px;">A win adds to the account (or to what the person owes you); a loss takes from it (or adds to what you owe them). Every session shows in the Ledger.</div>
-      </div>
-      <div class="panel">${all.length ? `<table class="ss-table gm-table"><thead><tr><th>Date</th><th class="num">P&amp;L</th><th class="num">Running</th><th>Settled via</th><th>Venue · players · note</th><th></th></tr></thead><tbody>
-        ${all.map((s) => `<tr><td class="dim" style="white-space:nowrap;">${fmtD(s.session_date)}</td><td class="num ${cls(res(s))}"><b>${signed(res(s))}</b></td><td class="num ${cls(runMap[s.id])}">${signed(runMap[s.id])}</td>
-          <td>${esc(s.account_id ? (S.accounts.find((a) => a.id === s.account_id)?.name || '') : (S.loans.find((l) => l.id === s.loan_id)?.counterparty || ''))}</td>
-          <td class="dim">${esc([s.venue, s.players, s.note].filter(Boolean).join(' · '))}</td>
-          <td><button class="btn-ghost btn-sm" data-ssdel="${s.id}">Delete</button></td></tr>`).join('')}</tbody></table>` : `<div class="dim">No ${G_KINDS[game].toLowerCase()} sessions yet.</div>`}</div>
+      </div></details>
+      <div class="panel">${all.length ? all.map((s) => `<details class="fold"><summary><span class="n">${fmtD(s.session_date)}<span class="dim" style="font-weight:400;">${s.venue ? ' · ' + esc(s.venue) : ''}</span></span><b class="${cls(res(s))}">${signed(res(s))}</b></summary>
+        <div class="body dim">Settled via ${esc(s.account_id ? (S.accounts.find((a) => a.id === s.account_id)?.name || '') : (S.loans.find((l) => l.id === s.loan_id)?.counterparty || ''))}${s.players || s.note ? '<br>' + esc([s.players, s.note].filter(Boolean).join(' · ')) : ''}<br>Running total <span class="${cls(runMap[s.id])}">${signed(runMap[s.id])}</span><br>
+        <button class="btn-ghost btn-sm" data-ssdel="${s.id}">Delete</button></div></details>`).join('') : `<div class="dim">No ${G_KINDS[game].toLowerCase()} sessions yet.</div>`}</div>
       ${mini('By month', grp((s) => s.session_date.slice(0, 7)).sort((a, b) => b[0].localeCompare(a[0])))}
       ${mini('By venue', grp((s) => s.venue).sort((a, b) => b[2] - a[2]))}`;
     const prev = () => { const a = num($('gm-amt').value); $('gm-res').innerHTML = a ? `P&amp;L <b class="${cls(a * $('gm-wl').value)}">${signed(a * $('gm-wl').value)}</b>` : ''; };
@@ -1206,7 +1278,7 @@
         ${tile('Stake P&amp;L (reconciled)', signed(tot(recd, 'noted_pnl')), cls(tot(recd, 'noted_pnl')), `${recd.length} session${recd.length === 1 ? '' : 's'}`)}
         ${tile('Open items', `${pend.length + unrec.length}`, pend.length + unrec.length ? 'neg' : '', `${pend.length} P&amp;L on hold · ${unrec.length} unreconciled (${signed(tot(unrec, 'difference'))})`)}
       </div>
-      <div class="panel">
+      <details class="addf" id="sk-form"><summary class="btn-primary">+ Add Stake update</summary><div class="panel" style="margin:0;">
         <div style="font-weight:600; margin-bottom:8px;">Record a Stake update</div>
         <div class="form-grid">
           <div><label>Date</label><input type="date" id="sk-d" value="${today}" min="${S.bs}" max="${today}"></div>
@@ -1224,7 +1296,7 @@
         <div id="sk-reco" class="panel" style="margin:10px 0 0; background:var(--panel-2);"></div>
         <div style="margin-top:10px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;"><button class="btn-primary" id="sk-save">Save Stake update</button><button class="btn-ghost" id="sk-force" style="display:none;">Save as unreconciled</button></div>
         <div class="err" id="sk-err"></div>
-      </div>
+      </div></details>
       <div class="panel"><div style="font-weight:600; margin-bottom:8px;">Stake history</div>${ss.length ? `<table class="ss-table sk-table"><thead><tr><th>Date</th><th class="num">Stake</th><th class="num">People Δ</th><th class="num">Balances say</th><th class="num">You noted</th><th>Status</th><th></th></tr></thead><tbody>
         ${ss.map((x) => `<tr><td class="dim" style="white-space:nowrap;">${fmtD(x.session_date)}</td><td class="num">${inr2(x.stake_before)} → ${inr2(x.stake_after)}</td><td class="num ${cls(Number(x.people_change))}">${signed(Number(x.people_change))}</td>
           <td class="num ${cls(Number(x.implied_pnl))}"><b>${signed(Number(x.implied_pnl))}</b></td><td class="num">${x.noted_pnl === null ? '<span class="dim">—</span>' : signed(Number(x.noted_pnl))}</td>
@@ -1297,13 +1369,12 @@
     const settled = bets.filter((b) => b.outcome !== 'pending'), best = settled.slice().sort((a, b) => betNet(b) - betNet(a));
     const tile = (t, v, c = '', sub = '') => `<div class="tile"><div class="t">${t}</div><div class="v ${c}">${v}</div>${sub ? `<div class="dim" style="margin-top:4px;">${sub}</div>` : ''}</div>`;
     const pending = bets.filter((b) => b.outcome === 'pending');
-    const row = (b) => `<tr><td class="dim" style="white-space:nowrap;">${fmtD(b.bet_date)}</td><td>${esc(b.sport)}</td><td>${esc(b.match || '')}</td>
-      <td class="num">${inr2(b.stake)}</td><td class="num">${Number(b.odds).toFixed(2)}</td>
-      <td>${b.outcome === 'pending' ? '<span class="dim">Pending</span>' : ({ win: 'Won', loss: 'Lost', push: 'Void' }[b.outcome] || esc(b.outcome))}</td>
-      <td class="num ${cls(betNet(b))}">${b.outcome === 'pending' ? '<span class="dim">—</span>' : '<b>' + signed(betNet(b)) + '</b>'}</td>
-      <td style="white-space:nowrap;">${b.outcome === 'pending' ? `<button class="btn-ghost btn-sm" data-bset="win" data-id="${b.id}">Won</button> <button class="btn-ghost btn-sm" data-bset="loss" data-id="${b.id}">Lost</button> <button class="btn-ghost btn-sm" data-bset="push" data-id="${b.id}">Void</button>`
-        : `<button class="btn-ghost btn-sm" data-bset="pending" data-id="${b.id}">Reopen</button>`} <button class="btn-ghost btn-sm" data-bdel="${b.id}">Delete</button></td></tr>`;
-    const table = (list) => `<table class="ss-table bt-table"><thead><tr><th>Date</th><th>Sport</th><th>Match · pick</th><th class="num">Stake</th><th class="num">Odds</th><th>Result</th><th class="num">P/L</th><th></th></tr></thead><tbody>${list.map(row).join('')}</tbody></table>`;
+    const row = (b, open) => `<details class="fold"${open ? ' open' : ''}><summary><span class="n">${esc(b.match || b.sport)}<div class="dim" style="font-weight:400; font-size:12px; margin-top:3px;">${fmtD(b.bet_date)} · ${esc(b.sport)}</div></span>
+      <span class="r">${b.outcome === 'pending' ? 'Pending' : `<b class="${cls(betNet(b))}">${signed(betNet(b))}</b><div style="font-size:12px; margin-top:3px;">${({ win: 'Won', loss: 'Lost', push: 'Void' }[b.outcome] || esc(b.outcome))}</div>`}</span></summary>
+      <div class="body dim">Stake ${inr2(b.stake)} at ${Number(b.odds).toFixed(2)}<br>
+      ${b.outcome === 'pending' ? `<button class="btn-ghost btn-sm" data-bset="win" data-id="${b.id}">Won</button> <button class="btn-ghost btn-sm" data-bset="loss" data-id="${b.id}">Lost</button> <button class="btn-ghost btn-sm" data-bset="push" data-id="${b.id}">Void</button>`
+        : `<button class="btn-ghost btn-sm" data-bset="pending" data-id="${b.id}">Reopen</button>`} <button class="btn-ghost btn-sm" data-bdel="${b.id}">Delete</button></div></details>`;
+    const table = (list, open) => list.map((b) => row(b, open)).join('');
     const mini = (rows) => `<table class="bt-mini"><thead><tr><th></th><th class="num">Bets</th><th class="num">Staked</th><th class="num">P/L</th><th class="num">ROI</th><th class="num">Win %</th></tr></thead><tbody>${rows.map(([k, x]) =>
       `<tr><td>${esc(k)}</td><td class="num">${x.n}</td><td class="num">${inr(x.staked)}</td><td class="num ${cls(x.net)}"><b>${signed(x.net)}</b></td><td class="num ${cls(x.roi)}">${pct(x.roi)}</td><td class="num">${x.decided ? Math.round(x.winRate) + '%' : '—'}</td></tr>`).join('')}</tbody></table>`;
     root.innerHTML = `
@@ -1312,8 +1383,7 @@
         ${tile('ROI', pct(st.roi), cls(st.roi), `Staked ${inr(st.staked)} · returned ${inr(st.returned)}`)}
         ${tile('Win rate', st.decided ? Math.round(st.winRate) + '%' : '—', '', `${st.wins} of ${st.decided} decided · avg stake ${inr(st.avg)}`)}
       </div>
-      <div class="panel" id="bt-board"><div class="dim">Loading today's odds…</div></div>
-      <div class="panel">
+      <details class="addf" id="bt-form"><summary class="btn-primary">+ Log a bet</summary><div class="panel" style="margin:0;">
         <div style="font-weight:600; margin-bottom:8px;">Log a bet</div>
         <div class="form-grid">
           <div><label>Date</label><input type="date" id="bt-d" value="${today}" max="${today}"${S.bs ? ` min="${S.bs}"` : ''}></div>
@@ -1326,8 +1396,9 @@
         <div style="margin-top:10px; display:flex; gap:12px; align-items:center; flex-wrap:wrap;"><button class="btn-primary" id="bt-save">Save bet</button><span id="bt-res" class="dim"></span></div>
         <div class="err" id="bt-err"></div>
         <div class="dim" style="font-size:11px; margin-top:6px;">P/L only: bets don't change account balances or Net Worth. Update your betting wallet's balance on the Update screen as usual.</div>
-      </div>
-      ${pending.length ? `<div class="panel"><div style="font-weight:600; margin-bottom:8px;">Open bets (${pending.length})</div>${table(pending)}</div>` : ''}
+      </div></details>
+      <div class="panel" id="bt-board"><div class="dim">Loading today's odds…</div></div>
+      ${pending.length ? `<div class="panel"><div style="font-weight:600; margin-bottom:8px;">Open bets (${pending.length})</div>${table(pending, true)}</div>` : ''}
       ${settled.length ? `<div class="panel"><div style="font-weight:600; margin-bottom:8px;">By sport</div>${mini(bySport)}</div>
       <div class="panel"><div style="font-weight:600; margin-bottom:8px;">By month</div>${mini(byMonth)}</div>
       <div class="tiles" style="margin-bottom:14px;">${tile('Biggest win', signed(betNet(best[0])), cls(betNet(best[0])), esc(best[0].sport + ' · ' + (best[0].match || '') + ' · ' + fmtD(best[0].bet_date)))}
@@ -1376,7 +1447,7 @@
         <div class="bt-px">${m.names.map((n, j) => `<button class="chip" data-osp="${esc(sp)}" data-om="${esc(m.match)}" data-on="${esc(n)}" data-oo="${Number(m.odds[j]).toFixed(2)}">${esc(n)} <b>${Number(m.odds[j]).toFixed(2)}</b></button>`).join('')}</div></div>`).join('')).join('');
     const spMap = (sp) => BET_SPORTS.find((x) => x.toLowerCase().startsWith(String(sp).toLowerCase().split(' ')[0])) || (/basket/i.test(sp) ? 'NBA' : /base/i.test(sp) ? 'MLB' : /snooker/i.test(sp) ? 'Snooker (Bets)' : /formula|f1/i.test(sp) ? 'F1' : 'Other');
     box.querySelectorAll('[data-oo]').forEach((c) => c.onclick = () => {
-      $('bt-sport').value = spMap(c.dataset.osp); $('bt-match').value = `${c.dataset.om} · ${c.dataset.on}`; $('bt-odds').value = c.dataset.oo;
+      $('bt-form').open = true; $('bt-sport').value = spMap(c.dataset.osp); $('bt-match').value = `${c.dataset.om} · ${c.dataset.on}`; $('bt-odds').value = c.dataset.oo;
       $('bt-stake').focus(); preview(); $('bt-stake').scrollIntoView({ block: 'center', behavior: 'smooth' });
     });
   }
@@ -1384,6 +1455,7 @@
   // ---------- SETTINGS: OPENING ----------
   function renderOpening() {
     const root = $('ob-root');
+    if (!S.bs) $('set-opening').open = true;
     if (S.bs) {
       root.innerHTML = `<div>Books started on <b>${fmtD(S.bs)}</b>. The opening is final; corrections go in as updates (they show in the Ledger).</div>`;
       return;
@@ -1483,8 +1555,7 @@
           ${Number(a.balance) === 0 && !Number(a.emi_liability) ? `<button class="btn-ghost btn-sm" data-asclose="${a.id}">Close account</button>` : ''}</div>
         <div class="err" id="as-err-${a.id}"></div>
       </details>`).join('') + `
-      <div class="panel" style="margin-top:12px;">
-        <b>Add account</b>
+      <details class="acc-set"><summary><b>+ Add account</b></summary>
         <div class="form-grid" style="margin-top:10px;">
           <div><label>Name</label><input id="na-name" placeholder="e.g. Groww"></div>
           <div><label>Type</label><select id="na-type">
@@ -1495,7 +1566,7 @@
         </div>
         <div class="dim" style="margin-top:6px;">Fixed deposits: use Update → Fixed deposits → New FD.</div>
         <button class="btn-primary btn-sm" id="na-save" style="margin-top:10px;">Add account</button><div class="err" id="na-err"></div>
-      </div>
+      </details>
       ${closed.length ? `<div class="dim" style="margin-top:10px;">Closed: ${closed.map((a) => `${esc(a.name)} (${fmtD(a.closed_on)})`).join(', ')}</div>` : ''}`;
     root.querySelectorAll('[data-assave]').forEach((b) => b.onclick = async () => {
       const id = b.dataset.assave, box = root.querySelector(`[data-acc="${id}"]`), patch = {};
@@ -1735,7 +1806,7 @@
     localStorage.setItem(LOCK_BANNER_KEY, '1'); updateLockChrome();
   });
   document.getElementById('applock-banner-setup').addEventListener('click', () => {
-    goTo('settings');
+    goTo('settings'); $('set-lock').open = true;
     setTimeout(() => document.getElementById('applock-settings').scrollIntoView({ behavior: 'smooth', block: 'center' }), 50);
   });
 
@@ -1877,7 +1948,7 @@
     await refresh();
     updateLockChrome();
     const p = new URLSearchParams(location.search).get('page');
-    goTo(['home', 'update', 'brief', 'sectors', 'sessions', 'ledger', 'settings'].includes(p) ? p : 'home');
+    goTo(['home', 'update', 'brief', 'sectors', 'portfolio', 'sessions', 'ledger', 'settings'].includes(p) ? p : 'home');
   }
   window.addEventListener('resize', () => { if (appEntered) drawChart($('home-chart'), chartPoints()); });
 

@@ -1,5 +1,18 @@
 # FCC CHANGELOG
 
+## 2026-12-27 — Cleaner screens and new look
+Display only: no migration, and no calculation, record or save path changes.
+- **Phone menu:** Home, Update, Portfolio, Brief, More (Sectors, Gambling, Ledger, Settings). Desktop tabs unchanged. `?page=portfolio` now works.
+- **Home:** Assets and Liabilities with totals; five latest changes, with each day's price updates and FD interest rolled up; "Needs attention" shows only when something is due.
+- **Update:** one line per item, tap to open, "Open all"; edited items stay amber when folded; the save bar appears once something is typed.
+- **Portfolio:** explanations behind ⓘ; one card per holding on the phone, table on desktop.
+- **Gambling:** forms open from a button; Delete is inside each entry; open bets stay expanded; tapping odds opens the bet form.
+- **Ledger:** grouped by day, 30 rows at a time. Totals and CSV still cover every filtered row.
+- **Settings:** five sections that open when tapped.
+- **Look:** Inter font, rounded cards, line icons; amber mainly for actions, the active tab and edits. Net Worth chart has a ₹ scale and a touch / hover readout.
+
+**Files modified:** index.html, manifest.webmanifest, FCC_CHANGELOG.md, FCC_MASTER_SPEC.md
+
 ## 2026-12-27 — Brief: PDF button and in-page viewer
 - Brief → Market shows **Open PDF** and a **Text / PDF** switch when `briefs/pdf/<id>.pdf` exists for the selected brief (hidden for older briefs and sports). The Text / PDF choice is remembered on the device; browsers that can't show a PDF in a page (e.g. Android Chrome) get the button only.
 - Switching dates quickly no longer lets a slower, earlier brief overwrite the newer one. No migration.
