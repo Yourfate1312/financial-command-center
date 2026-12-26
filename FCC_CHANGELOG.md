@@ -1,5 +1,9 @@
 # FCC CHANGELOG
 
+## 2026-12-27 — Portfolio MTM moved to the Market Brief chat
+- The 07:40 / 19:40 IST portfolio MTM + stock-update tasks now run and report in the **"Market Brief"** chat; the FCC chat copies are switched off. Same script, times and marks; nothing changes in the app.
+- Owner rule: the FCC chat is only for edits and changes to FCC. It keeps the 20:40 checks, 21:20 reconciliation, 23:40 backup and the month-end pack.
+
 ## 2026-12-22 — Statement reconciliation (Migration 039)
 - `fcc_reconcile(account, date, statement_balance, note, source)` records a statement's closing balance against FCC's balance for that account on that date (from the ledger) and stores the difference. Comparison only; never changes a balance. New `account_reconciliations.source`.
 - `scripts/fcc_reconcile.py` records one reconciliation; `scripts/open_pdf.py` opens a password-protected statement PDF and prints its text — name+DOB statements (Kotak, CSB) by trying the 366 day/month combinations locally (no DOB stored), PAN/CRN statements with a one-time password that is never written anywhere.
