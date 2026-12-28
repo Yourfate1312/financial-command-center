@@ -22,9 +22,12 @@ Do these from the personal PC only, in this order. Tick each one off here (or te
 | 14 | Confirm the two NSE symbols assumed in the import (Karamtara Engineering, Tempsens Instruments) in the broker app; tell the Market Brief chat if either differs | Broker app | ☑ done (both symbols resolve on NSE, 18 Dec) |
 | 16 | Add the FCC Supabase **secret key** to the **Default** cloud environment (the one the Card Auditor chat runs on): Network secrets → host `adcgzaiovsmztipkshws.supabase.co`, header `apikey`, no prefix. Enter the key only in that form — never in chat or in this repo. Then tell the Card Auditor chat "write Kotak" (held write, 18 Dec) | Claude app → Card Auditor session → environment menu in the title bar → Edit → Network secrets | ☑ done (user, 21 Dec, via key form) |
 | 17 | Run `migrations/032_tax_provision.sql` (Stake tax provision). Last lines should list `tax_provision_loan_id` and `tax_provision_pct`. Then FCC → Settings → Stake → **Tax provision % = 5**, Provision line = Create automatically → Save | Supabase → SQL Editor, then FCC | ☑ done by Claude, 21 Dec (Management API) |
-| 18 | Delete the 3 old merged branches `claude/fervent-cerf-t2n13t`, `claude/gracious-dirac-hrs43a`, `claude/stoic-mendel-374vt5` (all fully merged into main; they still carry pre-cleanup history). Leave **main**. Then tell the FCC chat "done" so it can rescan | github.com/Yourfate1312/financial-command-center/branches → 🗑 next to each (phone is fine) | ☐ |
+| 18 | Delete the 3 old merged branches `claude/fervent-cerf-t2n13t`, `claude/gracious-dirac-hrs43a`, `claude/stoic-mendel-374vt5` (no longer used). Leave **main**. Then tell the FCC chat "done" so it can rescan | github.com/Yourfate1312/financial-command-center/branches → 🗑 next to each (phone is fine) | ☐ |
+| 19 | GitHub repo settings check (steps in the FCC chat, 28 Dec) | github.com/Yourfate1312/financial-command-center → Settings | ☐ |
+| 20 | Yearly account settings review (steps in the FCC chat, 28 Dec) | GitHub, Supabase, Google | ☐ |
+| 21 | Sign out of FCC and sign back in once, to confirm login after the 28 Dec update | FCC (phone is fine) | ☐ |
 
-**Still open (21 Dec):** 18 delete 3 old branches.
+**Still open (28 Dec):** 18 delete 3 old branches · 19 repo settings · 20 account settings · 21 login check.
 
 Future migrations will be added to this list instead of being run immediately.
 
