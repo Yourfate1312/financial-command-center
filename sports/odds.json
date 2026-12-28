@@ -1,53 +1,19 @@
 {
- "generated_ist": "2026-12-27 08:10",
- "window": "Sports brief: Sun 27 Dec 08:10 – Mon 28 Dec 09:30 (IST)",
+ "generated_ist": "2026-12-28 08:10",
+ "window": "Sports brief: Mon 28 Dec 08:10 – Tue 29 Dec 09:30 (IST)",
  "matches": [
   {
-   "sport": "Football",
-   "league": "Premier League · MW17",
-   "match": "Coventry City vs Chelsea",
-   "when_ist": "2026-12-27T19:30",
+   "sport": "Cricket",
+   "league": "India Women in South Africa · 2nd T20I (Potchefstroom)",
+   "match": "South Africa Women vs India Women",
+   "when_ist": "2026-12-29T21:30",
    "names": [
-    "Coventry City",
-    "Draw",
-    "Chelsea"
+    "South Africa Women",
+    "India Women"
    ],
    "odds": [
-    4.4,
-    4.0,
-    1.65
-   ]
-  },
-  {
-   "sport": "Football",
-   "league": "Premier League · MW17",
-   "match": "Manchester United vs Nottingham Forest",
-   "when_ist": "2026-12-27T22:00",
-   "names": [
-    "Manchester United",
-    "Draw",
-    "Nottingham Forest"
-   ],
-   "odds": [
-    2.0,
-    3.5,
-    3.3
-   ]
-  },
-  {
-   "sport": "Football",
-   "league": "Premier League · MW17",
-   "match": "Crystal Palace vs Arsenal",
-   "when_ist": "2026-12-28T00:30",
-   "names": [
-    "Crystal Palace",
-    "Draw",
-    "Arsenal"
-   ],
-   "odds": [
-    6.5,
-    4.4,
-    1.44
+    2.7,
+    1.46
    ]
   }
  ]
