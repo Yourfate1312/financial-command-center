@@ -442,6 +442,42 @@
       "trade_date": "2026-12-22/24",
       "reported": "2026-12-25",
       "source": "Trendlyne insider-trading/SAST page (exchange PIT/SAST disclosures), fetched 2026-12-25 evening"
+    },
+    {
+      "company": "Westlife Foodworld",
+      "buyer": "Horizon Impex Private Limited",
+      "qty": 187300,
+      "avg_price": 565.0,
+      "value_rs": 105817637,
+      "stake_after_pct": 31.51,
+      "mcap_cr": 8989,
+      "trade_date": "2026-12-23/24",
+      "reported": "2026-12-28",
+      "source": "Trendlyne insider-trading/SAST page (exchange PIT/SAST disclosures), fetched 2026-12-28 evening"
+    },
+    {
+      "company": "C.E. Info Systems",
+      "buyer": "Rakesh Kumar Verma",
+      "qty": 6350,
+      "avg_price": 792.8,
+      "value_rs": 5034350,
+      "stake_after_pct": 41.35,
+      "mcap_cr": 4411,
+      "trade_date": "2026-12-24",
+      "reported": "2026-12-28",
+      "source": "Trendlyne insider-trading/SAST page (exchange PIT/SAST disclosures), fetched 2026-12-28 evening"
+    },
+    {
+      "company": "Nityas Gems and Jewellery",
+      "buyer": "Rajnikant Lallubhai Chanchad",
+      "qty": 117000,
+      "avg_price": 59.0,
+      "value_rs": 6903000,
+      "stake_after_pct": 39.23,
+      "mcap_cr": null,
+      "trade_date": "2026-12-24",
+      "reported": "2026-12-25",
+      "source": "Trendlyne insider-trading/SAST page (exchange PIT/SAST disclosures), fetched 2026-12-28 evening"
     }
   ]
 }

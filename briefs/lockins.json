@@ -12,8 +12,14 @@
       "shares_unlocked": 48000000,
       "pct_equity": 3,
       "source": "Nuvama Alternative & Quantitative Research via Business Standard, 7 Dec 2026",
-      "post_unlock": null,
-      "verdict": null
+      "post_unlock": {
+        "bulk_block_sales": [],
+        "pct_of_unlocked_sold": null,
+        "price_chg_pct": -6.98,
+        "nifty_chg_pct": 0.44,
+        "sessions_since": 0
+      },
+      "verdict": "Too early"
     },
     {
       "company": "Hero Motors",
@@ -26,8 +32,14 @@
       "shares_unlocked": 18000000,
       "pct_equity": 4,
       "source": "Nuvama Alternative & Quantitative Research via Business Standard, 7 Dec 2026",
-      "post_unlock": null,
-      "verdict": null
+      "post_unlock": {
+        "bulk_block_sales": [],
+        "pct_of_unlocked_sold": null,
+        "price_chg_pct": -3.55,
+        "nifty_chg_pct": 0.44,
+        "sessions_since": 0
+      },
+      "verdict": "Too early"
     },
     {
       "company": "Acevector",
@@ -59,7 +71,7 @@
         "pct_of_unlocked_sold": null,
         "price_chg_pct": null,
         "nifty_chg_pct": null,
-        "sessions_since": 3
+        "sessions_since": 4
       },
       "verdict": "Too early"
     }

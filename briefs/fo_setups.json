@@ -141,10 +141,12 @@
       "max_gain_rs": 8994.0,
       "breakeven": 62799.8,
       "invalidation": "Bank Nifty spot above 63,400 on a 15-min close",
-      "status": "open",
+      "status": "time-stop",
       "result": {
-        "date": "2026-12-24",
-        "mtm_note": "Close: 63000PE 374.20 - 62500PE 165.95 = 208.25 vs 200.20 debit = +241.50/lot indicative. Invalidation 63,400 not hit. Time stop 14:30 Mon 28 Dec."
+        "date": "2026-12-28",
+        "outcome": "time-stop",
+        "note": "14:30 time stop; closed at 15:45 premiums (indicative): 63000PE 104.00 - 62500PE 35.05 = 68.95 vs 200.20 debit. (68.95-200.20) x 30.",
+        "pnl_rs": -3937.5
       }
     },
     {
@@ -176,10 +178,12 @@
       "max_gain_rs": 9194.25,
       "breakeven": 25341.45,
       "invalidation": "Nifty spot above 25,560 on a 15-min close",
-      "status": "open",
+      "status": "time-stop",
       "result": {
-        "date": "2026-12-24",
-        "mtm_note": "Close: 25400PE 182.00 - 25200PE 72.55 = 109.45 vs 58.55 debit = +3,308.50/lot indicative. Time stop 14:30 Mon 28 Dec."
+        "date": "2026-12-28",
+        "outcome": "time-stop",
+        "note": "14:30 time stop; closed at 15:45 premiums (indicative): 25400PE 91.10 - 25200PE 20.50 = 70.60 vs 58.55 debit. (70.60-58.55) x 65.",
+        "pnl_rs": 783.25
       }
     },
     {
