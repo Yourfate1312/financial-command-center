@@ -43,14 +43,13 @@ def main():
     ap.add_argument("--statement", required=True, type=float)
     ap.add_argument("--note")
     ap.add_argument("--source", default="statement")
-    ap.add_argument("--uid", default="f3cac867-ed84-4f53-b0fd-6cf30e1a654e")
     a = ap.parse_args()
-    accs = call("GET", "/accounts?select=id,name")
+    accs = call("GET", "/accounts?select=id,user_id,name")
     m = [x for x in accs if x["name"].lower() == a.account.lower()]
     if not m:
         sys.exit(f"No FCC account named '{a.account}'. Have: " + ", ".join(x["name"] for x in accs))
     r = call("POST", "/rpc/fcc_reconcile", {"p_account": m[0]["id"], "p_date": a.date,
-             "p_statement": a.statement, "p_note": a.note, "p_source": a.source, "p_uid": a.uid})
+             "p_statement": a.statement, "p_note": a.note, "p_source": a.source, "p_uid": m[0]["user_id"]})
     tick = "MATCH" if r["matches"] else f"DIFF {f(r['difference'])}"
     print(f"{r['account']} {r['date']}: statement {f(r['statement'])} vs FCC {f(r['fcc'])} -> {tick}")
     if not r["matches"]:

@@ -1,5 +1,14 @@
 # FCC CHANGELOG
 
+## 2026-12-28 — Security gaps closed (Migration 040)
+- The old EMI functions (`create_emi_plan`, `record_emi_payment`, `foreclose_emi_plan`) can no longer be called by visitors or logged-in users. Only the retired `legacy-full.html` used them, so its EMI buttons no longer work.
+- New sign-ups are switched off in Supabase; the existing login is unaffected.
+- supabase-js is fixed at 2.121.0 with an integrity hash, so a changed file will not load. Upgrades are now manual: change the version and the hash together.
+- `fcc_reconcile.py` looks up the owner from the account; no user ID in the repo files. Never put one in a script again.
+
+**Files modified:** migrations/040_lock_emi_functions.sql, index.html, legacy-full.html, scripts/fcc_reconcile.py, FCC_CHANGELOG.md
+**Database changes:** execute rights on three functions; Auth setting `disable_signup` = true
+
 ## 2026-12-27 — Cleaner screens and new look
 Display only: no migration, and no calculation, record or save path changes.
 - **Phone menu:** Home, Update, Portfolio, Brief, More (Sectors, Gambling, Ledger, Settings). Desktop tabs unchanged. `?page=portfolio` now works.
