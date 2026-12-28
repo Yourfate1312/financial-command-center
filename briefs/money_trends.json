@@ -1,4 +1,10 @@
 {
-  "note": "Topics covered in the briefs\u2019 \"Where Money Is Going\" section (morning and evening), used to avoid repeats within 14 days. Market information only.",
-  "topics": []
+  "note": "Topics covered in the briefs’ \"Where Money Is Going\" section (morning and evening), used to avoid repeats within 14 days. Market information only.",
+  "topics": [
+    {
+      "date": "2026-12-28",
+      "session": "am",
+      "topic": "Tokenised US Treasuries"
+    }
+  ]
 }

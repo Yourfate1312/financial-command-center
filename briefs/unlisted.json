@@ -1,4 +1,17 @@
 {
   "note": "Unlisted (pre-IPO) share price quotes from dealer platforms, logged by the briefs to track trends. Quotes are unofficial dealer prices, not exchange prices. Market information only.",
-  "quotes": []
+  "quotes": [
+    {
+      "date": "2026-12-28",
+      "company": "boAt (Imagine Marketing)",
+      "price": 760,
+      "source": "https://www.sharescart.com/unlisted-shares/company/boat/ (24 Dec 2026)"
+    },
+    {
+      "date": "2026-12-28",
+      "company": "PharmEasy (API Holdings)",
+      "price": 6.6,
+      "source": "https://www.sharescart.com/unlisted-shares/company/api-holdings-ltd/ (24 Dec 2026)"
+    }
+  ]
 }
