@@ -478,6 +478,78 @@
       "trade_date": "2026-12-24",
       "reported": "2026-12-25",
       "source": "Trendlyne insider-trading/SAST page (exchange PIT/SAST disclosures), fetched 2026-12-28 evening"
+    },
+    {
+      "company": "Embassy Developments",
+      "buyer": "Jitendra Virwani",
+      "qty": 455000,
+      "avg_price": 49.2,
+      "value_rs": 22402523,
+      "stake_after_pct": 0.24,
+      "mcap_cr": 6713,
+      "trade_date": "2026-12-23",
+      "reported": "2026-12-29",
+      "source": "Trendlyne insider-trading/SAST page (exchange PIT/SAST disclosures), fetched 2026-12-29 evening"
+    },
+    {
+      "company": "C.E. Info Systems",
+      "buyer": "Rohan Verma",
+      "qty": 35000,
+      "avg_price": 810.3,
+      "value_rs": 28361873,
+      "stake_after_pct": 0.58,
+      "mcap_cr": 4375,
+      "trade_date": "2026-12-28",
+      "reported": "2026-12-29",
+      "source": "Trendlyne insider-trading/SAST page (exchange PIT/SAST disclosures), fetched 2026-12-29 evening"
+    },
+    {
+      "company": "Lincoln Pharma",
+      "buyer": "Munjal Mahendrabhai Patel",
+      "qty": 20000,
+      "avg_price": 648.0,
+      "value_rs": 12960000,
+      "stake_after_pct": 14.56,
+      "mcap_cr": null,
+      "trade_date": "2026-12-28",
+      "reported": "2026-12-29",
+      "source": "Trendlyne insider-trading/SAST page (exchange PIT/SAST disclosures), fetched 2026-12-29 evening"
+    },
+    {
+      "company": "Lincoln Pharma",
+      "buyer": "Munjal Mahendrabhai Patel",
+      "qty": 11451,
+      "avg_price": 647.8,
+      "value_rs": 7417958,
+      "stake_after_pct": 14.62,
+      "mcap_cr": null,
+      "trade_date": "2026-12-29",
+      "reported": "2026-12-29",
+      "source": "Trendlyne insider-trading/SAST page (exchange PIT/SAST disclosures), fetched 2026-12-29 evening"
+    },
+    {
+      "company": "Navneet Education",
+      "buyer": "Gala family (3 promoters)",
+      "qty": 140000,
+      "avg_price": 126.9,
+      "value_rs": 17767100,
+      "stake_after_pct": null,
+      "mcap_cr": null,
+      "trade_date": "2026-12-28",
+      "reported": "2026-12-29",
+      "source": "Trendlyne insider-trading/SAST page (exchange PIT/SAST disclosures), fetched 2026-12-29 evening; grouped"
+    },
+    {
+      "company": "Tieramet",
+      "buyer": "Devendra Surana",
+      "qty": 30000,
+      "avg_price": 179.7,
+      "value_rs": 5390100,
+      "stake_after_pct": 10.63,
+      "mcap_cr": null,
+      "trade_date": "2026-12-28",
+      "reported": "2026-12-29",
+      "source": "Trendlyne insider-trading/SAST page (exchange PIT/SAST disclosures), fetched 2026-12-29 evening"
     }
   ]
 }
