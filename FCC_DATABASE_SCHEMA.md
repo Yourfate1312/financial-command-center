@@ -606,6 +606,7 @@ One-time opening reset. While `profiles.books_start` is NULL nothing changes (no
 - **`fcc_stake_session_pnl(p_id, p_noted_pnl, p_accept_difference)`** — add or correct the noted P&L later.
 
 ## PORTFOLIO MARKS (Migration 034)
+- **TABLE `private_briefs`** (Migration 041: id, user_id, brief_date, session `am`|`pm`|`adhoc`, kind `holdings_news`|`positions`|`holdings_review`|`impact`, title, markdown, created_at, updated_at). Unique (user_id, brief_date, session, kind). RLS: owner select only; written only by `scripts/private_brief_push.py` with the service key. CHECK `private_briefs_no_secrets` uses `fcc_private_text_ok()`.
 - **TABLE `portfolio_marks`** (user_id, mark_date, session `am`|`pm`|`adhoc`, as_of, usd_inr, cost, market_value, unrealised, day_change, priced, unpriced text[], holdings jsonb [{sym, cat, ticker, qty, cost, ccy, price, prev, price_inr, value, pnl, day}], created_at). PK (user_id, mark_date, session) — a re-run replaces that session's mark. RLS: owner select/delete; written only by `scripts/portfolio_mtm.py` with the service key. No Net Worth effect.
 
 ## NET WORTH AT MTM (Migration 035)

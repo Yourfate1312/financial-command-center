@@ -319,7 +319,7 @@
         <h2 style="margin:0;" id="br-title">Daily market brief</h2>
         <select id="br-date" style="width:auto; min-width:170px;"></select>
       </div>
-      <div class="chips" id="br-kind"><button class="chip on" data-k="market">Market</button><button class="chip" data-k="sports">Sports</button></div>
+      <div class="chips" id="br-kind"><button class="chip on" data-k="market">Market</button><button class="chip" data-k="sports">Sports</button><button class="chip" data-k="private">Private</button></div>
       <div id="br-pdfbar" hidden>
         <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
           <div class="chips" id="br-view" style="margin:0;"><button class="chip on" data-v="text">Text</button><button class="chip" data-v="pdf">PDF</button></div>
@@ -942,19 +942,47 @@
       foot: 'Written at about 7:40 and 19:40 IST by scheduled Claude tasks from live web sources. Analysis, not financial advice — check the linked source before acting on any figure. Follow-up questions: ask in the FCC chat in the Claude app.' },
     sports: { dir: 'sports', title: 'Sports briefing', none: 'No sports report yet. It is written daily at about 8:10 IST, or type R in the FCC chat.',
       foot: 'Today + next 2 days + the following night, all times IST. Written daily at about 8:10 IST, and whenever you type R in the FCC chat. Fixtures and odds change — check before relying on them.' },
+    private: { title: 'Private pages', none: 'No private pages yet. They arrive with the next scheduled brief.',
+      foot: 'Only your login can open these. Stored in your FCC database, not in the public GitHub repo. Analysis, not financial advice.' },
   };
-  const BR = { index: null, kind: localStorage.getItem('fcc.brief.kind') === 'sports' ? 'sports' : 'market' };
+  const PB_KINDS = { holdings_news: 'Holdings news', positions: 'Positions', holdings_review: 'Holdings review', impact: 'Portfolio impact' };
+  const PB_SESS = { am: 'Morning', pm: 'Evening', adhoc: 'Ad hoc' };
+  const BR = { index: null, kind: BR_KINDS[localStorage.getItem('fcc.brief.kind')] ? localStorage.getItem('fcc.brief.kind') : 'market' };
   async function loadBriefIndex() {
-    const K = BR_KINDS[BR.kind];
+    const K = BR_KINDS[BR.kind], load = BR.load = (BR.load || 0) + 1; // a slower list for an earlier tab is ignored
     $('br-title').textContent = K.title; $('br-foot').textContent = K.foot;
     document.querySelectorAll('#br-kind .chip').forEach((c) => { c.classList.toggle('on', c.dataset.k === BR.kind); c.onclick = () => { BR.kind = c.dataset.k; localStorage.setItem('fcc.brief.kind', BR.kind); loadBriefIndex(); }; });
-    try { const r = await fetch(`${K.dir}/index.json?t=` + Date.now(), { cache: 'no-store' }); BR.index = r.ok ? await r.json() : { dates: [] }; }
-    catch { BR.index = { dates: [] }; }
+    if (BR.kind === 'private') return loadPrivate(load);
+    let ix = { dates: [] };
+    try { const r = await fetch(`${K.dir}/index.json?t=` + Date.now(), { cache: 'no-store' }); if (r.ok) ix = await r.json(); } catch { /* offline */ }
+    if (load !== BR.load) return;
+    BR.index = ix;
     const dates = (BR.index.dates || []).slice().sort().reverse();
     const sel = $('br-date');
     sel.innerHTML = dates.map((d) => `<option value="${esc(d)}">${brLabel(d)}${d.slice(0, 10) === istToday() ? ' (today)' : ''}</option>`).join('') || `<option value="">No ${BR.kind === 'sports' ? 'reports' : 'briefs'} yet</option>`;
     sel.onchange = () => showBrief(sel.value);
     await showBrief(dates[0]);
+  }
+  // Private pages: table private_briefs (RLS: owner only, read-only here; written by scripts/private_brief_push.py). Nothing is cached on the device.
+  async function loadPrivate(load) {
+    const sel = $('br-date'), body = $('br-body');
+    BR.seq = (BR.seq || 0) + 1; briefView(null);
+    sel.innerHTML = ''; body.innerHTML = '<div class="dim">Loading…</div>';
+    const { data, error } = await sb.from('private_briefs').select('id, brief_date, session, kind, title').order('brief_date', { ascending: false }).order('updated_at', { ascending: false }).limit(300);
+    if (load !== BR.load) return;
+    if (error) { body.innerHTML = `<div class="dim">Could not load the private pages (${esc(error.message)}).</div>`; return; }
+    const rows = data || [];
+    sel.innerHTML = rows.map((x) => `<option value="${esc(x.id)}">${fmtD(x.brief_date).slice(0, 6)} · ${PB_SESS[x.session] || esc(x.session)} · ${PB_KINDS[x.kind] || esc(x.kind)}</option>`).join('') || '<option value="">No private pages yet</option>';
+    const show = async (id) => {
+      const seq = BR.seq = (BR.seq || 0) + 1;
+      if (!id) { body.innerHTML = `<div class="dim">${BR_KINDS.private.none}</div>`; return; }
+      body.innerHTML = '<div class="dim">Loading…</div>';
+      const { data: d, error: e } = await sb.from('private_briefs').select('title, markdown').eq('id', id).maybeSingle();
+      if (seq !== BR.seq) return;
+      body.innerHTML = e || !d ? `<div class="dim">Could not load this page${e ? ` (${esc(e.message)})` : ''}.</div>` : (/^#\s/.test(d.markdown.trim()) ? '' : `<h1>${esc(d.title)}</h1>`) + mdToHtml(d.markdown);
+    };
+    sel.onchange = () => show(sel.value);
+    await show(rows[0]?.id);
   }
   // Market entries: 'YYYY-MM-DD' = morning (~7:40 IST), 'YYYY-MM-DD-pm' = evening (~19:40 IST). Sports: 'YYYY-MM-DD'.
   const brLabel = (d) => fmtD(d.slice(0, 10)) + (BR.kind === 'sports' ? '' : d.endsWith('-pm') ? ' · Evening' : ' · Morning');
@@ -1595,7 +1623,7 @@
 
   // ---------- BACKUP ----------
   const BACKUP_TABLES = ['profiles', 'accounts', 'loans', 'loan_entries', 'cc_statements', 'balance_updates', 'pool_openings', 'opening_resets', 'opening_reset_lines',
-    'balance_ledger', 'game_sessions', 'net_worth_snapshots', 'transactions', 'bets', 'trades', 'crypto_trades', 'investments', 'investment_lots', 'investment_sales',
+    'balance_ledger', 'game_sessions', 'net_worth_snapshots', 'transactions', 'bets', 'private_briefs', 'trades', 'crypto_trades', 'investments', 'investment_lots', 'investment_sales',
     'emi_plans', 'emi_schedule', 'rewards', 'goals', 'documents', 'account_reconciliations'];
   async function downloadBackup() {
     const out = { app: 'FCC', schema_version: 'migration_031', exported_at: new Date().toISOString(), user_id: S.uid, tables: {}, errors: {} };

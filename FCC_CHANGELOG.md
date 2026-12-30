@@ -1,5 +1,14 @@
 # FCC CHANGELOG
 
+## 2026-12-30 — Private pages in the Brief tab (Migration 041)
+- Brief has a third switch, **Private**: holdings news, positions, holdings reviews and portfolio impact. Pages live in Supabase (`private_briefs`), never in this repo, and nothing is kept on the device.
+- Only the owner's login can read them; the app cannot write, change or delete them. `scripts/private_brief_push.py` saves a page (same date + session + kind replaces it) and refuses files inside the repo folder.
+- The table refuses text that looks like a PAN, an account / card number (9+ digits in a row), or an OTP / CVV / password. Links are not checked.
+- Included in the nightly backup and in Settings → Backup.
+
+**Files modified:** migrations/041_private_briefs.sql, scripts/private_brief_push.py, scripts/fcc_backup.py, index.html, FCC_DATABASE_SCHEMA.md, FCC_MASTER_SPEC.md, FCC_CHANGELOG.md
+**Database changes:** table `private_briefs`; function `fcc_private_text_ok`
+
 ## 2026-12-28 — Security gaps closed (Migration 040)
 - The old EMI functions (`create_emi_plan`, `record_emi_payment`, `foreclose_emi_plan`) can no longer be called by visitors or logged-in users. Only the retired `legacy-full.html` used them, so its EMI buttons no longer work.
 - New sign-ups are switched off in Supabase; the existing login is unaffected.
