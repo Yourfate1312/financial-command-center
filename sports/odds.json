@@ -1,52 +1,5 @@
 {
- "generated_ist": "2026-12-29 08:10",
- "window": "Sports brief: Tue 29 Dec 08:10 – Wed 30 Dec 09:30 (IST)",
- "matches": [
-  {
-   "sport": "Cricket",
-   "league": "India Women in South Africa · 2nd T20I (Potchefstroom)",
-   "match": "South Africa Women vs India Women",
-   "when_ist": "2026-12-29T21:30",
-   "names": [
-    "South Africa Women",
-    "India Women"
-   ],
-   "odds": [
-    2.7,
-    1.46
-   ]
-  },
-  {
-   "sport": "Football",
-   "league": "Premier League · MW18 · kick-off listed as 7:30 or 7:45 PM UK",
-   "match": "Hull City vs Leeds United",
-   "when_ist": "2026-12-30T01:00",
-   "names": [
-    "Hull City",
-    "Draw",
-    "Leeds United"
-   ],
-   "odds": [
-    4.5,
-    3.5,
-    1.8
-   ]
-  },
-  {
-   "sport": "Football",
-   "league": "Premier League · MW18",
-   "match": "Everton vs Manchester City",
-   "when_ist": "2026-12-30T01:45",
-   "names": [
-    "Everton",
-    "Draw",
-    "Manchester City"
-   ],
-   "odds": [
-    5.0,
-    4.33,
-    1.62
-   ]
-  }
- ]
+ "generated_ist": "2026-12-30 08:10",
+ "window": "Sports brief: Wed 30 Dec 08:10 – Thu 31 Dec 09:30 (IST)",
+ "matches": []
 }
