@@ -4,4 +4,4 @@ The briefs, their PDFs and working files are in Supabase (owner-only), not in th
 
 1. `python3 -I scripts/brief_store.py pull market` fills it: last 45 days as `YYYY-MM-DD.md` (morning) / `YYYY-MM-DD-pm.md` (evening), `index.json`, and the logs `fii_dii`, `fo_setups`, `promoter_buys`, `lockins`, `money_trends`, `unlisted` (`.json`).
 2. Write the brief and its PDF (`pdf/<id>.pdf`), update the logs.
-3. `python3 -I scripts/brief_store.py push market <id>` saves them. Never `git add -f` files from here. It prints the owner's Private / Public setting; only when Public does it write `public/market/` for committing.
+3. `python3 -I scripts/brief_store.py push market <id>` saves them. Never `git add -f` files from here. Market briefs hold personal data and can never be made public: no setting, and the script never writes them to `public/`.

@@ -1,5 +1,11 @@
 # FCC CHANGELOG
 
+## 2026-12-30 — Market briefs locked to private (Migration 043)
+- Market briefs now include the owner's portfolio, so the Public option is gone for them: database constraint `market_briefs_always_private`, `scripts/brief_store.py` never writes them to `public/`, and Settings shows "Always private". Sports keeps its Private / Public choice.
+
+**Files modified:** migrations/043_market_briefs_locked.sql, scripts/brief_store.py, index.html, briefs/README.md, FCC_DATABASE_SCHEMA.md, FCC_MASTER_SPEC.md, FCC_CHANGELOG.md
+**Database changes:** check constraint on `profiles.market_brief_public`
+
 ## 2026-12-30 — Market and sports briefs are private (Migration 042)
 - Briefs, their working files and PDFs moved from this public repo to Supabase: tables `briefs` and `brief_files`, private storage bucket `briefs`. Only the owner's login can read them; the app cannot write them. Every copy was compared with the original before the public files were removed. Earlier versions remain in this repo's history.
 - **Settings → Who can see my briefs:** Private / Public for market and for sports (default Private). A change applies from the next brief. Balances, portfolio and holdings pages have no Public option.

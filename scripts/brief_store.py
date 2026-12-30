@@ -4,8 +4,9 @@
 briefs/ and sports/ are only local working folders now (git ignores them, except README.md and market.json).
   python3 -I scripts/brief_store.py pull market|sports            fill the folder: last 45 days of briefs + working .json files
   python3 -I scripts/brief_store.py push market|sports BRIEF_ID   save that brief (+ briefs/pdf/ID.pdf if present) + changed .json files
-Owner's choice in FCC -> Settings -> Who can see my briefs (default Private). When Public, push also writes public/<kind>/
-for you to commit; when Private, it removes public/<kind>/ if it is there. It prints which one applies.
+Market briefs are always private (they hold the owner's portfolio) and are never written to public/.
+Sports: owner's choice in FCC -> Settings -> Who can see my briefs (default Private). When Public, push also writes public/sports/
+for you to commit; when Private, it removes public/sports/ if it is there. It prints which one applies.
 No key here: the session proxy injects it. Brief text is never printed.
 """
 import argparse, datetime as dt, json, os, re, shutil, ssl, sys, urllib.request, urllib.error
@@ -15,6 +16,7 @@ CA = "/root/.ccr/ca-bundle.crt"
 CTX = ssl.create_default_context(cafile=CA if os.path.exists(CA) else None)
 ROOT = os.path.realpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 DIRS = {"market": "briefs", "sports": "sports"}
+CAN_BE_PUBLIC = {"sports"}   # never add "market"
 NOT_STORED = {"index", "market"}   # index is rebuilt from the table; market.json is the public price snapshot
 
 
@@ -88,7 +90,7 @@ def push(kind, d, bid):
     if len(owners) != 1:
         sys.exit(f"FAILED: expected one owner, found {len(owners)}.")
     uid, now = owners.pop(), dt.datetime.now(dt.timezone.utc).isoformat()
-    public = next((p[f"{kind}_brief_public"] for p in prof if p["id"] == uid), False) is True
+    public = kind in CAN_BE_PUBLIC and next((p[f"{kind}_brief_public"] for p in prof if p["id"] == uid), False) is True
     up = {"Prefer": "resolution=merge-duplicates,return=minimal"}
     pdf, row = os.path.join(d, "pdf", bid + ".pdf"), {"user_id": uid, "kind": kind, "brief_id": bid, "markdown": md, "updated_at": now}
     call("POST", "/rest/v1/briefs?on_conflict=user_id,kind,brief_id", row, extra=up)

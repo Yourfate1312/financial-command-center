@@ -435,7 +435,7 @@
 
   async function loadAll() {
     const [p, a, l, g, s, c] = await Promise.all([
-      sb.from('profiles').select('books_start, gambling_monthly_limit, market_brief_public, sports_brief_public').eq('id', S.uid).maybeSingle(),
+      sb.from('profiles').select('books_start, gambling_monthly_limit, sports_brief_public').eq('id', S.uid).maybeSingle(),
       sb.from('accounts').select('*').order('sort_order').order('name'),
       sb.from('loans').select('*').order('counterparty'),
       sb.from('balance_ledger').select('*').order('id', { ascending: false }).limit(5000),
@@ -444,7 +444,7 @@
     ]);
     const firstErr = [p, a, l, g, s, c].find((r) => r.error);
     if (firstErr) throw new Error(firstErr.error.message);
-    S.vis = { market: p.data?.market_brief_public === true, sports: p.data?.sports_brief_public === true };
+    S.vis = { sports: p.data?.sports_brief_public === true };
     S.bs = p.data?.books_start || null; S.gLimit = p.data?.gambling_monthly_limit ? Number(p.data.gambling_monthly_limit) : null;
     S.accounts = a.data || []; S.loans = l.data || []; S.ledger = g.data || []; S.sessions = s.data || []; S.stmts = c.data || [];
     // Bets: P/L-only log (no effect on balances or Net Worth). Loaded separately so a problem here never blocks FCC.
@@ -1620,13 +1620,13 @@
     };
   }
 
-  // ---------- WHO CAN SEE MY BRIEFS (default Private; scripts/brief_store.py reads this before each brief is saved) ----------
+  // ---------- WHO CAN SEE MY BRIEFS (market: always private; sports: default Private; scripts/brief_store.py reads this before each brief is saved) ----------
   function renderVisibility() {
     const root = $('vis-root'); if (!root) return;
     const row = (k, name) => `<div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px;"><span>${name}</span>
       <div class="chips" style="margin:0;" data-kind="${k}"><button class="chip ${S.vis[k] ? '' : 'on'}" data-p="0">Private</button><button class="chip ${S.vis[k] ? 'on' : ''}" data-p="1">Public</button></div></div>`;
-    root.innerHTML = row('market', 'Market briefs') + row('sports', 'Sports briefs') +
-      `<div class="dim" style="font-size:12px;">Private: only your login. Public: anyone can read new briefs in the public GitHub repo. A change applies from the next brief. Balances, portfolio and holdings pages are always private.</div><div class="ok" id="vis-ok"></div><div class="err" id="vis-err"></div>`;
+    root.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px;"><span>Market briefs</span><span class="dim">Always private</span></div>` + row('sports', 'Sports briefs') +
+      `<div class="dim" style="font-size:12px;">Private: only your login. Public: anyone can read new sports briefs in the public GitHub repo. A change applies from the next brief. Market briefs hold your portfolio, so they are always private, like your balances and holdings.</div><div class="ok" id="vis-ok"></div><div class="err" id="vis-err"></div>`;
     root.querySelectorAll('.chip').forEach((c) => c.onclick = async () => {
       const k = c.parentElement.dataset.kind, pub = c.dataset.p === '1';
       if (pub === S.vis[k]) return;
