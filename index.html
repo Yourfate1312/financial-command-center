@@ -319,7 +319,8 @@
         <h2 style="margin:0;" id="br-title">Daily market brief</h2>
         <select id="br-date" style="width:auto; min-width:170px;"></select>
       </div>
-      <div class="chips" id="br-kind"><button class="chip on" data-k="market">Market</button><button class="chip" data-k="sports">Sports</button><button class="chip" data-k="private">Private</button></div>
+      <div class="chips" id="br-kind"><button class="chip on" data-k="market">Market</button><button class="chip" data-k="sports">Sports</button></div>
+      <div id="br-own"></div>
       <div id="br-pdfbar" hidden>
         <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
           <div class="chips" id="br-view" style="margin:0;"><button class="chip on" data-v="text">Text</button><button class="chip" data-v="pdf">PDF</button></div>
@@ -939,53 +940,43 @@
   // Two kinds share this screen: market briefs (briefs/, morning + evening) and sports reports (sports/, one per day).
   const BR_KINDS = {
     market: { dir: 'briefs', title: 'Daily market brief', none: 'No brief yet. The first one arrives with the next scheduled run (7:40 or 19:40 IST).',
-      foot: 'Written at about 7:40 and 19:40 IST by scheduled Claude tasks from live web sources. Analysis, not financial advice — check the linked source before acting on any figure. Follow-up questions: ask in the FCC chat in the Claude app.' },
+      foot: 'Written at about 7:40 and 19:40 IST by scheduled Claude tasks from live web sources. Analysis, not financial advice — check the linked source before acting on any figure. Your holdings pages at the top open only with your login.' },
     sports: { dir: 'sports', title: 'Sports briefing', none: 'No sports report yet. It is written daily at about 8:10 IST, or type R in the FCC chat.',
       foot: 'Today + next 2 days + the following night, all times IST. Written daily at about 8:10 IST, and whenever you type R in the FCC chat. Fixtures and odds change — check before relying on them.' },
-    private: { title: 'Private pages', none: 'No private pages yet. They arrive with the next scheduled brief.',
-      foot: 'Only your login can open these. Stored in your FCC database, not in the public GitHub repo. Analysis, not financial advice.' },
   };
   const PB_KINDS = { holdings_news: 'Holdings news', positions: 'Positions', holdings_review: 'Holdings review', impact: 'Portfolio impact' };
-  const PB_SESS = { am: 'Morning', pm: 'Evening', adhoc: 'Ad hoc' };
   const BR = { index: null, kind: BR_KINDS[localStorage.getItem('fcc.brief.kind')] ? localStorage.getItem('fcc.brief.kind') : 'market' };
   async function loadBriefIndex() {
     const K = BR_KINDS[BR.kind], load = BR.load = (BR.load || 0) + 1; // a slower list for an earlier tab is ignored
     $('br-title').textContent = K.title; $('br-foot').textContent = K.foot;
     document.querySelectorAll('#br-kind .chip').forEach((c) => { c.classList.toggle('on', c.dataset.k === BR.kind); c.onclick = () => { BR.kind = c.dataset.k; localStorage.setItem('fcc.brief.kind', BR.kind); loadBriefIndex(); }; });
-    if (BR.kind === 'private') return loadPrivate(load);
-    let ix = { dates: [] };
+    let ix = { dates: [] }, own = [];
+    $('br-own').innerHTML = '';
+    const ownReq = BR.kind === 'market' ? sb.from('private_briefs').select('id, brief_date, session, kind').order('brief_date', { ascending: false }).order('kind', { ascending: true }).limit(300) : null;
     try { const r = await fetch(`${K.dir}/index.json?t=` + Date.now(), { cache: 'no-store' }); if (r.ok) ix = await r.json(); } catch { /* offline */ }
+    let ownErr = null; if (ownReq) { const q = await ownReq; own = q.data || []; ownErr = q.error; }
     if (load !== BR.load) return;
-    BR.index = ix;
-    const dates = (BR.index.dates || []).slice().sort().reverse();
+    BR.index = ix; BR.own = own; BR.ownErr = ownErr;
+    const dates = [...new Set([...(BR.index.dates || []), ...own.map(ownKey)])].sort().reverse();
     const sel = $('br-date');
-    sel.innerHTML = dates.map((d) => `<option value="${esc(d)}">${brLabel(d)}${d.slice(0, 10) === istToday() ? ' (today)' : ''}</option>`).join('') || `<option value="">No ${BR.kind === 'sports' ? 'reports' : 'briefs'} yet</option>`;
+    sel.innerHTML = dates.map((d) => `<option value="${esc(d)}">${brLabel(d)}${d.slice(0, 10) === istToday() && !d.includes('-x-') ? ' (today)' : ''}</option>`).join('') || `<option value="">No ${BR.kind === 'sports' ? 'reports' : 'briefs'} yet</option>`;
     sel.onchange = () => showBrief(sel.value);
-    await showBrief(dates[0]);
+    const first = dates.find((d) => !d.includes('-x-')) || dates[0]; if (first) sel.value = first;
+    await showBrief(first);
   }
-  // Private pages: table private_briefs (RLS: owner only, read-only here; written by scripts/private_brief_push.py). Nothing is cached on the device.
-  async function loadPrivate(load) {
-    const sel = $('br-date'), body = $('br-body');
-    BR.seq = (BR.seq || 0) + 1; briefView(null);
-    sel.innerHTML = ''; body.innerHTML = '<div class="dim">Loading…</div>';
-    const { data, error } = await sb.from('private_briefs').select('id, brief_date, session, kind, title').order('brief_date', { ascending: false }).order('updated_at', { ascending: false }).limit(300);
-    if (load !== BR.load) return;
-    if (error) { body.innerHTML = `<div class="dim">Could not load the private pages (${esc(error.message)}).</div>`; return; }
-    const rows = data || [];
-    sel.innerHTML = rows.map((x) => `<option value="${esc(x.id)}">${fmtD(x.brief_date).slice(0, 6)} · ${PB_SESS[x.session] || esc(x.session)} · ${PB_KINDS[x.kind] || esc(x.kind)}</option>`).join('') || '<option value="">No private pages yet</option>';
-    const show = async (id) => {
-      const seq = BR.seq = (BR.seq || 0) + 1;
-      if (!id) { body.innerHTML = `<div class="dim">${BR_KINDS.private.none}</div>`; return; }
-      body.innerHTML = '<div class="dim">Loading…</div>';
-      const { data: d, error: e } = await sb.from('private_briefs').select('title, markdown').eq('id', id).maybeSingle();
+  // Your own pages (holdings news, positions, reviews): table private_briefs, RLS owner-only, never in the repo or on the device.
+  // Shown above the market brief of the same date and session; ad hoc pages get their own entry in the date list ('YYYY-MM-DD-x-<kind>').
+  const ownKey = (x) => x.brief_date + (x.session === 'pm' ? '-pm' : x.session === 'adhoc' ? '-x-' + x.kind : '');
+  async function showOwn(d, seq) {
+    const box = $('br-own'), ids = (BR.own || []).filter((x) => ownKey(x) === d).map((x) => x.id); box.innerHTML = '';
+    for (const id of ids) {
+      const { data: x, error } = await sb.from('private_briefs').select('kind, title, markdown').eq('id', id).maybeSingle();
       if (seq !== BR.seq) return;
-      body.innerHTML = e || !d ? `<div class="dim">Could not load this page${e ? ` (${esc(e.message)})` : ''}.</div>` : (/^#\s/.test(d.markdown.trim()) ? '' : `<h1>${esc(d.title)}</h1>`) + mdToHtml(d.markdown);
-    };
-    sel.onchange = () => show(sel.value);
-    await show(rows[0]?.id);
+      box.insertAdjacentHTML('beforeend', `<div class="panel brief">${error || !x ? `<div class="dim">Could not load your page${error ? ` (${esc(error.message)})` : ''}.</div>` : (/^#\s/.test(x.markdown.trim()) ? '' : `<h1>${esc(x.title)}</h1>`) + mdToHtml(x.markdown)}</div>`);
+    }
   }
   // Market entries: 'YYYY-MM-DD' = morning (~7:40 IST), 'YYYY-MM-DD-pm' = evening (~19:40 IST). Sports: 'YYYY-MM-DD'.
-  const brLabel = (d) => fmtD(d.slice(0, 10)) + (BR.kind === 'sports' ? '' : d.endsWith('-pm') ? ' · Evening' : ' · Morning');
+  const brLabel = (d) => fmtD(d.slice(0, 10)) + (BR.kind === 'sports' ? '' : d.includes('-x-') ? ' · ' + (PB_KINDS[d.split('-x-')[1]] || 'Your page') : d.endsWith('-pm') ? ' · Evening' : ' · Morning');
   // PDF of the selected market brief (briefs/pdf/<id>.pdf, public market info only). Older briefs and sports have none: the bar stays hidden.
   function briefView(url) {
     const can = navigator.pdfViewerEnabled !== false; // e.g. Android Chrome can't show a PDF in a page: button only
@@ -1007,7 +998,10 @@
     const body = $('br-body');
     const K = BR_KINDS[BR.kind];
     const seq = BR.seq = (BR.seq || 0) + 1; // a slower reply for an earlier pick is ignored
-    briefView(null);
+    briefView(null); $('br-own').innerHTML = ''; body.hidden = false;
+    if (BR.kind === 'market' && BR.ownErr) $('br-own').innerHTML = `<div class="banner">Could not load your holdings pages (${esc(BR.ownErr.message)}).</div>`;
+    else if (BR.kind === 'market' && d) showOwn(d, seq);
+    if (d && BR.kind === 'market' && !(BR.index.dates || []).includes(d)) { body.hidden = true; return; } // only your own pages for this entry
     if (!d || !/^\d{4}-\d{2}-\d{2}(-pm)?$/.test(d)) { body.innerHTML = `<div class="dim">${K.none}</div>`; return; }
     body.innerHTML = '<div class="dim">Loading…</div>';
     if (BR.kind === 'market') briefPdf(d, seq);

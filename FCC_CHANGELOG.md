@@ -1,5 +1,10 @@
 # FCC CHANGELOG
 
+## 2026-12-30 — No separate Private tab
+- Owner: no separate private section. Holdings news and positions now open above the market brief of the same date and session; ad hoc pages (e.g. a holdings review) have their own entry in the Brief date list. Storage and access are unchanged (`private_briefs`, owner only).
+
+**Files modified:** index.html, FCC_MASTER_SPEC.md, FCC_CHANGELOG.md
+
 ## 2026-12-30 — Private pages in the Brief tab (Migration 041)
 - Brief has a third switch, **Private**: holdings news, positions, holdings reviews and portfolio impact. Pages live in Supabase (`private_briefs`), never in this repo, and nothing is kept on the device.
 - Only the owner's login can read them; the app cannot write, change or delete them. `scripts/private_brief_push.py` saves a page (same date + session + kind replaces it) and refuses files inside the repo folder.
