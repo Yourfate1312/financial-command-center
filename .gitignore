@@ -1,1 +1,7 @@
 __pycache__/
+# Briefs are private (Supabase). These are local working folders: scripts/brief_store.py pull / push
+briefs/*
+!briefs/README.md
+!briefs/market.json
+sports/*
+!sports/README.md

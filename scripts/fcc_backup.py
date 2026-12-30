@@ -17,7 +17,7 @@ IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
 TABLES = ["profiles", "accounts", "loans", "loan_entries", "balance_ledger", "cc_statements", "account_reconciliations",
           "game_sessions", "stake_sessions", "bets", "investments", "investment_lots", "investment_sales",
           "portfolio_marks", "pool_positions", "opening_resets", "opening_reset_lines", "net_worth_snapshots",
-          "private_briefs"]
+          "private_briefs", "briefs", "brief_files"]
 
 
 def get(path):

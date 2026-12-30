@@ -92,6 +92,14 @@ def main():
         res.append(("FAIL" if used >= 1 else "WARN" if used >= 0.75 else "OK", f"Gambling this month {f(tot)} vs loss limit {f(lim)} ({used * 100:.0f}% used)"))
     else:
         res.append(("OK", f"Gambling this month {f(tot)} (no limit set)"))
+    # briefs in FCC (tables only; nothing is in the repo). Evening is expected from 20:30 IST.
+    now = dt.datetime.now(IST)
+    have = {(b["kind"], b["brief_id"]) for b in get(f"/briefs?select=kind,brief_id&brief_id=gte.{today}")}
+    due = ([("sports", f"{today}")] if (now.hour, now.minute) >= (9, 10) else [])
+    if today.weekday() < 5:
+        due += ([("market", f"{today}")] if (now.hour, now.minute) >= (8, 40) else []) + ([("market", f"{today}-pm")] if (now.hour, now.minute) >= (20, 30) else [])
+    miss = [f"{k} {'evening' if b.endswith('-pm') else 'morning' if k == 'market' else 'today'}" for k, b in due if (k, b) not in have]
+    res.append(("WARN" if miss else "OK", "Briefs today: " + ("missing " + ", ".join(miss) if miss else "all in")))
     # portfolio marks + Groww MTM
     if today.weekday() < 5:
         mk = get(f"/portfolio_marks?select=session,holdings&mark_date=eq.{today}")

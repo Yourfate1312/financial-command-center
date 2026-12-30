@@ -1,5 +1,15 @@
 # FCC CHANGELOG
 
+## 2026-12-30 — Market and sports briefs are private (Migration 042)
+- Briefs, their working files and PDFs moved from this public repo to Supabase: tables `briefs` and `brief_files`, private storage bucket `briefs`. Only the owner's login can read them; the app cannot write them. Every copy was compared with the original before the public files were removed. Earlier versions remain in this repo's history.
+- **Settings → Who can see my briefs:** Private / Public for market and for sports (default Private). A change applies from the next brief. Balances, portfolio and holdings pages have no Public option.
+- `scripts/brief_store.py` pull / push replaces committing briefs. `briefs/` and `sports/` are now git-ignored working folders; `briefs/market.json` (public price snapshot) stays.
+- Missing-brief check moved from the GitHub freshness workflow (which cannot see private data) to `scripts/fcc_integrity.py` in the 20:40 IST task.
+- Nightly backup and Settings → Backup include both tables (not the PDFs).
+
+**Files modified:** migrations/042_briefs_private.sql, scripts/brief_store.py, scripts/fcc_backup.py, scripts/fcc_integrity.py, scripts/freshness_check.py, index.html, .gitignore, briefs/, sports/, FCC_DATABASE_SCHEMA.md, FCC_MASTER_SPEC.md, FCC_CHANGELOG.md
+**Database changes:** tables `briefs`, `brief_files`; bucket `briefs`; `profiles.market_brief_public`, `profiles.sports_brief_public`
+
 ## 2026-12-30 — No separate Private tab
 - Owner: no separate private section. Holdings news and positions now open above the market brief of the same date and session; ad hoc pages (e.g. a holdings review) have their own entry in the Brief date list. Storage and access are unchanged (`private_briefs`, owner only).
 

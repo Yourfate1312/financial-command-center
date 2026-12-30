@@ -1,5 +1,4 @@
-# Sports briefings
+# Sports briefs (private since 30 Dec 2026)
 
-One Markdown file per IST date (`YYYY-MM-DD.md`), listed in `index.json` (`{"dates": [...]}`), shown in FCC → Brief → Sports.
-Written daily at ~8:10 IST by a scheduled Claude task in the FCC chat, and regenerated whenever the owner types "R" there (same-day file is overwritten).
-Window: today + next 2 days + the following night, IST. Public fixture / odds information only — no personal details.
+Stored in Supabase (owner-only), not in this repo. This folder is a local working folder; git ignores everything here except this file.
+`python3 -I scripts/brief_store.py pull sports`, write `YYYY-MM-DD.md` and `odds.json`, then `python3 -I scripts/brief_store.py push sports YYYY-MM-DD`. Never `git add -f` files from here. Only when the owner's setting is Public does it write `public/sports/` for committing.
