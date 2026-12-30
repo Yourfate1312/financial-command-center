@@ -1,5 +1,5 @@
 {
- "generated_ist": "2026-12-29 19:42",
+ "generated_ist": "2026-12-30 07:41",
  "note": "Public market data for FCC briefs. Not investment advice.",
  "quotes": {
   "nifty50": {
@@ -10,16 +10,16 @@
    "as_of_ist": "2026-12-29 15:41",
    "recent_daily_closes": [
     [
+     "2026-12-23",
+     25526.0
+    ],
+    [
      "2026-12-24",
      25280.4004
     ],
     [
      "2026-12-28",
      25390.6504
-    ],
-    [
-     "2026-12-29",
-     25274.8496
     ]
    ],
    "source": "Yahoo Finance (^NSEI)"
@@ -32,16 +32,16 @@
    "as_of_ist": "2026-12-29 15:42",
    "recent_daily_closes": [
     [
+     "2026-12-23",
+     82965.3281
+    ],
+    [
      "2026-12-24",
      82179.2031
     ],
     [
      "2026-12-28",
      82519.0781
-    ],
-    [
-     "2026-12-29",
-     81906.2188
     ]
    ],
    "source": "Yahoo Finance (^BSESN)"
@@ -54,16 +54,16 @@
    "as_of_ist": "2026-12-29 15:41",
    "recent_daily_closes": [
     [
+     "2026-12-23",
+     62990.5
+    ],
+    [
      "2026-12-24",
      62977.1016
     ],
     [
      "2026-12-28",
      63391.75
-    ],
-    [
-     "2026-12-29",
-     62849.75
     ]
    ],
    "source": "Yahoo Finance (^NSEBANK)"
@@ -76,16 +76,16 @@
    "as_of_ist": "2026-12-29 15:41",
    "recent_daily_closes": [
     [
+     "2026-12-23",
+     28378.75
+    ],
+    [
      "2026-12-24",
      28273.3496
     ],
     [
      "2026-12-28",
      28386.0508
-    ],
-    [
-     "2026-12-29",
-     28269.5996
     ]
    ],
    "source": "Yahoo Finance (NIFTY_FIN_SERVICE.NS)"
@@ -98,16 +98,16 @@
    "as_of_ist": "2026-12-29 15:41",
    "recent_daily_closes": [
     [
+     "2026-12-23",
+     22502.1992
+    ],
+    [
      "2026-12-24",
      22295.5508
     ],
     [
      "2026-12-28",
      22373.6504
-    ],
-    [
-     "2026-12-29",
-     22335.9004
     ]
    ],
    "source": "Yahoo Finance (NIFTYMIDCAP150.NS)"
@@ -120,16 +120,16 @@
    "as_of_ist": "2026-12-29 15:41",
    "recent_daily_closes": [
     [
+     "2026-12-23",
+     17970.6992
+    ],
+    [
      "2026-12-24",
      17874.4492
     ],
     [
      "2026-12-28",
      17822.8496
-    ],
-    [
-     "2026-12-29",
-     17794.3008
     ]
    ],
    "source": "Yahoo Finance (NIFTYSMLCAP250.NS)"
@@ -142,136 +142,136 @@
    "as_of_ist": "2026-12-29 15:49",
    "recent_daily_closes": [
     [
+     "2026-12-23",
+     13.07
+    ],
+    [
      "2026-12-24",
      12.66
     ],
     [
      "2026-12-28",
      12.95
-    ],
-    [
-     "2026-12-29",
-     13.0975
     ]
    ],
    "source": "Yahoo Finance (^INDIAVIX)"
   },
   "usdinr": {
    "label": "USD/INR (market rate, not RBI reference)",
-   "value": 93.5725,
-   "prev_close": 92.8391,
-   "change_pct": 0.79,
-   "as_of_ist": "2026-12-29 15:32",
+   "value": 93.567,
+   "prev_close": 93.4999,
+   "change_pct": 0.07,
+   "as_of_ist": "2026-12-30 07:26",
    "recent_daily_closes": [
-    [
-     "2026-12-24",
-     92.849
-    ],
     [
      "2026-12-28",
      92.8391
     ],
     [
      "2026-12-29",
-     93.5725
+     93.4999
+    ],
+    [
+     "2026-12-30",
+     93.567
     ]
    ],
    "source": "Yahoo Finance (INR=X)"
   },
   "brent": {
    "label": "Brent crude ($/bbl, front month)",
-   "value": 88.17,
-   "prev_close": 90.15,
-   "change_pct": -2.2,
-   "as_of_ist": "2026-12-29 19:32",
+   "value": 86.36,
+   "prev_close": 89.37,
+   "change_pct": -3.37,
+   "as_of_ist": "2026-12-30 07:31",
    "recent_daily_closes": [
-    [
-     "2026-12-24",
-     90.8
-    ],
     [
      "2026-12-28",
      90.15
     ],
     [
      "2026-12-29",
-     88.17
+     89.37
+    ],
+    [
+     "2026-12-30",
+     86.36
     ]
    ],
    "source": "Yahoo Finance (BZ=F)"
   },
   "wti": {
    "label": "WTI crude ($/bbl, front month)",
-   "value": 80.13,
-   "prev_close": 79.89,
-   "change_pct": 0.3,
-   "as_of_ist": "2026-12-29 19:32",
+   "value": 78.28,
+   "prev_close": 78.93,
+   "change_pct": -0.82,
+   "as_of_ist": "2026-12-30 07:31",
    "recent_daily_closes": [
-    [
-     "2026-12-24",
-     80.93
-    ],
     [
      "2026-12-28",
      79.89
     ],
     [
      "2026-12-29",
-     80.13
+     78.93
+    ],
+    [
+     "2026-12-30",
+     78.28
     ]
    ],
    "source": "Yahoo Finance (CL=F)"
   },
   "gold": {
    "label": "Gold ($/oz, COMEX front month)",
-   "value": 3602.6,
-   "prev_close": 3603.1,
-   "change_pct": -0.01,
-   "as_of_ist": "2026-12-29 19:32",
+   "value": 3559.1,
+   "prev_close": 3564.2,
+   "change_pct": -0.14,
+   "as_of_ist": "2026-12-30 07:31",
    "recent_daily_closes": [
-    [
-     "2026-12-24",
-     3646.7
-    ],
     [
      "2026-12-28",
      3603.1001
     ],
     [
      "2026-12-29",
-     3602.6001
+     3564.2
+    ],
+    [
+     "2026-12-30",
+     3559.1001
     ]
    ],
    "source": "Yahoo Finance (GC=F)"
   },
   "silver": {
    "label": "Silver ($/oz, COMEX front month)",
-   "value": 42.38,
-   "prev_close": 41.553,
-   "change_pct": 1.99,
-   "as_of_ist": "2026-12-29 19:32",
+   "value": 41.265,
+   "prev_close": 41.133,
+   "change_pct": 0.32,
+   "as_of_ist": "2026-12-30 07:31",
    "recent_daily_closes": [
-    [
-     "2026-12-24",
-     42.424
-    ],
     [
      "2026-12-28",
      41.553
     ],
     [
      "2026-12-29",
-     42.38
+     41.133
+    ],
+    [
+     "2026-12-30",
+     41.265
     ]
    ],
    "source": "Yahoo Finance (SI=F)"
   },
   "dxy": {
    "label": "US Dollar Index (DXY)",
-   "value": 106.408,
+   "value": 106.787,
    "prev_close": 106.4,
-   "change_pct": 0.01,
-   "as_of_ist": "2026-12-29 19:32",
+   "change_pct": 0.36,
+   "as_of_ist": "2026-12-30 07:31",
    "recent_daily_closes": [
     [
      "2026-12-24",
@@ -282,18 +282,18 @@
      106.4
     ],
     [
-     "2026-12-29",
-     106.408
+     "2026-12-30",
+     106.787
     ]
    ],
    "source": "Yahoo Finance (DX-Y.NYB)"
   },
   "us10y": {
    "label": "US 10Y yield (%)",
-   "value": 5.056,
-   "prev_close": 5.036,
-   "change_pct": 0.4,
-   "as_of_ist": "2026-12-29 19:27",
+   "value": 5.064,
+   "prev_close": 5.064,
+   "change_pct": -0.0,
+   "as_of_ist": "2026-12-30 01:29",
    "recent_daily_closes": [
     [
      "2026-12-24",
@@ -305,22 +305,18 @@
     ],
     [
      "2026-12-29",
-     5.056
+     5.064
     ]
    ],
    "source": "Yahoo Finance (^TNX)"
   },
   "sp500": {
    "label": "S&P 500",
-   "value": 7418.97,
-   "prev_close": 7418.97,
-   "change_pct": -0.0,
-   "as_of_ist": "2026-12-29 03:06",
+   "value": 7393.4,
+   "prev_close": 7393.4,
+   "change_pct": 0.0,
+   "as_of_ist": "2026-12-30 03:06",
    "recent_daily_closes": [
-    [
-     "2026-12-23",
-     7378.4399
-    ],
     [
      "2026-12-24",
      7430.9302
@@ -328,21 +324,21 @@
     [
      "2026-12-28",
      7418.9702
+    ],
+    [
+     "2026-12-29",
+     7393.3999
     ]
    ],
    "source": "Yahoo Finance (^GSPC)"
   },
   "nasdaq": {
    "label": "Nasdaq Composite",
-   "value": 25090.63,
-   "prev_close": 25090.63,
+   "value": 24936.33,
+   "prev_close": 24936.33,
    "change_pct": -0.0,
-   "as_of_ist": "2026-12-29 03:45",
+   "as_of_ist": "2026-12-30 03:45",
    "recent_daily_closes": [
-    [
-     "2026-12-23",
-     25028.9609
-    ],
     [
      "2026-12-24",
      25187.1504
@@ -350,21 +346,21 @@
     [
      "2026-12-28",
      25090.6309
+    ],
+    [
+     "2026-12-29",
+     24936.332
     ]
    ],
    "source": "Yahoo Finance (^IXIC)"
   },
   "dow": {
    "label": "Dow Jones",
-   "value": 50481.92,
-   "prev_close": 50481.92,
+   "value": 50455.94,
+   "prev_close": 50455.94,
    "change_pct": -0.0,
-   "as_of_ist": "2026-12-29 03:06",
+   "as_of_ist": "2026-12-30 03:07",
    "recent_daily_closes": [
-    [
-     "2026-12-23",
-     50106.4609
-    ],
     [
      "2026-12-24",
      50539.1484
@@ -372,38 +368,42 @@
     [
      "2026-12-28",
      50481.9219
+    ],
+    [
+     "2026-12-29",
+     50455.9414
     ]
    ],
    "source": "Yahoo Finance (^DJI)"
   },
   "sp500_fut": {
    "label": "S&P 500 futures (front month; % change can include a contract roll)",
-   "value": 7478.0,
-   "prev_close": 7480.25,
-   "change_pct": -0.03,
-   "as_of_ist": "2026-12-29 19:32",
+   "value": 7462.75,
+   "prev_close": 7455.0,
+   "change_pct": 0.1,
+   "as_of_ist": "2026-12-30 07:31",
    "recent_daily_closes": [
-    [
-     "2026-12-24",
-     7494.25
-    ],
     [
      "2026-12-28",
      7480.25
     ],
     [
      "2026-12-29",
-     7478.0
+     7455.0
+    ],
+    [
+     "2026-12-30",
+     7462.75
     ]
    ],
    "source": "Yahoo Finance (ES=F)"
   },
   "nikkei": {
    "label": "Nikkei 225",
-   "value": 60755.81,
+   "value": 61039.9,
    "prev_close": 59947.27,
-   "change_pct": 1.35,
-   "as_of_ist": "2026-12-29 12:15",
+   "change_pct": 1.82,
+   "as_of_ist": "2026-12-30 07:26",
    "recent_daily_closes": [
     [
      "2026-12-25",
@@ -414,18 +414,18 @@
      59947.2695
     ],
     [
-     "2026-12-29",
-     60755.8086
+     "2026-12-30",
+     61039.8984
     ]
    ],
    "source": "Yahoo Finance (^N225)"
   },
   "hangseng": {
    "label": "Hang Seng",
-   "value": 22496.09,
+   "value": 22600.24,
    "prev_close": 22383.55,
-   "change_pct": 0.5,
-   "as_of_ist": "2026-12-29 13:38",
+   "change_pct": 0.97,
+   "as_of_ist": "2026-12-30 07:26",
    "recent_daily_closes": [
     [
      "2026-12-24",
@@ -436,18 +436,18 @@
      22383.5508
     ],
     [
-     "2026-12-29",
-     22496.0898
+     "2026-12-30",
+     22600.2402
     ]
    ],
    "source": "Yahoo Finance (^HSI)"
   },
   "kospi": {
    "label": "Kospi",
-   "value": 5238.44,
+   "value": 5171.09,
    "prev_close": 5139.09,
-   "change_pct": 1.93,
-   "as_of_ist": "2026-12-29 16:35",
+   "change_pct": 0.62,
+   "as_of_ist": "2026-12-30 07:21",
    "recent_daily_closes": [
     [
      "2026-12-24",
@@ -458,8 +458,8 @@
      5139.0898
     ],
     [
-     "2026-12-29",
-     5238.4399
+     "2026-12-30",
+     5171.0898
     ]
    ],
    "source": "Yahoo Finance (^KS11)"
@@ -473,7 +473,7 @@
   "mcx_silver": "No free official API wired; use a dated news source or write \"not confirmed\"."
  },
  "gold_silver_ratio": {
-  "value": 85.01,
+  "value": 86.25,
   "basis": "COMEX front-month gold / silver (computed)"
  },
  "fcc_breadth": {
