@@ -7,7 +7,7 @@ Yahoo Finance (NSE `.NS`, then BSE `.BO`; category 'US Stocks' = US ticker conve
 and upserts one row per (date, session) into `portfolio_marks`, then re-values the linked Groww accounts
 (fcc_portfolio_mtm_apply) so Net Worth carries them at MTM, with cost alongside. Four figures (owner, 21 Dec):
 Portfolio (cost) = money put in (at-cost account balances); Portfolio (MTM) = holdings at market + wallet cash
-(owner, 22 Dec; nothing written off); To recover = cost − MTM;
+(owner, 22 Dec; nothing written off); To recover = cost + MTF loan owed − MTM;
 Shares (cost) = lot cost of the holdings; Shares (MTM) = their market value.
 
 --updates FILE.json merges per-stock notes into that mark: {"SYM": {"text": "...", "source": "url", "date": "YYYY-MM-DD"}}
@@ -21,7 +21,7 @@ Usage:
   python3 -I scripts/portfolio_mtm.py --session pm --updates /path/updates.json   (notes only, no re-pricing)
 Prints a summary (private chat only). Exit 1 if nothing could be priced.
 """
-import argparse, datetime as dt, json, os, ssl, sys, time, urllib.parse, urllib.request, urllib.error
+import argparse, datetime as dt, json, os, re, ssl, sys, time, urllib.parse, urllib.request, urllib.error
 
 URL = "https://adcgzaiovsmztipkshws.supabase.co/rest/v1"
 CA = "/root/.ccr/ca-bundle.crt"
@@ -176,7 +176,10 @@ def main():
     scost, smtm = cost, mv
     cash = sum(float(x.get("mtm_cash") or 0) for x in accs)
     pmkt = smtm + cash + sum(float(x["balance"]) for x in accs if not x.get("mtm_source"))   # unlinked at-cost accounts stay at cost
-    print(f"Portfolio (cost, money put in) {f(pcost)} · Portfolio (MTM) {f(pmkt)} · To recover {f(max(0, pcost - pmkt))} · "
+    # Shares bought on broker margin are in the MTM figure, so the loan (open creditor named "… MTF …") is added back.
+    mtf = sum(float(x["balance"]) for x in call("GET", "/loans?type=eq.creditor&is_closed=is.false&select=counterparty,balance")
+              if re.search(r"\bMTF\b", x["counterparty"] or "", re.I))
+    print(f"Portfolio (cost, money put in) {f(pcost)} · Portfolio (MTM) {f(pmkt)} · To recover {f(max(0, pcost + mtf - pmkt))}{f' (incl. MTF loan {f(mtf)})' if mtf else ''} · "
           f"Shares (cost) {f(scost)} · Shares (MTM) {f(smtm)} ({(smtm - scost) / scost * 100:+.2f}% vs shares' cost)")
     print("  Money put in = " + ", ".join(f"{x['name']} {f(float(x['balance']))}" for x in accs if float(x['balance']))
           + f"; Portfolio (MTM) = holdings at market + wallet cash {f(cash)}")

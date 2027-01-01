@@ -420,6 +420,8 @@
   const provPct = (a) => Number(a && a.tax_provision_pct) || 0;
   const provOf = (bal, pct) => Math.round(Math.max(Number(bal) || 0, 0) * pct) / 100;
   const provLoans = () => { const m = {}; S.accounts.forEach((a) => { if (provPct(a) && a.tax_provision_loan_id && !a.closed_on) m[a.tax_provision_loan_id] = a; }); return m; };
+  // Broker margin (MTF) loans: open creditors with "MTF" in the name. The shares they bought are inside Portfolio (MTM), the loan is not.
+  const mtfOwed = () => S.loans.reduce((t, l) => t + (!l.is_closed && l.type === 'creditor' && /\bMTF\b/i.test(l.counterparty || '') ? Number(l.balance) : 0), 0);
   const accEff = (a) => !a.include_in_net_worth || a.closed_on ? 0 : a.type === 'credit_card' ? -(Number(a.balance) + Number(a.emi_liability || 0)) : Number(a.balance) + Number(a.mtm_adjust || 0);
   const SRC = { opening: 'Opening', update: 'Update', accrual: 'FD interest', fd_terms: 'FD terms', fd_new: 'New FD', fd_close: 'FD closed', mtm: 'MTM',
                 session: 'Session', added: 'Account added', settings: 'Settings', direct: 'Direct' };
@@ -1145,6 +1147,7 @@
     const costAccs = byTmpl('cost'), costAccTotal = costAccs.reduce((t, a) => t + Number(a.balance), 0);
     const pfCash = costAccs.reduce((t, a) => t + Number(a.mtm_cash || 0), 0);
     const pfMkt = costAccs.reduce((t, a) => t + Number(a.balance) + (a.mtm_source ? Number(a.mtm_adjust || 0) : 0), 0);
+    const mtf = mtfOwed(), toRecover = Math.max(0, costAccTotal + mtf - pfMkt);
     if (!PF.rows.length) {
       root.innerHTML = `<div class="panel"><div class="dim">No holdings yet. Holdings are added to the database with an SQL script (from the Market Brief chat), run in Supabase → SQL Editor. This screen is information only and does not change Net Worth.</div></div>`;
       $('pf-copy').onclick = null; return;
@@ -1157,7 +1160,7 @@
       <div class="tiles">
         <div class="tile"><div class="t">Portfolio (cost)</div><div class="v">${inr(costAccTotal)}</div></div>
         <div class="tile"><div class="t">Portfolio (MTM)</div><div class="v">${inr(pfMkt)}</div></div>
-        <div class="tile"><div class="t">To recover</div><div class="v ${pfMkt < costAccTotal ? 'neg' : 'pos'}">${inr(Math.max(0, costAccTotal - pfMkt))}</div></div>
+        <div class="tile"><div class="t">To recover</div><div class="v ${toRecover > 0 ? 'neg' : 'pos'}">${inr(toRecover)}</div>${mtf ? `<div class="dim" style="font-size:12px; margin-top:3px;">incl. MTF loan ${inr(mtf)}</div>` : ''}</div>
         <div class="tile"><div class="t">Realised P&amp;L</div><div class="v ${cls(PF.realised)}">${signed(Math.round(PF.realised))}</div></div>
         <div class="tile"><div class="t">Shares (cost)</div><div class="v">${inr(gCost)}</div></div>
         <div class="tile"><div class="t">Shares (MTM)</div><div class="v">${inr(gVal)}</div><div class="${cls(gPl)}" style="font-size:12px; margin-top:3px;">${signed(Math.round(gPl))} · ${pfPct(gPl, gCost)}</div></div>
@@ -1165,13 +1168,13 @@
       <details class="info" style="margin-top:10px;"><summary>${mark ? `Prices: ${fmtD(mark.mark_date)}, ${SESS[mark.session] || mark.session}` : 'How these are worked out'} &nbsp;ⓘ</summary><div class="dim">
         <b>Portfolio (cost)</b> = money put in${costAccs.some((a) => Number(a.balance)) ? `: ${costAccs.filter((a) => Number(a.balance)).map((a) => `${esc(a.name)} ${inr(a.balance)}`).join(' + ')}` : ''}. Nothing is written off.<br>
         <b>Portfolio (MTM)</b> = holdings at market + wallet cash ${inr(pfCash)}. This is what counts in Net Worth.<br>
-        <b>To recover</b> = money put in − market value.<br>
+        <b>To recover</b> = money put in${mtf ? ` + MTF loan ${inr(mtf)}` : ''} − market value.${mtf ? ' The shares bought on MTF are in the market value, so the loan is added back; it is already a creditor in Net Worth.' : ''}<br>
         <b>Shares (cost / MTM)</b> = ${PF.rows.length} holdings at their own buy prices vs market; ${PF.rows.filter((r) => r.ltp != null).length} priced.${mark ? `<br>Marked ${new Date(mark.as_of).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit' })} IST from Yahoo Finance${mark.usd_inr ? `, US at USD/INR ${Number(mark.usd_inr).toFixed(2)}` : ''}; refreshed 07:40 and 19:40 IST on weekdays.` : ''}</div></details>
       ${sec ? sec.html : ''}${cry ? cry.html : ''}`;
     $('pf-copy').onclick = async () => {
       const line = (r) => [r.sym, r.cat, r.qty, r.avg.toFixed(2), r.ltp ?? 'n/a', Math.round(r.value ?? r.cost), r.pl != null ? Math.round(r.pl) : 'n/a', pfPct(r.value ?? r.cost, gVal)].join(' | ');
       const lines = [`FCC portfolio (securities close ${PF.asof || 'n/a'}; crypto live INR)`, 'Symbol | Category | Qty | Avg cost | Price | MTM value | MTM P&L | Weight (MTM)',
-        ...PF.rows.map(line), `Portfolio cost (money put in) ${Math.round(costAccTotal)} | Portfolio MTM ${Math.round(pfMkt)} | To recover ${Math.round(Math.max(0, costAccTotal - pfMkt))} | Shares cost ${Math.round(gCost)} | Shares MTM ${Math.round(gVal)} | Realised ${Math.round(PF.realised)}`];
+        ...PF.rows.map(line), `Portfolio cost (money put in) ${Math.round(costAccTotal)} | Portfolio MTM ${Math.round(pfMkt)} | To recover ${Math.round(toRecover)}${mtf ? ` (incl. MTF loan ${Math.round(mtf)})` : ''} | Shares cost ${Math.round(gCost)} | Shares MTM ${Math.round(gVal)} | Realised ${Math.round(PF.realised)}`];
       try { await navigator.clipboard.writeText(lines.join('\n')); $('pf-copy').textContent = 'Copied ✓'; setTimeout(() => { $('pf-copy').textContent = 'Copy for Claude'; }, 1800); }
       catch { alert(lines.join('\n')); }
     };

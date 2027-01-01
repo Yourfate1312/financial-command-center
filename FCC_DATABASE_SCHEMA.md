@@ -625,7 +625,7 @@ One-time opening reset. While `profiles.books_start` is NULL nothing changes (no
 
 ## GROWW AT MARKET VALUE (Migration 038)
 - **accounts.mtm_cash** numeric(16,2) default 0 — broker wallet cash in ₹ for an MTM-linked account (owner-supplied).
-- **fcc_portfolio_mtm_apply** now sets `mtm_adjust = (holdings at market, unpriced at cost) + mtm_cash − balance`; balance + mtm_adjust = value at market; To recover = −mtm_adjust.
+- **fcc_portfolio_mtm_apply** now sets `mtm_adjust = (holdings at market, unpriced at cost) + mtm_cash − balance`; balance + mtm_adjust = value at market; To recover = −mtm_adjust, plus any open MTF creditor (1 Jan 2027, worked out in the app and `portfolio_mtm.py`, not stored).
 
 ## TABLE: account_reconciliations
 

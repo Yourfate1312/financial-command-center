@@ -1,5 +1,12 @@
 # FCC CHANGELOG
 
+## 2027-01-01 — "To recover" counts the MTF loan
+- Shares bought on broker margin (MTF) were in Portfolio (MTM) while the loan behind them was left out, so To recover was understated. It is now money put in + MTF loan owed − market value, in the Portfolio tile, its notes, Copy for Claude and the `portfolio_mtm.py` printout. The loan is any open creditor with "MTF" in its name; with none, the figure is unchanged.
+- Net Worth, Portfolio (cost) and Portfolio (MTM) are unchanged (the loan was already a creditor).
+
+**Files modified:** index.html, scripts/portfolio_mtm.py, FCC_MASTER_SPEC.md, FCC_DATABASE_SCHEMA.md, FCC_CHANGELOG.md
+**Database changes:** none
+
 ## 2026-12-30 — Market briefs locked to private (Migration 043)
 - Market briefs now include the owner's portfolio, so the Public option is gone for them: database constraint `market_briefs_always_private`, `scripts/brief_store.py` never writes them to `public/`, and Settings shows "Always private". Sports keeps its Private / Public choice.
 
