@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>FCC — Financial Command Center</title>
+<title>Jainiel’s dashboard</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0d0f13">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="FCC">
+<meta name="apple-mobile-web-app-title" content="Jainiel’s">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -227,8 +227,8 @@
 
 <div id="login-view">
   <div class="login-box">
-    <div class="login-title">FCC</div>
-    <div class="login-sub">Financial Command Center — sign in</div>
+    <div class="login-title">Jainiel’s dashboard</div>
+    <div class="login-sub">Sign in</div>
     <form id="login-form">
       <div class="field"><label for="email">Email</label><input type="email" id="email" autocomplete="username" required></div>
       <div class="field"><label for="password">Password</label><input type="password" id="password" autocomplete="current-password" required></div>
@@ -238,10 +238,10 @@
   </div>
 </div>
 
-<div id="lock-view" aria-modal="true" role="dialog" aria-label="FCC is locked">
+<div id="lock-view" aria-modal="true" role="dialog" aria-label="Dashboard is locked">
   <div class="lock-box">
     <div class="brand-mark lock-mark"></div>
-    <div class="lock-title">FCC is locked</div>
+    <div class="lock-title">Dashboard is locked</div>
     <div class="lock-sub" id="lock-sub">Enter your PIN</div>
     <div class="lock-dots" id="lock-dots"></div>
     <div class="lock-msg" id="lock-msg"></div>
@@ -258,7 +258,7 @@
 
 <div id="app-view">
   <div class="topbar">
-    <div class="brand"><div class="brand-mark"></div>FCC</div>
+    <div class="brand"><div class="brand-mark"></div>Jainiel’s dashboard</div>
     <nav class="tabs" id="tabs">
       <button data-page="home" class="active">Home</button>
       <button data-page="update">Update</button>
@@ -277,7 +277,7 @@
 
   <main>
     <div class="applock-banner" id="applock-banner" style="display:none;">
-      <span>Protect FCC on this phone with a PIN / Face ID.</span>
+      <span>Protect this dashboard on this phone with a PIN / Face ID.</span>
       <span class="actions"><button type="button" class="btn-ghost btn-sm" id="applock-banner-setup">Set Up</button><button type="button" class="btn-ghost btn-sm" id="applock-banner-dismiss">Not Now</button></span>
     </div>
 
@@ -365,7 +365,7 @@
       <details class="sec" id="set-lock"><summary>App lock (this device)</summary><div class="in" id="applock-settings"></div></details>
       <details class="sec" id="set-vis"><summary>Who can see my briefs</summary><div class="in" id="vis-root"></div></details>
       <details class="sec"><summary>Backup</summary><div class="in">
-        <div class="dim" style="margin-bottom:10px;">Downloads every FCC table as one JSON file.</div>
+        <div class="dim" style="margin-bottom:10px;">Downloads every table as one JSON file.</div>
         <button class="btn-ghost" id="backup-btn">Download backup</button>
         <div class="ok" id="backup-ok"></div><div class="err" id="backup-err"></div>
       </div></details>
@@ -461,8 +461,8 @@
       const mig = /balance_ledger|game_sessions|tmpl|does not exist|schema cache/i.test(e.message);
       $('home-open-banner').style.display = 'block';
       $('home-open-banner').innerHTML = mig
-        ? 'FCC is waiting for its database update (Migration 031 — see FCC_PENDING_PC_TASKS.md, to be run from your PC).<br>Meanwhile use the previous version: <a href="legacy-full.html" style="color:var(--amber);">open the old FCC</a>.'
-        : 'Could not load FCC data: ' + esc(e.message) + ' — check your internet and refresh.';
+        ? 'The dashboard is waiting for its database update (Migration 031 — see FCC_PENDING_PC_TASKS.md, to be run from your PC).<br>Meanwhile use the previous version: <a href="legacy-full.html" style="color:var(--amber);">open the old FCC</a>.'
+        : 'Could not load your data: ' + esc(e.message) + ' — check your internet and refresh.';
       return;
     }
     renderHome(); renderUpdate(); renderSessions(); renderLedger(); renderOpening(); renderAccountSettings(); renderVisibility();
@@ -830,7 +830,7 @@
       <div><label>Maturity amount ₹</label><input id="fx-a" inputmode="decimal" value="${p?.maturity_amount ?? ''}"></div>`;
     if (kind === 'terms' || kind === 'new') {
       box.innerHTML = `<div class="form-grid">${kind === 'new' ? `<div><label>FD name</label><input id="fx-n" placeholder="e.g. HDFC FD 2027"></div>` : ''}${termsFields(a)}
-        ${kind === 'new' ? `<div><label>Paid from</label><select id="fx-from">${accOpts('', 'Not from an FCC account')}</select></div>` : ''}</div>
+        ${kind === 'new' ? `<div><label>Paid from</label><select id="fx-from">${accOpts('', 'Not from a listed account')}</select></div>` : ''}</div>
         <div class="dim" id="fx-prev" style="margin:8px 0;"></div>
         <button class="btn-primary btn-sm" id="fx-save">${kind === 'new' ? 'Create FD' : 'Save terms'}</button> <button class="btn-ghost btn-sm" id="fx-cancel">Cancel</button><div class="err" id="fx-err"></div>`;
       const prev = () => {
@@ -880,7 +880,7 @@
       const r = num($('fc-r').value) ?? e, t = num($('fc-t').value) || 0, net = r - t;
       const to = $('fc-to').value ? (num($('fc-ta').value) ?? net) : 0, renew = Math.round((net - to) * 100) / 100;
       $('fc-renew').style.display = renew > 0 ? 'grid' : 'none';
-      $('fc-prev').innerHTML = `Value per FCC on ${fmtD(d)}: ${inr2(v)}<br>Should have received ${inr2(e)} · received ${inr2(r)}` +
+      $('fc-prev').innerHTML = `Value in your books on ${fmtD(d)}: ${inr2(v)}<br>Should have received ${inr2(e)} · received ${inr2(r)}` +
         (r !== e ? ` · <b class="${r < e ? 'neg' : 'pos'}">${r < e ? (kindSel === 'broken' ? 'penal interest' : 'shortfall') : 'extra interest'} ${inr2(Math.abs(e - r))}</b>` : '') +
         `<br>TDS ${inr2(t)} → TDS Receivable (asset) · to bank ${inr2(to)}${renew > 0 ? ` · <b>renewed ${inr2(renew)}</b>` : ''}${renew < 0 ? ' · <b class="neg">bank amount is more than received − TDS</b>' : ''}` +
         `<br>Net Worth effect: <b class="${cls(r - Number(a.balance))}">${signed(Math.round((r - Number(a.balance)) * 100) / 100)}</b> (only interest / penalty; the rest moves between assets)`;
@@ -1173,7 +1173,7 @@
       ${sec ? sec.html : ''}${cry ? cry.html : ''}`;
     $('pf-copy').onclick = async () => {
       const line = (r) => [r.sym, r.cat, r.qty, r.avg.toFixed(2), r.ltp ?? 'n/a', Math.round(r.value ?? r.cost), r.pl != null ? Math.round(r.pl) : 'n/a', pfPct(r.value ?? r.cost, gVal)].join(' | ');
-      const lines = [`FCC portfolio (securities close ${PF.asof || 'n/a'}; crypto live INR)`, 'Symbol | Category | Qty | Avg cost | Price | MTM value | MTM P&L | Weight (MTM)',
+      const lines = [`Portfolio (securities close ${PF.asof || 'n/a'}; crypto live INR)`, 'Symbol | Category | Qty | Avg cost | Price | MTM value | MTM P&L | Weight (MTM)',
         ...PF.rows.map(line), `Portfolio cost (money put in) ${Math.round(costAccTotal)} | Portfolio MTM ${Math.round(pfMkt)} | To recover ${Math.round(toRecover)}${mtf ? ` (incl. MTF loan ${Math.round(mtf)})` : ''} | Shares cost ${Math.round(gCost)} | Shares MTM ${Math.round(gVal)} | Realised ${Math.round(PF.realised)}`];
       try { await navigator.clipboard.writeText(lines.join('\n')); $('pf-copy').textContent = 'Copied ✓'; setTimeout(() => { $('pf-copy').textContent = 'Copy for Claude'; }, 1800); }
       catch { alert(lines.join('\n')); }
@@ -1216,7 +1216,7 @@
       </div>
       ${L ? `<div style="margin-top:8px; height:8px; background:var(--panel-2); border-radius:6px; overflow:hidden;"><div style="height:100%; width:${Math.min(100, Math.round(used * 100))}%; background:${used >= 1 ? 'var(--red)' : used >= 0.75 ? 'var(--amber)' : 'var(--green)'};"></div></div>
         <div class="${tone}" style="font-size:12px; margin-top:6px;">${used >= 1 ? `⛔ Limit reached: lost ${inr(loss)} against a ${inr(L)} limit this month. Stop for the month.` : used >= 0.75 ? `⚠ ${Math.round(used * 100)}% of your ${inr(L)} monthly loss limit used (${inr(L - loss)} left).` : g.total >= 0 ? `Up for the month — limit ${inr(L)} untouched.` : `${Math.round(used * 100)}% of your ${inr(L)} monthly loss limit used (${inr(L - loss)} left).`}</div>`
-        : '<div class="dim" style="font-size:12px; margin-top:6px;">Set a monthly loss limit: FCC warns at 75% and 100% here, on Home and in the 20:40 check. Stake counts your noted P&amp;L (or the balance-implied one while on hold).</div>'}
+        : '<div class="dim" style="font-size:12px; margin-top:6px;">Set a monthly loss limit: you are warned at 75% and 100% here, on Home and in the 20:40 check. Stake counts your noted P&amp;L (or the balance-implied one while on hold).</div>'}
     </div>`;
     $('gl-save').onclick = async () => {
       const v = num($('gl-in').value); if (v !== null && v <= 0) return alert('Enter a limit above ₹0, or leave it blank to remove it.');
@@ -1332,7 +1332,7 @@
           <td class="num ${cls(Number(x.implied_pnl))}"><b>${signed(Number(x.implied_pnl))}</b></td><td class="num">${x.noted_pnl === null ? '<span class="dim">—</span>' : signed(Number(x.noted_pnl))}</td>
           <td>${badge(x.status)}${x.status === 'unreconciled' ? ` <span class="dim">(${signed(Number(x.difference))})</span>` : ''}${x.note ? `<div class="dim" style="font-size:11px;">${esc(x.note)}</div>` : ''}</td>
           <td>${x.status !== 'reconciled' ? `<button class="btn-ghost btn-sm" data-skpnl="${x.id}">${x.status === 'pnl_pending' ? 'Add P&amp;L' : 'Fix P&amp;L'}</button>` : ''}</td></tr>`).join('')}</tbody></table>` : '<div class="dim">No Stake updates yet.</div>'}</div>
-      <div class="dim" style="font-size:11px;">Check: your P&amp;L = (new Stake − old Stake) + change in Stake people (Dr +, Cr −). FCC moves the Stake balance, each person and the ${provPct(stake) || 0}% tax provision in one go.</div>`;
+      <div class="dim" style="font-size:11px;">Check: your P&amp;L = (new Stake − old Stake) + change in Stake people (Dr +, Cr −). Saving moves the Stake balance, each person and the ${provPct(stake) || 0}% tax provision in one go.</div>`;
     const read = () => {
       const bal = num($('sk-bal').value), nb = bal === null ? Number(stake.balance) : bal, lines = []; let pc = 0;
       people.forEach((l) => { const raw = num(root.querySelector(`[data-skp="${l.id}"]`).value); if (raw === null) return;
@@ -1493,7 +1493,7 @@
     const today = istToday();
     const accs = S.accounts.filter((a) => !a.closed_on);
     root.innerHTML = `
-      <div class="dim" style="margin-bottom:12px;">Enter every figure as on the opening date. Boxes start with today's FCC figure; change only what is different. Every line becomes the first row of the Ledger.</div>
+      <div class="dim" style="margin-bottom:12px;">Enter every figure as on the opening date. Boxes start with today's figure; change only what is different. Every line becomes the first row of the Ledger.</div>
       <div class="form-grid" style="margin-bottom:12px;"><div><label>Opening date</label><input type="date" id="ob-date" value="${today}" max="${today}"></div></div>
       ${accs.map((a) => a.type === 'credit_card' ? `
         <div class="ob-row"><div class="name">${esc(a.name)} <span class="src">card</span></div>
@@ -1714,8 +1714,8 @@
   async function registerBiometric() {
     const cred = await navigator.credentials.create({ publicKey: {
       challenge: crypto.getRandomValues(new Uint8Array(32)),
-      rp: { name: 'FCC' },
-      user: { id: crypto.getRandomValues(new Uint8Array(16)), name: 'fcc-app-lock', displayName: 'FCC app lock' },
+      rp: { name: 'Jainiel’s dashboard' },
+      user: { id: crypto.getRandomValues(new Uint8Array(16)), name: 'fcc-app-lock', displayName: 'Dashboard app lock' },
       pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
       authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'discouraged' },
       timeout: 60000, attestation: 'none'
@@ -1821,7 +1821,7 @@
   });
   document.getElementById('lock-bio-btn').addEventListener('click', () => unlockWithBiometric(false));
   document.getElementById('lock-forgot-btn').addEventListener('click', () => {
-    if (confirm('Sign out and reset the app lock? You will need your FCC password to sign in again.')) lockSignOut('');
+    if (confirm('Sign out and reset the app lock? You will need your dashboard password to sign in again.')) lockSignOut('');
   });
   document.getElementById('lock-now-btn').addEventListener('click', () => { if (lockCfg.get()) showLock(null); });
 
@@ -1860,7 +1860,7 @@
   async function renderLockSettings() {
     const el = document.getElementById('applock-settings');
     if (!lockSupported) {
-      el.innerHTML = `<div style="font-size:12px; color:var(--text-dim);">App lock needs the secure (https) FCC link.</div>`;
+      el.innerHTML = `<div style="font-size:12px; color:var(--text-dim);">App lock needs the secure (https) link.</div>`;
       return;
     }
     const c = lockCfg.get();
@@ -1873,7 +1873,7 @@
 
     if (!c) {
       el.innerHTML = `
-        <div style="font-size:12px; color:var(--text-dim); margin-bottom:14px;">Off. When on, FCC asks for a PIN every time it opens on this device and after time in the background. 5 wrong PINs sign you out.</div>
+        <div style="font-size:12px; color:var(--text-dim); margin-bottom:14px;">Off. When on, the dashboard asks for a PIN every time it opens on this device and after time in the background. 5 wrong PINs sign you out.</div>
         <div class="txn-form-grid">${pinInputs('al-new', [['pin', 'New PIN (4–6 digits)'], ['pin2', 'Confirm PIN']])}</div>
         ${bioOk ? `<label style="display:flex; gap:8px; align-items:center; font-size:12px; margin-bottom:14px;"><input type="checkbox" id="al-new-bio" checked style="width:auto;"> Also unlock with Face ID / fingerprint</label>` : ''}
         <button type="button" class="btn-primary" style="width:auto; padding:11px 24px;" id="al-enable-btn">Turn On App Lock</button>

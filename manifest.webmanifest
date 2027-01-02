@@ -1,7 +1,7 @@
 {
-  "name": "FCC — Financial Command Center",
-  "short_name": "FCC",
-  "description": "Personal Financial Command Center",
+  "name": "Jainiel’s dashboard",
+  "short_name": "Jainiel’s",
+  "description": "Personal finance dashboard",
   "id": "./",
   "start_url": "./?source=homescreen",
   "scope": "./",

@@ -1,5 +1,11 @@
 # FCC CHANGELOG
 
+## 2027-01-02 — App renamed "Jainiel’s dashboard"
+- Display name only, at the owner's request: browser title, sign-in, header, lock screen, in-app wording, home-screen label ("Jainiel’s") and icons ("JD"). Links, repo name, database, saved device settings, backup file names and the word "FCC" in docs and scripts are unchanged.
+
+**Files modified:** index.html, manifest.webmanifest, sw.js (cache v7), icons/, FCC_MASTER_SPEC.md, FCC_PENDING_PC_TASKS.md, FCC_CHANGELOG.md
+**Database changes:** none
+
 ## 2027-01-01 — "To recover" counts the MTF loan
 - Shares bought on broker margin (MTF) were in Portfolio (MTM) while the loan behind them was left out, so To recover was understated. It is now money put in + MTF loan owed − market value, in the Portfolio tile, its notes, Copy for Claude and the `portfolio_mtm.py` printout. The loan is any open creditor with "MTF" in its name; with none, the figure is unchanged.
 - Net Worth, Portfolio (cost) and Portfolio (MTM) are unchanged (the loan was already a creditor).

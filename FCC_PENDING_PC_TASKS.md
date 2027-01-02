@@ -35,5 +35,5 @@ Future migrations will be added to this list instead of being run immediately.
 
 | # | Idea | Options | Status |
 |---|------|---------|--------|
-| P1 | Rename "FCC" (it now covers net worth, ledger, briefs, Sector Radar) | **A. Display name only** (title, header, app icon label; links unchanged, ~10 min, no risk) — recommended. **B. Repo rename too** (new GitHub Pages URL, reinstall app on phone/PC; do from the PC). Shortlist: Tijori, Kosh, Arth Desk, J-Desk, or keep FCC | ☐ decide |
+| P1 | Rename "FCC" (it now covers net worth, ledger, briefs, Sector Radar) | **A. Display name only** (title, header, app icon label; links unchanged, ~10 min, no risk) — recommended. **B. Repo rename too** (new GitHub Pages URL, reinstall app on phone/PC; do from the PC). Shortlist: Tijori, Kosh, Arth Desk, J-Desk, or keep FCC | ✅ 2 Jan 2027: option A done, "Jainiel’s dashboard" |
 

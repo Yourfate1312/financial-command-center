@@ -2,7 +2,7 @@
 
 ## 1. PURPOSE
 
-FCC is a long-term personal Financial Command Center.
+FCC is a long-term personal Financial Command Center. Its display name is "Jainiel’s dashboard" (2 Jan 2027); "FCC" remains the internal name in docs, scripts and the repo.
 
 It is designed to provide a complete view of:
 
