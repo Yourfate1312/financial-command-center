@@ -1,4 +1,4 @@
-# FCC — BOOKS START (10 DEC 2026) ARCHITECTURE
+# Dashboard — BOOKS START (10 DEC 2026) ARCHITECTURE
 
 Status: **APPROVED and BUILT (Migration 029 + Settings screen). Migration to be run in Supabase before 10 Dec 2026.**
 
@@ -9,7 +9,7 @@ Target migration: **029**. Go-live: **10 Dec 2026**.
 
 ## 1. Goal
 
-FCC data entered so far is partly backdated. The user will make FCC "official" from **10 Dec 2026**:
+Dashboard data entered so far is partly backdated. The user will make Dashboard "official" from **10 Dec 2026**:
 
 - Every balance is confirmed or corrected **once**, as the **opening position at the start of 10 Dec 2026** (= close of 9 Dec).
 - **Any figure the user does not change carries forward exactly as it is.**
@@ -20,12 +20,12 @@ FCC data entered so far is partly backdated. The user will make FCC "official" f
 
 1. **One opening, one moment.** The opening position is as at 00:00 on 10 Dec 2026. Anything dated on or after 10 Dec is a "new books" movement.
 2. **No double counting.** The 10 Dec figures already include every earlier movement, so pre-10 Dec entries are never counted again in any balance, ledger, position or period report.
-3. **Nothing deleted, nothing silently changed.** Pre-10 Dec records stay in the database (and in backups) but are **hidden from the app** — FCC visibly starts on 10 Dec. Every changed figure is logged as old → new with the difference.
+3. **Nothing deleted, nothing silently changed.** Pre-10 Dec records stay in the database (and in backups) but are **hidden from the app** — Dashboard visibly starts on 10 Dec. Every changed figure is logged as old → new with the difference.
 4. **All-or-nothing.** The opening reset is a single database function call. Any failure means nothing changes.
 5. **Closed period.** After go-live, records dated before 10 Dec can't be added, edited or deleted. Changing that requires moving the Books Start date deliberately in Settings.
 6. **Net Worth after reset = exactly the figures on the Opening Balances screen.** It's shown before Save and verified after.
 
-## 3. What each part of FCC does at go-live
+## 3. What each part of Dashboard does at go-live
 
 | Area | How balances work today | At the 10 Dec reset | Pre-10 Dec records after reset |
 |---|---|---|---|
@@ -108,11 +108,11 @@ Located under Settings → **Books Start / Opening Balances**:
 ```
 Books start: [10-12-2026]
 
-ACCOUNTS                FCC now        10 Dec opening   Δ
+ACCOUNTS                Dashboard now        10 Dec opening   Δ
 Kotak Savings           ₹x             [ prefilled ]    —
 ...
 CREDIT CARDS            Non-EMI / EMI  [ ] / [ ]
-D&C PEOPLE              FCC now        10 Dec (Dr/Cr)
+D&C PEOPLE              Dashboard now        10 Dec (Dr/Cr)
 Rahul                   ₹x Cr          [ ] [Dr|Cr]
 STAKE                   Total [ ]   Rahul [ ]  Amit [ ]  You = balancing
 -----------------------------------------------------------

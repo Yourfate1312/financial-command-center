@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""FCC — full data export for the nightly backup (private; never commit the output).
+"""Dashboard — full data export for the nightly backup (private; never commit the output).
 
-Reads every FCC table through the Supabase REST API with the secret key that the session's network proxy
+Reads every Dashboard table through the Supabase REST API with the secret key that the session's network proxy
 adds (no key in this file or the repo) and writes ONE JSON file:
   {"exported_at", "project", "tables": {table: [rows...]}, "counts": {table: n}, "net_worth", "ledger_nw"}
-The scheduled backup task uploads it to the owner's Google Drive (folder "FCC Backups") and keeps 30 days.
+The scheduled backup task uploads it to the owner's Google Drive (folder "Dashboard Backups") and keeps 30 days.
 
-Usage: python3 -I scripts/fcc_backup.py OUT_DIR      → prints the file path and a one-line summary
+Usage: python3 -I scripts/backup.py OUT_DIR      → prints the file path and a one-line summary
 """
 import datetime as dt, json, os, ssl, sys, urllib.request, urllib.error
 
@@ -54,7 +54,7 @@ def main():
     led = max(data.get("balance_ledger", []), key=lambda r: r["id"], default=None)
     doc = {"exported_at": now.isoformat(), "project": "adcgzaiovsmztipkshws", "tables": data, "counts": counts,
            "net_worth": round(nw, 2), "ledger_nw": float(led["nw_after"]) if led else None}
-    path = os.path.join(od, f"fcc-backup-{now:%Y-%m-%d}.json")
+    path = os.path.join(od, f"dashboard-backup-{now:%Y-%m-%d}.json")
     with open(path, "w") as f:
         json.dump(doc, f, separators=(",", ":"))
     os.chmod(path, 0o600)

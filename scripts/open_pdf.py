@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""FCC — open a password-protected statement PDF and print its text, for the statement watcher.
+"""Dashboard — open a password-protected statement PDF and print its text, for the statement watcher.
 
 Nothing is stored. For a name+DOB password (Kotak, CSB) pass --name and the 366 day/month
 combinations are tried locally until the PDF opens; no date of birth is kept. For a fixed password

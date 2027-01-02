@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""FCC — keep market and sports briefs in Supabase (owner-only) instead of this public repo.
+"""Dashboard — keep market and sports briefs in Supabase (owner-only) instead of this public repo.
 
 briefs/ and sports/ are only local working folders now (git ignores them, except README.md and market.json).
   python3 -I scripts/brief_store.py pull market|sports            fill the folder: last 45 days of briefs + working .json files
   python3 -I scripts/brief_store.py push market|sports BRIEF_ID   save that brief (+ briefs/pdf/ID.pdf if present) + changed .json files
 Market briefs are always private (they hold the owner's portfolio) and are never written to public/.
-Sports: owner's choice in FCC -> Settings -> Who can see my briefs (default Private). When Public, push also writes public/sports/
+Sports: owner's choice in Dashboard -> Settings -> Who can see my briefs (default Private). When Public, push also writes public/sports/
 for you to commit; when Private, it removes public/sports/ if it is there. It prints which one applies.
 No key here: the session proxy injects it. Brief text is never printed.
 """
@@ -83,7 +83,7 @@ def push(kind, d, bid):
         if name in live and live[name]["content"] == content:
             continue
         if name in live and live[name]["updated_at"] != state.get(name):
-            sys.exit(f"FAILED: {fn} changed in FCC after your last pull. Keep your copy aside, pull, add your entries again, then push. Nothing saved.")
+            sys.exit(f"FAILED: {fn} changed in Dashboard after your last pull. Keep your copy aside, pull, add your entries again, then push. Nothing saved.")
         files.append((name, content))
     prof = call("GET", f"/rest/v1/profiles?select=id,{kind}_brief_public")
     owners = {r["user_id"] for r in call("GET", "/rest/v1/accounts?select=user_id")}
@@ -106,7 +106,7 @@ def push(kind, d, bid):
     if len(got) != 1 or got[0]["markdown"] != md or (has_pdf and not got[0]["has_pdf"]):
         sys.exit("FAILED: the saved copy does not match the file. Push again.")
     pull(kind, d, quiet=True)
-    print(f"Saved to FCC: {kind} {bid}{' + PDF' if has_pdf else ''}" + (f" + {', '.join(n for n, _ in files)}" if files else ""))
+    print(f"Saved to Dashboard: {kind} {bid}{' + PDF' if has_pdf else ''}" + (f" + {', '.join(n for n, _ in files)}" if files else ""))
     pub = os.path.join(ROOT, "public", kind)
     if public:
         os.makedirs(pub, exist_ok=True)

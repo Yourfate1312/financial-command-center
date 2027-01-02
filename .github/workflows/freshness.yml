@@ -1,4 +1,4 @@
-name: FCC freshness check
+name: Dashboard freshness check
 
 # 21:30 IST daily: fails (GitHub then emails the owner) if the Sector Radar data or today's briefs are missing / over a day old.
 on:

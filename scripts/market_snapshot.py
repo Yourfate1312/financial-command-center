@@ -102,7 +102,7 @@ def nse_fii_dii():
 
 def main():
     now = dt.datetime.now(IST)
-    snap = {'generated_ist': now.strftime('%Y-%m-%d %H:%M'), 'note': 'Public market data for FCC briefs. Not investment advice.',
+    snap = {'generated_ist': now.strftime('%Y-%m-%d %H:%M'), 'note': 'Public market data for Dashboard briefs. Not investment advice.',
             'quotes': {}, 'unavailable': {}}
     for k, (sym, label, nd) in YAHOO.items():
         try:
@@ -134,13 +134,13 @@ def main():
         snap['unavailable']['fii_dii'] = f'NSE: {e}'[:200]
     for k in ('gift_nifty', 'mcx_gold', 'mcx_silver'):
         snap['unavailable'].setdefault(k, 'No free official API wired; use a dated news source or write "not confirmed".')
-    # FCC universe breadth (from the Sector Radar data, if present)
+    # Dashboard universe breadth (from the Sector Radar data, if present)
     try:
         d = json.load(open(os.path.join(ROOT, 'sectors', 'data.json')))
-        snap['fcc_breadth'] = {'asof': d['asof'], 'advances': d['adv'], 'declines': d['dec'], 'stocks': d['n'],
-                               'source': 'FCC Sector Radar (sectors/data.json)'}
+        snap['breadth'] = {'asof': d['asof'], 'advances': d['adv'], 'declines': d['dec'], 'stocks': d['n'],
+                               'source': 'Dashboard Sector Radar (sectors/data.json)'}
     except Exception as e:  # noqa: BLE001
-        snap['unavailable']['fcc_breadth'] = str(e)[:200]
+        snap['unavailable']['breadth'] = str(e)[:200]
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, 'w') as f:
         json.dump(snap, f, indent=1, ensure_ascii=False)

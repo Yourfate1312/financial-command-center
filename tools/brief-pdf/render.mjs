@@ -1,4 +1,4 @@
-// Render FCC market briefs (Markdown) to a clean A4 PDF.
+// Render Dashboard market briefs (Markdown) to a clean A4 PDF.
 // Usage: node render.mjs --out file.pdf [--private private.md] brief.md
 // The optional --private file (chat-only holdings/watchlist block) is placed first
 // and is never written anywhere except the output PDF.
@@ -54,7 +54,7 @@ const page = await browser.newPage();
 await page.setContent(html, { waitUntil: 'load' });
 await page.pdf({ path: out, format: 'A4', printBackground: true,
   displayHeaderFooter: true,
-  headerTemplate: `<div style="font-size:7pt;width:100%;padding:0 12mm;color:#7b8794;">FCC · ${title.replace(/</g,'&lt;')}</div>`,
+  headerTemplate: `<div style="font-size:7pt;width:100%;padding:0 12mm;color:#7b8794;">Dashboard · ${title.replace(/</g,'&lt;')}</div>`,
   footerTemplate: '<div style="font-size:7pt;width:100%;padding:0 12mm;color:#7b8794;text-align:right;">Analysis, not financial advice · page <span class="pageNumber"></span>/<span class="totalPages"></span></div>',
   margin: { top: '16mm', bottom: '16mm', left: '12mm', right: '12mm' } });
 await browser.close();

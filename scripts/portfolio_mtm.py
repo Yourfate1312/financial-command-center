@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""FCC — daily cost + mark-to-market of Portfolio holdings (runs with the market-brief schedule).
+"""Dashboard — daily cost + mark-to-market of Portfolio holdings (runs with the market-brief schedule).
 
 Reads holdings (investments, investment_lots, investment_sales) from Supabase, prices each one on
 Yahoo Finance (NSE `.NS`, then BSE `.BO`; category 'US Stocks' = US ticker converted at USD/INR; category
@@ -14,7 +14,7 @@ Shares (cost) = lot cost of the holdings; Shares (MTM) = their market value.
 (written by the scheduled run after researching each holding; stocks with nothing new are left out).
 
 The Supabase secret key is NOT in this file or the repo: the session's network proxy adds the
-`apikey` header for the FCC Supabase host. No holdings or figures are stored in this repo.
+`apikey` header for the Dashboard Supabase host. No holdings or figures are stored in this repo.
 
 Usage:
   python3 -I scripts/portfolio_mtm.py --session am|pm|adhoc [--dry-run]
@@ -115,11 +115,11 @@ def main():
         return add_updates(a.session, a.updates)
     H = holdings()
     if not H:
-        print("No holdings in FCC — nothing to mark.")
+        print("No holdings in Dashboard — nothing to mark.")
         return
     users = {h["user_id"] for h in H}
     if len(users) != 1:
-        sys.exit(f"Expected one FCC user, found {len(users)}")
+        sys.exit(f"Expected one Dashboard user, found {len(users)}")
     uid = users.pop()
     fx = None
     if any(h["cat"].lower().startswith("us") for h in H):

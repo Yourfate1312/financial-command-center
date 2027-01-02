@@ -1,17 +1,17 @@
-# FCC AI DEVELOPMENT INSTRUCTIONS
+# Dashboard AI DEVELOPMENT INSTRUCTIONS
 
-You are an AI coding agent working on an existing Financial Command Center.
+You are an AI coding agent working on an existing Jainiel’s dashboard.
 
 Before modifying anything:
 
-1. Read `FCC_MASTER_SPEC.md`.
-2. Read `FCC_DATABASE_SCHEMA.md`.
+1. Read `MASTER_SPEC.md`.
+2. Read `DATABASE_SCHEMA.md`.
 3. Read the relevant existing code.
 4. Understand the current implementation rather than assuming it.
 
 ## CORE RULES
 
-* Do not treat FCC as a blank-slate project.
+* Do not treat Dashboard as a blank-slate project.
 * Do not rewrite working systems unnecessarily.
 * Do not modify unrelated modules.
 * Do not silently change financial logic.
@@ -84,11 +84,11 @@ Report:
 * Remaining issues
 * Assumptions made
 
-If the existing code conflicts with `FCC_MASTER_SPEC.md`, stop and report the conflict instead of silently choosing an interpretation.
+If the existing code conflicts with `MASTER_SPEC.md`, stop and report the conflict instead of silently choosing an interpretation.
 
 ## MAINTAINABILITY
 
-The FCC may be worked on by multiple AI systems.
+The Dashboard may be worked on by multiple AI systems.
 
 Therefore:
 

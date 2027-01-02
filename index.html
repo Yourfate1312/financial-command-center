@@ -449,7 +449,7 @@
     S.vis = { sports: p.data?.sports_brief_public === true };
     S.bs = p.data?.books_start || null; S.gLimit = p.data?.gambling_monthly_limit ? Number(p.data.gambling_monthly_limit) : null;
     S.accounts = a.data || []; S.loans = l.data || []; S.ledger = g.data || []; S.sessions = s.data || []; S.stmts = c.data || [];
-    // Bets: P/L-only log (no effect on balances or Net Worth). Loaded separately so a problem here never blocks FCC.
+    // Bets: P/L-only log (no effect on balances or Net Worth). Loaded separately so a problem here never blocks the app.
     const b = await sb.from('bets').select('*').order('bet_date', { ascending: false }).order('created_at', { ascending: false });
     S.bets = b.error ? [] : (b.data || []); S.betsErr = b.error ? b.error.message : '';
     const k = await sb.from('stake_sessions').select('*').order('session_date', { ascending: false }).order('created_at', { ascending: false });
@@ -461,7 +461,7 @@
       const mig = /balance_ledger|game_sessions|tmpl|does not exist|schema cache/i.test(e.message);
       $('home-open-banner').style.display = 'block';
       $('home-open-banner').innerHTML = mig
-        ? 'The dashboard is waiting for its database update (Migration 031 — see FCC_PENDING_PC_TASKS.md, to be run from your PC).<br>Meanwhile use the previous version: <a href="legacy-full.html" style="color:var(--amber);">open the old FCC</a>.'
+        ? 'The dashboard is waiting for its database update (Migration 031 — see PENDING_PC_TASKS.md, to be run from your PC).<br>Meanwhile use the previous version: <a href="legacy-full.html" style="color:var(--amber);">open the old Dashboard</a>.'
         : 'Could not load your data: ' + esc(e.message) + ' — check your internet and refresh.';
       return;
     }
@@ -641,7 +641,7 @@
       const q = (s) => '"' + String(s ?? '').replace(/"/g, '""') + '"';
       const csv = ['Date,Item,Type,Before,After,EMI before,EMI after,Change,Net Worth after,Note,Recorded at']
         .concat(rows.map((r) => [r.as_of, q(r.label), SRC[r.source] || r.source, r.old_value ?? '', r.new_value ?? '', r.old_extra ?? '', r.new_extra ?? '', r.change, r.nw_after, q(r.note), r.created_at].join(','))).join('\n');
-      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = `fcc-ledger-${istToday()}.csv`; a.click();
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = `ledger-${istToday()}.csv`; a.click();
     };
   }
 
@@ -1060,7 +1060,7 @@
 
   // ---------- PORTFOLIO (securities; INFORMATION ONLY — never changes Net Worth) ----------
   // Holdings come from investments / investment_lots / investment_sales (RLS: own rows only).
-  // Prices: FCC Sector Radar end-of-day data (sectors/data.json, ~1,370 NSE stocks). Unlisted symbols (MFs, ETFs outside the universe) show at cost.
+  // Prices: Dashboard Sector Radar end-of-day data (sectors/data.json, ~1,370 NSE stocks). Unlisted symbols (MFs, ETFs outside the universe) show at cost.
   const PF = { rows: [], asof: null, realised: 0 };
   // Crypto holdings = investments with category 'Crypto'; priced live in INR from CoinGecko (public API, called from this browser only).
   const CG_IDS = { BTC: 'bitcoin', ETH: 'ethereum', SOL: 'solana', XRP: 'ripple', BNB: 'binancecoin', DOGE: 'dogecoin', ADA: 'cardano', TRX: 'tron',
@@ -1463,7 +1463,7 @@
       const q = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
       const rows = [['Date', 'Sport', 'Match · pick', 'Stake', 'Odds', 'Result', 'Return', 'P/L'], ...S.bets.map((b) => [b.bet_date, b.sport, b.match, b.stake, b.odds, ({ win: 'Won', loss: 'Lost', push: 'Void', pending: 'Pending' }[b.outcome] || b.outcome), b.outcome === 'pending' ? '' : betReturn(b).toFixed(2), b.outcome === 'pending' ? '' : betNet(b).toFixed(2)])];
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([rows.map((r) => r.map(q).join(',')).join('\n')], { type: 'text/csv' }));
-      a.download = `fcc-bets-${istToday()}.csv`; a.click(); URL.revokeObjectURL(a.href);
+      a.download = `bets-${istToday()}.csv`; a.click(); URL.revokeObjectURL(a.href);
     };
     // Odds board (from the Sports Briefing chat: brief_files 'odds'). Tap a price to pre-fill the form.
     const od = await loadOdds(), box = $('bt-board');
@@ -1645,7 +1645,7 @@
     'balance_ledger', 'game_sessions', 'net_worth_snapshots', 'transactions', 'bets', 'briefs', 'brief_files', 'private_briefs', 'trades', 'crypto_trades', 'investments', 'investment_lots', 'investment_sales',
     'emi_plans', 'emi_schedule', 'rewards', 'goals', 'documents', 'account_reconciliations'];
   async function downloadBackup() {
-    const out = { app: 'FCC', schema_version: 'migration_031', exported_at: new Date().toISOString(), user_id: S.uid, tables: {}, errors: {} };
+    const out = { app: 'Dashboard', schema_version: 'migration_031', exported_at: new Date().toISOString(), user_id: S.uid, tables: {}, errors: {} };
     showMsg($('backup-err'), ''); showMsg($('backup-ok'), '');
     for (const t of BACKUP_TABLES) {
       const rows = []; let from = 0;
@@ -1660,7 +1660,7 @@
     if (core.length) { const m = 'Backup failed for: ' + core.join(', ') + '. Nothing downloaded.'; showMsg($('backup-err'), m); alert(m); return false; }
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 1)], { type: 'application/json' }));
-    a.download = `fcc-backup-${istToday()}.json`; a.click();
+    a.download = `dashboard-backup-${istToday()}.json`; a.click();
     const n = Object.values(out.tables).reduce((t, r) => t + r.length, 0);
     showMsg($('backup-ok'), `Downloaded ${n} rows from ${Object.keys(out.tables).length - Object.keys(out.errors).length} tables.`);
     return true;
@@ -1668,7 +1668,7 @@
   $('backup-btn').onclick = downloadBackup;
 
   // ---------- APP LOCK (device-only PIN + optional Face ID / fingerprint) ----------
-  // A convenience lock for THIS device: it hides FCC and delays loading any data until
+  // A convenience lock for THIS device: it hides the app and delays loading any data until
   // unlocked. It is not server security — Supabase login + RLS still protect the data.
   // Stored in localStorage: a salted PBKDF2 hash of the PIN (never the PIN itself) and,
   // if enabled, the id of a WebAuthn platform credential (Face ID / fingerprint).
@@ -1715,7 +1715,7 @@
     const cred = await navigator.credentials.create({ publicKey: {
       challenge: crypto.getRandomValues(new Uint8Array(32)),
       rp: { name: 'Jainiel’s dashboard' },
-      user: { id: crypto.getRandomValues(new Uint8Array(16)), name: 'fcc-app-lock', displayName: 'Dashboard app lock' },
+      user: { id: crypto.getRandomValues(new Uint8Array(16)), name: 'dashboard-app-lock', displayName: 'Dashboard app lock' },
       pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
       authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'discouraged' },
       timeout: 60000, attestation: 'none'

@@ -1,38 +1,39 @@
-# FCC CHANGELOG
+# Dashboard CHANGELOG
 
-## 2027-01-02 — App renamed "Jainiel’s dashboard"
-- Display name only, at the owner's request: browser title, sign-in, header, lock screen, in-app wording, home-screen label ("Jainiel’s") and icons ("JD"). Links, repo name, database, saved device settings, backup file names and the word "FCC" in docs and scripts are unchanged.
+## 2027-01-02 — App renamed "Jainiel’s dashboard"; old name removed
+- Display name, icons ("JD"), home-screen label, in-app wording, older full version, download file names, brief PDF header, docs and scripts all use the new name. Docs lost their old prefix (for example `CHANGELOG.md`), as did four scripts: `backup.py`, `card_ingest.py`, `integrity.py`, `reconcile.py`. `briefs/market.json` key is now `breadth`.
+- Kept on purpose: the repo name and links; database function names and the `fcc.*` settings saved on each device (never shown; renaming them can break a running app); old migrations, which are a record of what ran. New database functions should not use the prefix.
 
-**Files modified:** index.html, manifest.webmanifest, sw.js (cache v7), icons/, FCC_MASTER_SPEC.md, FCC_PENDING_PC_TASKS.md, FCC_CHANGELOG.md
-**Database changes:** none
+**Files modified:** all docs, scripts, index.html, legacy-full.html, manifest.webmanifest, sw.js (cache v8), icons/, sectors/, tools/, briefs/market.json, .github/workflows/
+**Database changes:** wording only, in saved briefs and brief working files
 
 ## 2027-01-01 — "To recover" counts the MTF loan
 - Shares bought on broker margin (MTF) were in Portfolio (MTM) while the loan behind them was left out, so To recover was understated. It is now money put in + MTF loan owed − market value, in the Portfolio tile, its notes, Copy for Claude and the `portfolio_mtm.py` printout. The loan is any open creditor with "MTF" in its name; with none, the figure is unchanged.
 - Net Worth, Portfolio (cost) and Portfolio (MTM) are unchanged (the loan was already a creditor).
 
-**Files modified:** index.html, scripts/portfolio_mtm.py, FCC_MASTER_SPEC.md, FCC_DATABASE_SCHEMA.md, FCC_CHANGELOG.md
+**Files modified:** index.html, scripts/portfolio_mtm.py, MASTER_SPEC.md, DATABASE_SCHEMA.md, CHANGELOG.md
 **Database changes:** none
 
 ## 2026-12-30 — Market briefs locked to private (Migration 043)
 - Market briefs now include the owner's portfolio, so the Public option is gone for them: database constraint `market_briefs_always_private`, `scripts/brief_store.py` never writes them to `public/`, and Settings shows "Always private". Sports keeps its Private / Public choice.
 
-**Files modified:** migrations/043_market_briefs_locked.sql, scripts/brief_store.py, index.html, briefs/README.md, FCC_DATABASE_SCHEMA.md, FCC_MASTER_SPEC.md, FCC_CHANGELOG.md
+**Files modified:** migrations/043_market_briefs_locked.sql, scripts/brief_store.py, index.html, briefs/README.md, DATABASE_SCHEMA.md, MASTER_SPEC.md, CHANGELOG.md
 **Database changes:** check constraint on `profiles.market_brief_public`
 
 ## 2026-12-30 — Market and sports briefs are private (Migration 042)
 - Briefs, their working files and PDFs moved from this public repo to Supabase: tables `briefs` and `brief_files`, private storage bucket `briefs`. Only the owner's login can read them; the app cannot write them. Every copy was compared with the original before the public files were removed. Earlier versions remain in this repo's history.
 - **Settings → Who can see my briefs:** Private / Public for market and for sports (default Private). A change applies from the next brief. Balances, portfolio and holdings pages have no Public option.
 - `scripts/brief_store.py` pull / push replaces committing briefs. `briefs/` and `sports/` are now git-ignored working folders; `briefs/market.json` (public price snapshot) stays.
-- Missing-brief check moved from the GitHub freshness workflow (which cannot see private data) to `scripts/fcc_integrity.py` in the 20:40 IST task.
+- Missing-brief check moved from the GitHub freshness workflow (which cannot see private data) to `scripts/integrity.py` in the 20:40 IST task.
 - Nightly backup and Settings → Backup include both tables (not the PDFs).
 
-**Files modified:** migrations/042_briefs_private.sql, scripts/brief_store.py, scripts/fcc_backup.py, scripts/fcc_integrity.py, scripts/freshness_check.py, index.html, .gitignore, briefs/, sports/, FCC_DATABASE_SCHEMA.md, FCC_MASTER_SPEC.md, FCC_CHANGELOG.md
+**Files modified:** migrations/042_briefs_private.sql, scripts/brief_store.py, scripts/backup.py, scripts/integrity.py, scripts/freshness_check.py, index.html, .gitignore, briefs/, sports/, DATABASE_SCHEMA.md, MASTER_SPEC.md, CHANGELOG.md
 **Database changes:** tables `briefs`, `brief_files`; bucket `briefs`; `profiles.market_brief_public`, `profiles.sports_brief_public`
 
 ## 2026-12-30 — No separate Private tab
 - Owner: no separate private section. Holdings news and positions now open above the market brief of the same date and session; ad hoc pages (e.g. a holdings review) have their own entry in the Brief date list. Storage and access are unchanged (`private_briefs`, owner only).
 
-**Files modified:** index.html, FCC_MASTER_SPEC.md, FCC_CHANGELOG.md
+**Files modified:** index.html, MASTER_SPEC.md, CHANGELOG.md
 
 ## 2026-12-30 — Private pages in the Brief tab (Migration 041)
 - Brief has a third switch, **Private**: holdings news, positions, holdings reviews and portfolio impact. Pages live in Supabase (`private_briefs`), never in this repo, and nothing is kept on the device.
@@ -40,16 +41,16 @@
 - The table refuses text that looks like a PAN, an account / card number (9+ digits in a row), or an OTP / CVV / password. Links are not checked.
 - Included in the nightly backup and in Settings → Backup.
 
-**Files modified:** migrations/041_private_briefs.sql, scripts/private_brief_push.py, scripts/fcc_backup.py, index.html, FCC_DATABASE_SCHEMA.md, FCC_MASTER_SPEC.md, FCC_CHANGELOG.md
+**Files modified:** migrations/041_private_briefs.sql, scripts/private_brief_push.py, scripts/backup.py, index.html, DATABASE_SCHEMA.md, MASTER_SPEC.md, CHANGELOG.md
 **Database changes:** table `private_briefs`; function `fcc_private_text_ok`
 
 ## 2026-12-28 — Security gaps closed (Migration 040)
 - The old EMI functions (`create_emi_plan`, `record_emi_payment`, `foreclose_emi_plan`) can no longer be called by visitors or logged-in users. Only the retired `legacy-full.html` used them, so its EMI buttons no longer work.
 - New sign-ups are switched off in Supabase; the existing login is unaffected.
 - supabase-js is fixed at 2.121.0 with an integrity hash, so a changed file will not load. Upgrades are now manual: change the version and the hash together.
-- `fcc_reconcile.py` looks up the owner from the account; no user ID in the repo files. Never put one in a script again.
+- `reconcile.py` looks up the owner from the account; no user ID in the repo files. Never put one in a script again.
 
-**Files modified:** migrations/040_lock_emi_functions.sql, index.html, legacy-full.html, scripts/fcc_reconcile.py, FCC_CHANGELOG.md
+**Files modified:** migrations/040_lock_emi_functions.sql, index.html, legacy-full.html, scripts/reconcile.py, CHANGELOG.md
 **Database changes:** execute rights on three functions; Auth setting `disable_signup` = true
 
 ## 2026-12-27 — Cleaner screens and new look
@@ -63,47 +64,47 @@ Display only: no migration, and no calculation, record or save path changes.
 - **Settings:** five sections that open when tapped.
 - **Look:** Inter font, rounded cards, line icons; amber mainly for actions, the active tab and edits. Net Worth chart has a ₹ scale and a touch / hover readout.
 
-**Files modified:** index.html, manifest.webmanifest, FCC_CHANGELOG.md, FCC_MASTER_SPEC.md
+**Files modified:** index.html, manifest.webmanifest, CHANGELOG.md, MASTER_SPEC.md
 
 ## 2026-12-27 — Brief: PDF button and in-page viewer
 - Brief → Market shows **Open PDF** and a **Text / PDF** switch when `briefs/pdf/<id>.pdf` exists for the selected brief (hidden for older briefs and sports). The Text / PDF choice is remembered on the device; browsers that can't show a PDF in a page (e.g. Android Chrome) get the button only.
 - Switching dates quickly no longer lets a slower, earlier brief overwrite the newer one. No migration.
 
-**Files modified:** index.html, FCC_CHANGELOG.md, FCC_MASTER_SPEC.md
+**Files modified:** index.html, CHANGELOG.md, MASTER_SPEC.md
 
 ## 2026-12-27 — Portfolio MTM moved to the Market Brief chat
-- The 07:40 / 19:40 IST portfolio MTM + stock-update tasks now run and report in the **"Market Brief"** chat; the FCC chat copies are switched off. Same script, times and marks; nothing changes in the app.
-- Owner rule: the FCC chat is only for edits and changes to FCC. It keeps the 20:40 checks, 21:20 reconciliation, 23:40 backup and the month-end pack.
+- The 07:40 / 19:40 IST portfolio MTM + stock-update tasks now run and report in the **"Market Brief"** chat; the Dashboard chat copies are switched off. Same script, times and marks; nothing changes in the app.
+- Owner rule: the Dashboard chat is only for edits and changes to Dashboard. It keeps the 20:40 checks, 21:20 reconciliation, 23:40 backup and the month-end pack.
 
 ## 2026-12-22 — Statement reconciliation (Migration 039)
-- `fcc_reconcile(account, date, statement_balance, note, source)` records a statement's closing balance against FCC's balance for that account on that date (from the ledger) and stores the difference. Comparison only; never changes a balance. New `account_reconciliations.source`.
-- `scripts/fcc_reconcile.py` records one reconciliation; `scripts/open_pdf.py` opens a password-protected statement PDF and prints its text — name+DOB statements (Kotak, CSB) by trying the 366 day/month combinations locally (no DOB stored), PAN/CRN statements with a one-time password that is never written anywhere.
+- `fcc_reconcile(account, date, statement_balance, note, source)` records a statement's closing balance against Dashboard's balance for that account on that date (from the ledger) and stores the difference. Comparison only; never changes a balance. New `account_reconciliations.source`.
+- `scripts/reconcile.py` records one reconciliation; `scripts/open_pdf.py` opens a password-protected statement PDF and prints its text — name+DOB statements (Kotak, CSB) by trying the 366 day/month combinations locally (no DOB stored), PAN/CRN statements with a one-time password that is never written anywhere.
 - Daily statement watcher (21:20 IST) scans the connected inboxes, reconciles each new statement, labels the email, and reports matches / differences. Books start 21 Dec, so the first real reconciliation is the December statements (early January).
 
-**Files modified:** migrations/039_reconcile.sql, scripts/fcc_reconcile.py, scripts/open_pdf.py, FCC_DATABASE_SCHEMA.md, FCC_CHANGELOG.md
+**Files modified:** migrations/039_reconcile.sql, scripts/reconcile.py, scripts/open_pdf.py, DATABASE_SCHEMA.md, CHANGELOG.md
 **Database changes:** `account_reconciliations.source`; new `fcc_reconcile`
 
 ## 2026-12-22 — Groww at true market value + "To recover" (Migration 038)
 - Fix: Net Worth at market used cost + (holdings MV − holdings lot cost), so the part of cost not in any share stayed at cost and overstated market value. Now Groww at market = **holdings at market + broker wallet cash** (`accounts.mtm_cash`, owner-supplied); `mtm_adjust` = market − cost. Nothing is written off: cost = money put in.
-- Portfolio tiles: **Portfolio (cost) · money put in**, **Portfolio (MTM)**, **To recover** (money put in − market), **Shares (cost)**, **Shares (MTM)**. `portfolio_mtm.py` and `fcc_integrity.py` use the same definitions.
-- Requested by the owner via the Market Brief chat and confirmed in the FCC chat (four figures kept).
+- Portfolio tiles: **Portfolio (cost) · money put in**, **Portfolio (MTM)**, **To recover** (money put in − market), **Shares (cost)**, **Shares (MTM)**. `portfolio_mtm.py` and `integrity.py` use the same definitions.
+- Requested by the owner via the Market Brief chat and confirmed in the Dashboard chat (four figures kept).
 
-**Files modified:** migrations/038_portfolio_market_value.sql, index.html, scripts/portfolio_mtm.py, scripts/fcc_integrity.py, FCC_DATABASE_SCHEMA.md, FCC_MASTER_SPEC.md, FCC_CHANGELOG.md
+**Files modified:** migrations/038_portfolio_market_value.sql, index.html, scripts/portfolio_mtm.py, scripts/integrity.py, DATABASE_SCHEMA.md, MASTER_SPEC.md, CHANGELOG.md
 **Database changes:** `accounts.mtm_cash`; `fcc_portfolio_mtm_apply` redefined
 
 ## 2026-12-21 — Nightly backups, daily integrity check, month-end pack
-- **Nightly backup** at 23:40 IST: `scripts/fcc_backup.py` exports every FCC table to one JSON (with a net-worth-vs-ledger check), uploaded to the owner's private Google Drive folder "FCC Backups"; 30 days kept. Pre-opening history and earlier private snapshots archived there once. Nothing goes to the repo.
-- **Daily integrity check** in the 20:40 IST run: `scripts/fcc_integrity.py` (read-only) — Net Worth = ledger, Stake provision, FD accrual / maturities, cards vs statements, open Stake updates, gambling month vs limit, portfolio marks, Groww MTM.
+- **Nightly backup** at 23:40 IST: `scripts/backup.py` exports every Dashboard table to one JSON (with a net-worth-vs-ledger check), uploaded to the owner's private Google Drive folder "Dashboard Backups"; 30 days kept. Pre-opening history and earlier private snapshots archived there once. Nothing goes to the repo.
+- **Daily integrity check** in the 20:40 IST run: `scripts/integrity.py` (read-only) — Net Worth = ledger, Stake provision, FD accrual / maturities, cards vs statements, open Stake updates, gambling month vs limit, portfolio marks, Groww MTM.
 - **Month-end pack** on the 1st at 09:40 IST: a private page with the balance sheet, Net Worth bridge, gambling vs limit, four portfolio figures, debt movement and takeaways.
 
-**Files modified:** scripts/fcc_backup.py, scripts/fcc_integrity.py, FCC_CHANGELOG.md
+**Files modified:** scripts/backup.py, scripts/integrity.py, CHANGELOG.md
 **Database changes:** None
 
 ## 2026-12-21 — App lock: cold start follows the auto-lock timer
-- Fix: a fresh app start always asked for the PIN, so on phones (which often close a backgrounded app) "After 1 / 5 / 15 minutes" behaved like "Immediately". Now a cold start opens straight in if FCC was left unlocked less than the auto-lock time ago; "Immediately", a manual Lock Now, or no record of leaving still ask for the PIN. The time left is recorded on hide/close and never pushed later by a later close.
+- Fix: a fresh app start always asked for the PIN, so on phones (which often close a backgrounded app) "After 1 / 5 / 15 minutes" behaved like "Immediately". Now a cold start opens straight in if Dashboard was left unlocked less than the auto-lock time ago; "Immediately", a manual Lock Now, or no record of leaving still ask for the PIN. The time left is recorded on hide/close and never pushed later by a later close.
 - The setting is stored per device and per link (GitHub Pages and the Vercel backup are separate sites with separate storage).
 
-**Files modified:** index.html, FCC_CHANGELOG.md
+**Files modified:** index.html, CHANGELOG.md
 **Database changes:** None
 
 ## 2026-12-21 — Groww at MTM with cost alongside, FD terms, gambling guardrail (Migration 037)
@@ -112,7 +113,7 @@ Display only: no migration, and no calculation, record or save path changes.
 - **FD terms** entered for both FDs (auto-renewal); interest now accrues daily.
 - **Gambling guardrail:** `profiles.gambling_monthly_limit` (Migration 037). Gambling tab shows this month's combined P&L (snooker + cards + Stake + settled bets) against the limit, with warnings at 75% / 100% on the Gambling tab, Home and in the 20:40 check. Information only — nothing is blocked.
 
-**Files modified:** index.html, scripts/portfolio_mtm.py, migrations/037_gambling_limit.sql, FCC_DATABASE_SCHEMA.md, FCC_MASTER_SPEC.md, FCC_PENDING_PC_TASKS.md, FCC_CHANGELOG.md
+**Files modified:** index.html, scripts/portfolio_mtm.py, migrations/037_gambling_limit.sql, DATABASE_SCHEMA.md, MASTER_SPEC.md, PENDING_PC_TASKS.md, CHANGELOG.md
 **Database changes:** `profiles.gambling_monthly_limit`; FD terms (data); Groww `mtm_source` re-linked (data)
 
 ## 2026-12-21 — Crypto dashboard: market pulse, screener columns, crypto MTM
@@ -122,15 +123,15 @@ Display only: no migration, and no calculation, record or save path changes.
 - **Crypto holdings:** `scripts/portfolio_mtm.py` now marks category *Crypto* at CoinGecko's live INR price (day change = 24h), so crypto gets the same daily MTM and stock updates as shares; Portfolio's Crypto table already showed live ₹ prices.
 - Strip label: "BTC share (tracked coins)" vs the pulse's whole-market dominance (which includes stablecoins).
 
-**Files modified:** sectors/crypto/index.html, sectors/crypto/pipeline/refresh-crypto.mjs, sectors/crypto/data.json, scripts/portfolio_mtm.py, FCC_CHANGELOG.md
+**Files modified:** sectors/crypto/index.html, sectors/crypto/pipeline/refresh-crypto.mjs, sectors/crypto/data.json, scripts/portfolio_mtm.py, CHANGELOG.md
 **Database changes:** None
 
 ## 2026-12-21 — Crypto Sector Radar
-- New **FCC → Sectors → Crypto** (switch beside *Indian stocks*; choice remembered): RRG, leaderboard, timeline, top coins and watchlist for **18 crypto sectors** (~240 liquid coins from CoinGecko's top 500), benchmarked to the whole crypto market. Same method as the stock radar (weekly RS, EMA10/EMA30 RS-Ratio, 4-week RS-Momentum, 2-year RMS scaling, 20%-capped market-cap baskets).
+- New **Dashboard → Sectors → Crypto** (switch beside *Indian stocks*; choice remembered): RRG, leaderboard, timeline, top coins and watchlist for **18 crypto sectors** (~240 liquid coins from CoinGecko's top 500), benchmarked to the whole crypto market. Same method as the stock radar (weekly RS, EMA10/EMA30 RS-Ratio, 4-week RS-Momentum, 2-year RMS scaling, 20%-capped market-cap baskets).
 - Sectors from CoinGecko's own category lists, one per coin in a fixed priority order, plus a few documented overrides (e.g. NEAR / ICP as Layer 1). Stablecoins, wrapped / bridged / liquid-staking tokens and tokenized gold / stocks / funds excluded.
 - Data: Yahoo Finance daily closes (00:00 UTC) + CoinGecko circulating supply, free, no keys. `.github/workflows/crypto-radar.yml` refreshes daily at 05:40 IST (catch-up 07:10). Strip: Bitcoin, Ethereum, ETH/BTC, BTC dominance, Crypto Market index, coin A/D.
 
-**Files added/modified:** sectors/crypto/ (index.html, data.json, README.md, pipeline/), .github/workflows/crypto-radar.yml, index.html, FCC_MASTER_SPEC.md, FCC_CHANGELOG.md
+**Files added/modified:** sectors/crypto/ (index.html, data.json, README.md, pipeline/), .github/workflows/crypto-radar.yml, index.html, MASTER_SPEC.md, CHANGELOG.md
 **Database changes:** None
 
 ## 2026-12-21 — Portfolio at cost, MTM per stock, stock updates (Migration 036)
@@ -138,7 +139,7 @@ Display only: no migration, and no calculation, record or save path changes.
 - **MTM per stock only:** Portfolio shows each stock's price, day move, MTM value and MTM P&L vs its own lot cost; total tiles are cost only. A cost check shows the part of portfolio cost not allocated to any stock.
 - **Stock updates:** `portfolio_marks.updates` holds per-stock notes; the 07:40 / 19:40 runs research news for each holding and save it with `portfolio_mtm.py --updates`; shown under each stock.
 
-**Files modified:** migrations/036_portfolio_cost_nw.sql, scripts/portfolio_mtm.py, index.html, FCC_DATABASE_SCHEMA.md, FCC_MASTER_SPEC.md, FCC_CHANGELOG.md
+**Files modified:** migrations/036_portfolio_cost_nw.sql, scripts/portfolio_mtm.py, index.html, DATABASE_SCHEMA.md, MASTER_SPEC.md, CHANGELOG.md
 **Database changes:** `portfolio_marks.updates`; linked accounts released (Net Worth at cost)
 
 ## 2026-12-21 — Net Worth at market value (Migration 035)
@@ -148,65 +149,65 @@ Display only: no migration, and no calculation, record or save path changes.
 - App: Home group "Investments (MTM)", ledger shows the MTM part of each move.
 - Cost kept for comparison: account balances stay at cost; Home shows **Net Worth at cost** and the MTM difference under the headline figure; Portfolio's *Daily cost & MTM* table keeps both for every mark; each ledger MTM row shows the before/after MTM part.
 
-**Files modified:** migrations/035_nw_at_mtm.sql, scripts/portfolio_mtm.py, index.html, FCC_DATABASE_SCHEMA.md, FCC_MASTER_SPEC.md, FCC_CHANGELOG.md
+**Files modified:** migrations/035_nw_at_mtm.sql, scripts/portfolio_mtm.py, index.html, DATABASE_SCHEMA.md, MASTER_SPEC.md, CHANGELOG.md
 **Database changes:** `accounts.mtm_source`, `mtm_adjust`, `mtm_as_of`; `fcc_reset_nw`, `fcc_ledger_accounts`, `fcc_open_books` redefined; new `fcc_portfolio_mtm_apply`
 
 ## 2026-12-21 — Daily portfolio cost & MTM (Migration 034)
-- `scripts/portfolio_mtm.py` marks every holding to market (Yahoo Finance: NSE `.NS` → BSE `.BO`; US stocks × USD/INR) and upserts one row per date and session into `portfolio_marks`. Runs at the market-brief times (07:40 and 19:40 IST, Mon–Fri) as scheduled tasks in the FCC chat; secret key from the network proxy, no holdings or figures in the repo.
+- `scripts/portfolio_mtm.py` marks every holding to market (Yahoo Finance: NSE `.NS` → BSE `.BO`; US stocks × USD/INR) and upserts one row per date and session into `portfolio_marks`. Runs at the market-brief times (07:40 and 19:40 IST, Mon–Fri) as scheduled tasks in the Dashboard chat; secret key from the network proxy, no holdings or figures in the repo.
 - Portfolio uses the latest mark for prices (ETFs and US stocks now priced, not shown at cost) and adds a **Daily cost & MTM** table (cost, MTM, unrealised, day change, change vs previous mark).
 - Information only — Net Worth still carries investment accounts at cost.
 
-**Files modified:** scripts/portfolio_mtm.py, migrations/034_portfolio_marks.sql, index.html, FCC_DATABASE_SCHEMA.md, FCC_MASTER_SPEC.md, FCC_CHANGELOG.md
+**Files modified:** scripts/portfolio_mtm.py, migrations/034_portfolio_marks.sql, index.html, DATABASE_SCHEMA.md, MASTER_SPEC.md, CHANGELOG.md
 **Database changes:** new table `portfolio_marks`
 
 ## 2026-12-21 — Gambling section (Migration 033)
 - Tab **Sessions → Gambling** with chips **Snooker · Cards · Stake · Bets**.
 - **Snooker / Cards:** session-wise P&L (won/lost ₹), settled to a cash/bank account **or a person** (win → Dr up / Cr down; loss → the reverse). Venue, players, note; running total, win rate, best/worst, by month and by venue. Edits refused — delete (auto-reversed) and re-enter. Old `poker` rows show under Cards.
-- **Stake:** one update = new Stake balance + new figure for each Stake person (or a new one). FCC posts all of it in one `fcc_update` (tax provision follows), and checks it: P&L implied = ΔStake + Δpeople (Dr +, Cr −) against the P&L the owner noted. Mismatch is refused unless saved as *unreconciled* (difference kept); P&L can be left *on hold* and added later.
+- **Stake:** one update = new Stake balance + new figure for each Stake person (or a new one). Dashboard posts all of it in one `fcc_update` (tax provision follows), and checks it: P&L implied = ΔStake + Δpeople (Dr +, Cr −) against the P&L the owner noted. Mismatch is refused unless saved as *unreconciled* (difference kept); P&L can be left *on hold* and added later.
 - Built-in checks run live: backup → dry run with rollback → commit; Net Worth and ledger unchanged by the migration.
 
-**Files modified:** index.html, migrations/033_gambling.sql, FCC_MASTER_SPEC.md, FCC_DATABASE_SCHEMA.md, FCC_CHANGELOG.md
+**Files modified:** index.html, migrations/033_gambling.sql, MASTER_SPEC.md, DATABASE_SCHEMA.md, CHANGELOG.md
 **Database changes:** `game_sessions` (+ `cards`, `loan_id`, `venue`, `players`; account or person), new `stake_sessions`, functions `fcc_stake_session`, `fcc_stake_session_pnl`
 
-## 2026-12-18 — Credit Card Auditor chat linked to FCC
-- New **"Credit Card Auditor"** chat (Claude app) audits Kotak and IDFC card statements from Gmail and ends each audit with an **FCC entry** block for Update → Credit cards — statement (statement date, outstanding excl. EMI, EMI outstanding incl. future interest + GST).
+## 2026-12-18 — Credit Card Auditor chat linked to Dashboard
+- New **"Credit Card Auditor"** chat (Claude app) audits Kotak and IDFC card statements from Gmail and ends each audit with an **Dashboard entry** block for Update → Credit cards — statement (statement date, outstanding excl. EMI, EMI outstanding incl. future interest + GST).
 - Owner enters the figures; nothing is written to Supabase from the chat, and no statement figures are stored in this public repo. Provisional figures wait until the bank's own statement confirms them.
 
-**Files modified:** FCC_MASTER_SPEC.md, FCC_CHANGELOG.md
+**Files modified:** MASTER_SPEC.md, CHANGELOG.md
 **Database changes:** None (existing card template and `cc_statements`)
 
 ## 2026-12-18 — Card writer script + main-only rule
-- `scripts/fcc_card_ingest.py`: writes one audited card statement to `cc_statements` (same checks as Update → Credit cards: not future, not before books start, never over a newer statement, same date replaced, figures verified after write). Uses the Supabase secret key supplied by the environment's network proxy; no key or figures in the repo.
-- Owner rule: all edits go straight to `main` (FCC_AI_INSTRUCTIONS.md → BRANCHES).
+- `scripts/card_ingest.py`: writes one audited card statement to `cc_statements` (same checks as Update → Credit cards: not future, not before books start, never over a newer statement, same date replaced, figures verified after write). Uses the Supabase secret key supplied by the environment's network proxy; no key or figures in the repo.
+- Owner rule: all edits go straight to `main` (AI_INSTRUCTIONS.md → BRANCHES).
 
-**Files modified:** scripts/fcc_card_ingest.py, FCC_AI_INSTRUCTIONS.md, FCC_CHANGELOG.md
+**Files modified:** scripts/card_ingest.py, AI_INSTRUCTIONS.md, CHANGELOG.md
 **Database changes:** None
 
 ## 2026-12-18 — Portfolio: Crypto table
 - Portfolio now shows overall tiles (total value, cost, unrealised, realised) plus separate **Securities** and **Crypto** sections, each with its own tiles and table.
 - Crypto = investments with category `Crypto`; live INR prices and 24h change from CoinGecko (public, CORS-enabled, called from the browser; unknown symbols resolved via CoinGecko search). Information only — Net Worth unchanged.
-- `sw.js` cache → `fcc-shell-v6`.
+- `sw.js` cache → `app-shell-v6`.
 
-**Files modified:** index.html, sw.js, FCC_MASTER_SPEC.md, FCC_CHANGELOG.md
+**Files modified:** index.html, sw.js, MASTER_SPEC.md, CHANGELOG.md
 **Database changes:** None
 
 ## 2026-12-18 — Portfolio screen + securities work moves to the Market Brief chat
-- **Rule amendment (owner):** anything securities-related (portfolio, holdings, F&O, market sections of the briefs) may be created, edited or deleted from the "Market Brief" chat. Other development stays in the FCC chat.
+- **Rule amendment (owner):** anything securities-related (portfolio, holdings, F&O, market sections of the briefs) may be created, edited or deleted from the "Market Brief" chat. Other development stays in the Dashboard chat.
 - New **Portfolio** screen (8th tab; "Folio" on the phone bar): holdings from `investments` / `investment_lots` / `investment_sales`, priced at the Sector Radar end-of-day close; tiles for market value, cost, unrealised and realised P&L, day change; table with weights; cost check against at-cost investment accounts; "Copy for Claude" summary. **Information only — Net Worth unchanged.** Unpriced holdings (MFs, ETFs outside the radar) are shown at cost.
 - Briefs: morning brief now 13 sections and evening 14, adding an **F&O dashboard** (OI walls, PCR, max pain, FII index-futures positioning, ban list, buildup, VIX-implied move) and **defined-risk F&O setups** (≈₹10k max loss each; evening reviews open setups). New public logs `briefs/fii_dii.json` (FII/DII running tally) and `briefs/fo_setups.json` (setup tracking). Earlier this week (16 Dec) the briefs adopted the Daily Market Brief sourcing rules (two sources, footnotes, Biggest Movers, IPO Watch).
-- `sw.js` cache bumped to `fcc-shell-v5`.
+- `sw.js` cache bumped to `app-shell-v5`.
 
-**Files modified:** index.html, sw.js, FCC_MASTER_SPEC.md, FCC_CHANGELOG.md
+**Files modified:** index.html, sw.js, MASTER_SPEC.md, CHANGELOG.md
 **Database changes:** None (uses existing tables; RLS unchanged)
 
-## 2026-12-21 — FCC opened (books start 21 Dec 2026)
+## 2026-12-21 — Dashboard opened (books start 21 Dec 2026)
 - Opening posted by Claude through the Supabase Management API from the owner's balance sheet (one transaction: private backup → dry run with rollback → real run; Net Worth check built in).
-- Owner rule: no details before the opening in FCC. Pre-opening records were removed from FCC and kept privately outside FCC and this repo.
+- Owner rule: no details before the opening in Dashboard. Pre-opening records were removed from Dashboard and kept privately outside Dashboard and this repo.
 - Migration 032 was run from chat the same day; the "SQL only from the home PC" rule is retired.
 
 ## 2026-12-21 — Automatic tax provision (Migration 032; run from the home PC)
 - New account settings `tax_provision_pct` + `tax_provision_loan_id`. With Stake at 5%, a creditor line ("Stake tax provision", or a linked one) is kept at round(max(balance,0) × 5%, 2) by a database trigger after every balance / % / Net-Worth-flag / close change, via single-entry loan entries — so Net Worth (accounts + Dr − Cr) and the permanent ledger stay correct with no change to the Net Worth formula. Moving the provision to another line releases the old one to ₹0. Opening: `fcc_open_books` trues every provision up to the opening figures, dated the opening date. Credit cards can't carry a provision.
-- FCC screens: Settings → account → "Tax provision %" and "Provision line"; Update shows "tax provision ±₹x (5%)" in the line and in the Net Worth preview, and locks the auto line; Opening fills the auto line from the account figure.
+- Dashboard screens: Settings → account → "Tax provision %" and "Provision line"; Update shows "tax provision ±₹x (5%)" in the line and in the Net Worth preview, and locks the auto line; Opening fills the auto line from the account figure.
 - Tested on local Postgres (create, increase, drop to 0, % off/on, relink both ways, opening true-up, card refused, re-run safe, ledger nw_after = Net Worth) and in the browser (desktop + mobile; DB Net Worth change = preview).
 - A family MF allocation is confirmed as a liability: enter as its own Cr line at the opening.
 
@@ -219,34 +220,34 @@ Display only: no migration, and no calculation, record or save path changes.
 
 ## 2026-12-14 — Sports briefing + chats split by purpose
 - Brief tab now has a **Market | Sports** switch (remembers the last choice). Sports reports live in `sports/YYYY-MM-DD.md` + `sports/index.json`; paragraphs keep single line breaks so LEAGUE / MATCH / WHEN / ODDS lines stay separate.
-- New **"Sports Briefing"** chat (Claude app) holds the owner's sports-report instructions: typing **R** there generates a fresh report (today + next 2 days + following night, IST) and publishes it to FCC; a daily task runs it at 08:10 IST.
-- Market briefs moved back to the **"Market Brief"** chat (07:40 and 19:40 IST, with the market snapshot and evening Sector Radar refresh). The FCC chat keeps the 20:40 IST checks/artifact sync and development work.
+- New **"Sports Briefing"** chat (Claude app) holds the owner's sports-report instructions: typing **R** there generates a fresh report (today + next 2 days + following night, IST) and publishes it to Dashboard; a daily task runs it at 08:10 IST.
+- Market briefs moved back to the **"Market Brief"** chat (07:40 and 19:40 IST, with the market snapshot and evening Sector Radar refresh). The Dashboard chat keeps the 20:40 IST checks/artifact sync and development work.
 
 ## 2026-12-14 — Evening brief refreshes Sector Radar first
-- The 19:40 IST evening brief task (FCC chat) now always runs `sector-radar.yml` on weekdays, waits for it, checks asof = today and Nifty matches the close, then runs the market snapshot, then writes. Briefs always use closing prices. GitHub's own 18:45/20:15 schedules (which run hours late here) and the 20:40 check stay as backups.
+- The 19:40 IST evening brief task (Dashboard chat) now always runs `sector-radar.yml` on weekdays, waits for it, checks asof = today and Nifty matches the close, then runs the market snapshot, then writes. Briefs always use closing prices. GitHub's own 18:45/20:15 schedules (which run hours late here) and the 20:40 check stay as backups.
 
 ## 2026-12-14 — Exact market figures for briefs + "Today in 30 seconds"
-- New `.github/workflows/market-snapshot.yml` → `scripts/market_snapshot.py` writes `briefs/market.json`: Nifty, Sensex, Bank Nifty, Fin Nifty, Midcap 150, Smallcap 250, India VIX, USD/INR, Brent, WTI, gold, silver, DXY, US 10Y, S&P 500 / Nasdaq / Dow / S&P futures, Nikkei, Hang Seng, Kospi (Yahoo Finance, with timestamps and last 3 daily closes), gold/silver ratio, and FCC universe breadth. Free; no keys.
+- New `.github/workflows/market-snapshot.yml` → `scripts/market_snapshot.py` writes `briefs/market.json`: Nifty, Sensex, Bank Nifty, Fin Nifty, Midcap 150, Smallcap 250, India VIX, USD/INR, Brent, WTI, gold, silver, DXY, US 10Y, S&P 500 / Nasdaq / Dow / S&P futures, Nikkei, Hang Seng, Kospi (Yahoo Finance, with timestamps and last 3 daily closes), gold/silver ratio, and Dashboard universe breadth. Free; no keys.
 - Each brief task (this chat) now runs the snapshot first and uses those figures as the primary numbers; FII/DII (NSE blocks cloud servers), GIFT Nifty and MCX still come from dated news or "not confirmed".
 - Every brief now opens with a 5-line "Today in 30 seconds" box.
-- Rename recorded as potential task P1 in FCC_PENDING_PC_TASKS.md.
+- Rename recorded as potential task P1 in PENDING_PC_TASKS.md.
 
 ## 2026-12-14 — Freshness alarm fix
-- GitHub starts this repo's scheduled runs 10–14 hours late, so the 21:30 IST check was firing mid-morning and flagging that evening's brief as missing (false failure emails 12–14 Dec). `scripts/freshness_check.py` now checks only briefs already due (morning after 08:40 IST, evening after 20:40 IST, otherwise the previous day's). The 20:40 IST check in the FCC chat remains the on-time safety net.
+- GitHub starts this repo's scheduled runs 10–14 hours late, so the 21:30 IST check was firing mid-morning and flagging that evening's brief as missing (false failure emails 12–14 Dec). `scripts/freshness_check.py` now checks only briefs already due (morning after 08:40 IST, evening after 20:40 IST, otherwise the previous day's). The 20:40 IST check in the Dashboard chat remains the on-time safety net.
 
-## 2026-12-11 — One control chat for FCC
-- All FCC scheduled tasks now run in the FCC Claude Code chat (no new chat per run): morning brief 7:40 IST, evening brief 19:40 IST, FCC → Sector Radar-J artifact sync 20:40 IST. The separate "Market Brief" chat tasks and the new-chat artifact sync are switched off.
+## 2026-12-11 — One control chat for Dashboard
+- All Dashboard scheduled tasks now run in the Dashboard Claude Code chat (no new chat per run): morning brief 7:40 IST, evening brief 19:40 IST, Dashboard → Sector Radar-J artifact sync 20:40 IST. The separate "Market Brief" chat tasks and the new-chat artifact sync are switched off.
 - GitHub Actions (no chat needed): Sector Radar refresh 18:45 + 20:15 IST Mon–Fri; freshness alarm 21:30 IST.
-- Manual items added to FCC_PENDING_PC_TASKS.md (9–12).
+- Manual items added to PENDING_PC_TASKS.md (9–12).
 
-## 2026-12-11 — Sector Radar-J repo merged into FCC
-- The former `Yourfate1312/sector-radar-j` repo is merged into FCC under `sectors/` with its full history (22 commits). FCC is now the single source for the radar: page (`sectors/index.html`), data (`sectors/data.json`), pipeline (`sectors/pipeline/`: universe, names + share counts, Node refresh).
-- `.github/workflows/sector-radar.yml` now runs the radar's own pipeline (`sectors/pipeline/refresh-node.mjs`) at 18:45 IST Mon–Fri plus a 20:15 IST catch-up. FCC's interim Python rebuild (`scripts/sector_radar.py`, `scripts/sector_radar_universe.json`) and the artifact-version tracking/validation files are removed — no second engine, no share-count approximations.
+## 2026-12-11 — Sector Radar-J repo merged into Dashboard
+- The former `Yourfate1312/sector-radar-j` repo is merged into Dashboard under `sectors/` with its full history (22 commits). Dashboard is now the single source for the radar: page (`sectors/index.html`), data (`sectors/data.json`), pipeline (`sectors/pipeline/`: universe, names + share counts, Node refresh).
+- `.github/workflows/sector-radar.yml` now runs the radar's own pipeline (`sectors/pipeline/refresh-node.mjs`) at 18:45 IST Mon–Fri plus a 20:15 IST catch-up. Dashboard's interim Python rebuild (`scripts/sector_radar.py`, `scripts/sector_radar_universe.json`) and the artifact-version tracking/validation files are removed — no second engine, no share-count approximations.
 - The radar's ↻ Refresh button now targets this repo's `sector-radar.yml`.
-- Artifact → FCC 3-hourly check stopped (the artifact is now downstream of FCC). The freshness alarm (21:30 IST) is unchanged.
-- Old repo retired: its README points here and its refresh workflow is disabled (archive it from GitHub settings). The scheduled "Sync Sector Radar-J artifact" task now copies `sectors/index.html` + `sectors/data.json` from FCC to the Claude artifact at 20:42 IST daily.
+- Artifact → Dashboard 3-hourly check stopped (the artifact is now downstream of Dashboard). The freshness alarm (21:30 IST) is unchanged.
+- Old repo retired: its README points here and its refresh workflow is disabled (archive it from GitHub settings). The scheduled "Sync Sector Radar-J artifact" task now copies `sectors/index.html` + `sectors/data.json` from Dashboard to the Claude artifact at 20:42 IST daily.
 
-## 2026-12-11 — Source → FCC freshness (target: within hours, max 1 day)
+## 2026-12-11 — Source → Dashboard freshness (target: within hours, max 1 day)
 - Sector Radar artifact check every 3 hours, 09:07–21:07 IST (was daily).
 - Sector prices: second run at 19:15 IST Mon–Fri as a catch-up if the 16:45 run fails or Yahoo is late.
 - New `freshness.yml` + `scripts/freshness_check.py` at 21:30 IST: fails (GitHub emails the owner) if sector data is more than 1 trading day old or today's morning/evening brief is missing.
@@ -281,7 +282,7 @@ Display only: no migration, and no calculation, record or save path changes.
 - Startup: FD accrual call no longer blocks the app if it fails.
 - No migration needed.
 
-## 2026-12-10 — Simple FCC: Net Worth only, with a full ledger (Migration 031)
+## 2026-12-10 — Simple Dashboard: Net Worth only, with a full ledger (Migration 031)
 - New app with five screens: Home (Net Worth, trend, breakdown, alerts), Update, Sessions (poker / snooker), Ledger, Settings. The full menu is dropped; the old app is kept unlinked as `legacy-full.html`.
 - Every balance change is recorded automatically in `balance_ledger` by database triggers: before → after, Net Worth effect, Net Worth after, source, note. Filter by item or month; CSV export. Permanent rows.
 - Per-account templates: bank/cash/Stake (new balance or +/− change), credit card (statement date + outstanding + EMI), Groww/crypto at cost (added / withdrawn, optional bank link), FD (daily straight-line accrual; close as matured or broken with expected vs received = penal interest, TDS to TDS Receivable, payout and/or renewal), D&C (Dr/Cr figure, new people incl. non-card loans).
@@ -299,19 +300,19 @@ Display only: no migration, and no calculation, record or save path changes.
 - Tested on local Postgres (accounts, cards, D&C, Stake pool, same-day card replace, refusals, re-run) and in the browser (desktop + mobile, no overflow).
 
 ## 2026-12-09 — Claude artifact version removed
-- At the user's request the Claude artifact copy of FCC was deleted (it held no data) and the `artifact/` build folder and `.vercelignore` were removed. GitHub Pages (main) and Vercel (backup) are unchanged.
+- At the user's request the Claude artifact copy of Dashboard was deleted (it held no data) and the `artifact/` build folder and `.vercelignore` were removed. GitHub Pages (main) and Vercel (backup) are unchanged.
 
 ## 2026-12-09 — GitHub Pages is the main address
-- Main: https://yourfate1312.github.io/financial-command-center/ (GitHub Pages, `main` / root). Vercel stays live as the backup address. Same Supabase data on both. Hosting table added to FCC_MASTER_SPEC.md.
+- Main: https://yourfate1312.github.io/financial-command-center/ (GitHub Pages, `main` / root). Vercel stays live as the backup address. Same Supabase data on both. Hosting table added to MASTER_SPEC.md.
 
 ## 2026-12-09 — Ready for GitHub Pages (second address)
-- Manifest, icons and service worker now use relative paths, so FCC works both at the Vercel root and at `https://yourfate1312.github.io/financial-command-center/`. Service worker cache bumped to `fcc-shell-v2`. `.nojekyll` added. Same Supabase backend and login on both addresses — no data difference.
+- Manifest, icons and service worker now use relative paths, so Dashboard works both at the Vercel root and at `https://yourfate1312.github.io/financial-command-center/`. Service worker cache bumped to `app-shell-v2`. `.nojekyll` added. Same Supabase backend and login on both addresses — no data difference.
 - To switch on: GitHub → repo Settings → Pages → Deploy from a branch → `main` / `(root)`.
 
-## 2026-12-09 — FCC as a Claude artifact (parallel run, v1)
-- New `artifact/` folder: builds a copy of FCC that runs inside Claude on artifact storage. The live site and Supabase are unchanged and remain the system of record.
+## 2026-12-09 — Dashboard as a Claude artifact (parallel run, v1)
+- New `artifact/` folder: builds a copy of Dashboard that runs inside Claude on artifact storage. The live site and Supabase are unchanged and remain the system of record.
 - Storage layer re-implements the Supabase rules (balance triggers, D&C ledger and linked bank side, card statements, Stake pool RPCs, books-start guard and opening reset, EMI RPCs). Balances are derived (base + effects), so most actions are one write.
-- Settings → Import From FCC (Supabase) Backup: copies every table and matches each account balance to the backup to the rupee; checks D&C balances.
+- Settings → Import From Dashboard (Supabase) Backup: copies every table and matches each account balance to the backup to the rupee; checks D&C balances.
 - Tested with simulated storage: import, Net Worth, expenses, D&C double entry, Stake result + pay-out, statements, guards (duplicate statement, settle at non-zero, delete in-use account, direct D&C transaction delete, back-dated entry), reload persistence, opening reset, backup save.
 - `.vercelignore` keeps `artifact/` off the live site.
 
@@ -327,7 +328,7 @@ Display only: no migration, and no calculation, record or save path changes.
 - Tested on local Postgres (carry-forward, changed figures, NW check, over-allocation refusal, guards, new-period entries, undo, re-run) and in the browser (desktop + mobile).
 
 ## 2026-12-06 — Proposal: Books Start 10 Dec 2026 (architecture only)
-- Added `FCC_BOOKS_START_ARCHITECTURE.md`: opening position at start of 10 Dec, untouched figures carry forward, nothing deleted, pre-10 Dec records kept in DB but hidden from the app (not greyed), locked and excluded from balances/ledgers/positions, closed-period guard, audited all-or-nothing reset (planned Migration 029). Not built — awaiting approval.
+- Added `BOOKS_START_ARCHITECTURE.md`: opening position at start of 10 Dec, untouched figures carry forward, nothing deleted, pre-10 Dec records kept in DB but hidden from the app (not greyed), locked and excluded from balances/ledgers/positions, closed-period guard, audited all-or-nothing reset (planned Migration 029). Not built — awaiting approval.
 
 ## 2026-12-06 — Migration 028 applied in production
 - Verified by user query: Stake is `gambling` with `is_pool = true`. No balance changed. Next: user enters the one-time Opening Allocation.
@@ -403,10 +404,10 @@ Display only: no migration, and no calculation, record or save path changes.
 
 ## 2026-12-06 — Phone App (Installable PWA) + Mobile Layout
 
-**Change:** FCC can be installed on a phone's home screen and used like an app, with a phone-friendly layout.
+**Change:** Dashboard can be installed on a phone's home screen and used like an app, with a phone-friendly layout.
 
 **Installable app:**
-- `manifest.webmanifest`: name "FCC", standalone display (no browser bar), dark theme, icons; long-press shortcuts "Add transaction" (`/?action=add-txn`) and "Debtors & Creditors" (`/?page=loans`).
+- `manifest.webmanifest`: name "Dashboard", standalone display (no browser bar), dark theme, icons; long-press shortcuts "Add transaction" (`/?action=add-txn`) and "Debtors & Creditors" (`/?page=loans`).
 - `icons/`: 192, 512, maskable 512, Apple touch icon 180, favicon 32 (generated; same amber-mark brand as the app).
 - `sw.js`: minimal service worker. Handles only same-origin GETs for the app shell, network-first, so a new deploy shows on next open. **Supabase API, auth and CDN requests are never intercepted or cached; no financial data is stored by the worker.** Offline: the app shell opens but data needs a connection.
 - `index.html` head: manifest, theme-color, Apple web-app tags, icons.
@@ -489,7 +490,7 @@ Display only: no migration, and no calculation, record or save path changes.
 **Cost:** ₹0.
 
 **How to create a backup:**
-1. Open FCC → Settings page
+1. Open Dashboard → Settings page
 2. Click "Download Full Backup (JSON)"
 3. Save the downloaded `.json` file somewhere safe (Google Drive, email to yourself, etc.)
 
@@ -590,7 +591,7 @@ where type in ('trading', 'crypto', 'gambling', 'snooker');
 
 **Liquidity:** Unchanged — liquidity calculation still filters to bank + cash only.
 
-**Files modified:** index.html (subtitle label only), FCC_CHANGELOG.md
+**Files modified:** index.html (subtitle label only), CHANGELOG.md
 **Database change:** UPDATE accounts SET include_in_net_worth = true WHERE type IN ('trading','crypto','gambling','snooker')
 
 ## 2026-08-13 — RLS Security Hardening (Migration 023)
@@ -702,7 +703,7 @@ where type in ('trading', 'crypto', 'gambling', 'snooker');
 
 **Security:** RPC functions verify account ownership (account must belong to plan's user_id) before inserting transactions. Respects Migration 023 RLS hardening.
 
-**Files modified:** index.html (EMI engine JS), FCC_CHANGELOG.md
+**Files modified:** index.html (EMI engine JS), CHANGELOG.md
 **Database additions:** 3 RPC functions (create_emi_plan, record_emi_payment, foreclose_emi_plan)
 
 ## 2026-08-13 — Step 8: Transaction Engine Audit + EMI Net Worth Fix
@@ -740,7 +741,7 @@ accountsTotal (signed: CC negative)
 ```
 
 **No trigger changes. No schema changes. No migration required.**
-**Files modified:** index.html (Dashboard Net Worth formula + subtitle label), FCC_CHANGELOG.md
+**Files modified:** index.html (Dashboard Net Worth formula + subtitle label), CHANGELOG.md
 
 ## 2026-08-13 — Step 9: Complete Backup System
 
@@ -760,7 +761,7 @@ accountsTotal (signed: CC negative)
 - Metadata block added to JSON: backup_version, schema_version, exported_at, per_table counts, restore order, notes
 - Critical table validation: investment_lots, investment_sales, emi_plans, emi_schedule, transactions, accounts explicitly reported
 - Last-backup timestamp stored in localStorage, displayed on Settings page
-- Download filename: `fcc-backup-YYYY-MM-DD.json` (or `fcc-backup-PARTIAL-...` if partial)
+- Download filename: `dashboard-backup-YYYY-MM-DD.json` (or `dashboard-backup-PARTIAL-...` if partial)
 
 **Tables covered (16/16):**
 profiles, accounts, transactions, bets, trades, crypto_trades, investments, investment_lots, investment_sales, loans, emi_plans, emi_schedule, rewards, goals, documents, account_reconciliations
@@ -774,7 +775,7 @@ profiles, accounts, transactions, bets, trades, crypto_trades, investments, inve
 
 **Security:** RLS enforced — user can only export their own data. No service-role key, no passwords, no API secrets in backup.
 
-**Files modified:** index.html (Settings backup section), FCC_CHANGELOG.md
+**Files modified:** index.html (Settings backup section), CHANGELOG.md
 **Database changes:** None
 
 ## 2026-08-13 — Step 10: Analytics & Financial Intelligence
@@ -807,5 +808,5 @@ profiles, accounts, transactions, bets, trades, crypto_trades, investments, inve
 
 **Performance:** Dashboard now uses a single Promise.all() for 9 parallel queries instead of sequential calls. Analytics page fetches only what it needs per period.
 
-**Files modified:** index.html, FCC_CHANGELOG.md
+**Files modified:** index.html, CHANGELOG.md
 **Database changes:** None

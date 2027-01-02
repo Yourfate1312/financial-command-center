@@ -1,6 +1,6 @@
 name: Crypto Radar refresh
 
-# Rebuilds sectors/crypto/data.json (Crypto Sector Radar, FCC → Sectors → Crypto) from Yahoo Finance daily closes
+# Rebuilds sectors/crypto/data.json (Crypto Sector Radar, Dashboard → Sectors → Crypto) from Yahoo Finance daily closes
 # and CoinGecko circulating supply (free, no keys). Public market data only — no secrets, no Supabase, no personal data.
 on:
   # 05:40 IST daily (00:10 UTC), just after the 00:00 UTC daily close; 07:10 IST catch-up. No change → no commit.

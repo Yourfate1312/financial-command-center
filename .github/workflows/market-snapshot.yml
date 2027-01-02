@@ -1,7 +1,7 @@
 name: Market snapshot
 
-# Writes briefs/market.json (exact market figures for the FCC briefs).
-# Started on demand by the brief tasks in the FCC chat just before each brief (GitHub schedules here run hours late),
+# Writes briefs/market.json (exact market figures for the Dashboard briefs).
+# Started on demand by the brief tasks in the Dashboard chat just before each brief (GitHub schedules here run hours late),
 # or manually: Actions → Market snapshot → Run workflow. Public market data only; no secrets.
 on:
   workflow_dispatch:

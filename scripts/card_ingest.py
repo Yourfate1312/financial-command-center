@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""FCC — write one audited credit-card statement to Supabase (Credit Card Auditor chat).
+"""Dashboard — write one audited credit-card statement to Supabase (Credit Card Auditor chat).
 
-Same effect as FCC → Update → Credit cards — statement: inserts a cc_statements row; the
+Same effect as Dashboard → Update → Credit cards — statement: inserts a cc_statements row; the
 cc_statements_apply trigger sets accounts.balance (non-EMI) and accounts.emi_liability
 (future EMI principal + interest + GST), and the ledger trigger records the change.
 
 The Supabase secret key is NOT in this file or the repo: the session's network proxy adds the
-`apikey` header for the FCC Supabase host. No statement figures are stored in this repo.
+`apikey` header for the Dashboard Supabase host. No statement figures are stored in this repo.
 
 Usage:
-  python3 -I scripts/fcc_card_ingest.py --list
-  python3 -I scripts/fcc_card_ingest.py --card kotak --date 2026-12-05 --non-emi 7338.44 \
+  python3 -I scripts/card_ingest.py --list
+  python3 -I scripts/card_ingest.py --card kotak --date 2026-12-05 --non-emi 7338.44 \
       --emi 12045.34 --note "Auto: Card Auditor, reconciled ₹0.00" [--dry-run]
 """
 import argparse, json, os, ssl, sys, urllib.request, urllib.error

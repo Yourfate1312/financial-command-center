@@ -1,6 +1,6 @@
 {
  "generated_ist": "2027-01-01 19:11",
- "note": "Public market data for FCC briefs. Not investment advice.",
+ "note": "Public market data for Dashboard briefs. Not investment advice.",
  "quotes": {
   "nifty50": {
    "label": "Nifty 50",
@@ -476,11 +476,11 @@
   "value": 84.37,
   "basis": "COMEX front-month gold / silver (computed)"
  },
- "fcc_breadth": {
+ "breadth": {
   "asof": "2026-12-31",
   "advances": 958,
   "declines": 391,
   "stocks": 1360,
-  "source": "FCC Sector Radar (sectors/data.json)"
+  "source": "Dashboard Sector Radar (sectors/data.json)"
  }
 }

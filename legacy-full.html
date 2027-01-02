@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>FCC — Financial Command Center</title>
+<title>Jainiel’s dashboard</title>
 <!-- Installable app (PWA): Add to Home Screen on phone -->
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#08090b">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="FCC">
+<meta name="apple-mobile-web-app-title" content="Jainiel’s">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -548,7 +548,7 @@
 <div id="login-view">
   <div class="login-box">
     <div class="login-eyebrow">// authenticate</div>
-    <div class="login-title">Financial Command Center</div>
+    <div class="login-title">Jainiel’s dashboard</div>
     <div class="login-sub">Sign in to view your terminal.</div>
     <form id="login-form">
       <div class="field">
@@ -566,10 +566,10 @@
 </div>
 
 <!-- ============ APP LOCK (device-only) ============ -->
-<div id="lock-view" aria-modal="true" role="dialog" aria-label="FCC is locked">
+<div id="lock-view" aria-modal="true" role="dialog" aria-label="Dashboard is locked">
   <div class="lock-box">
     <div class="brand-mark lock-mark"></div>
-    <div class="lock-title">FCC is locked</div>
+    <div class="lock-title">Dashboard is locked</div>
     <div class="lock-sub" id="lock-sub">Enter your PIN</div>
     <div class="lock-dots" id="lock-dots"></div>
     <div class="lock-msg" id="lock-msg"></div>
@@ -589,12 +589,12 @@
   <div class="topbar">
     <div class="brand">
       <div class="brand-mark"></div>
-      <div class="brand-text">FCC<span>_</span>TERMINAL</div>
+      <div class="brand-text">Jainiel’s dashboard</div>
       <div class="mobile-page-title" id="mobile-page-title">Dashboard</div>
     </div>
     <div class="topbar-right">
       <div class="user-email" id="user-email"></div>
-      <button class="btn-ghost" id="lock-now-btn" style="display:none;" title="Lock FCC now">Lock</button>
+      <button class="btn-ghost" id="lock-now-btn" style="display:none;" title="Lock Dashboard now">Lock</button>
       <button class="btn-ghost" id="logout-btn">Sign Out</button>
     </div>
   </div>
@@ -629,7 +629,7 @@
 
     <div class="main">
       <div class="applock-banner" id="applock-banner" style="display:none;">
-        <span>🔒 Protect FCC on this device with a PIN or Face ID / fingerprint.</span>
+        <span>🔒 Protect Dashboard on this device with a PIN or Face ID / fingerprint.</span>
         <span class="actions">
           <button type="button" class="btn-ghost" id="applock-banner-setup" style="border-color:var(--amber); color:var(--amber);">Set Up</button>
           <button type="button" class="btn-ghost" id="applock-banner-dismiss">Not Now</button>
@@ -2054,7 +2054,7 @@
   });
 
   // ---------- APP LOCK (device-only PIN + optional Face ID / fingerprint) ----------
-  // A convenience lock for THIS device: it hides FCC and delays loading any data until
+  // A convenience lock for THIS device: it hides Dashboard and delays loading any data until
   // unlocked. It is not server security — Supabase login + RLS still protect the data.
   // Stored in localStorage: a salted PBKDF2 hash of the PIN (never the PIN itself) and,
   // if enabled, the id of a WebAuthn platform credential (Face ID / fingerprint).
@@ -2100,8 +2100,8 @@
   async function registerBiometric() {
     const cred = await navigator.credentials.create({ publicKey: {
       challenge: crypto.getRandomValues(new Uint8Array(32)),
-      rp: { name: 'FCC' },
-      user: { id: crypto.getRandomValues(new Uint8Array(16)), name: 'fcc-app-lock', displayName: 'FCC app lock' },
+      rp: { name: 'Dashboard' },
+      user: { id: crypto.getRandomValues(new Uint8Array(16)), name: 'dashboard-app-lock', displayName: 'Dashboard app lock' },
       pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
       authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'discouraged' },
       timeout: 60000, attestation: 'none'
@@ -2207,7 +2207,7 @@
   });
   document.getElementById('lock-bio-btn').addEventListener('click', () => unlockWithBiometric(false));
   document.getElementById('lock-forgot-btn').addEventListener('click', () => {
-    if (confirm('Sign out and reset the app lock? You will need your FCC password to sign in again.')) lockSignOut('');
+    if (confirm('Sign out and reset the app lock? You will need your Dashboard password to sign in again.')) lockSignOut('');
   });
   document.getElementById('lock-now-btn').addEventListener('click', () => { if (lockCfg.get()) showLock(null); });
 
@@ -2245,7 +2245,7 @@
   async function renderLockSettings() {
     const el = document.getElementById('applock-settings');
     if (!lockSupported) {
-      el.innerHTML = `<div style="font-size:12px; color:var(--text-dim);">App lock needs the secure (https) FCC link.</div>`;
+      el.innerHTML = `<div style="font-size:12px; color:var(--text-dim);">App lock needs the secure (https) Dashboard link.</div>`;
       return;
     }
     const c = lockCfg.get();
@@ -2258,7 +2258,7 @@
 
     if (!c) {
       el.innerHTML = `
-        <div style="font-size:12px; color:var(--text-dim); margin-bottom:14px;">Off. When on, FCC asks for a PIN every time it opens on this device and after time in the background. 5 wrong PINs sign you out.</div>
+        <div style="font-size:12px; color:var(--text-dim); margin-bottom:14px;">Off. When on, Dashboard asks for a PIN every time it opens on this device and after time in the background. 5 wrong PINs sign you out.</div>
         <div class="txn-form-grid">${pinInputs('al-new', [['pin', 'New PIN (4–6 digits)'], ['pin2', 'Confirm PIN']])}</div>
         ${bioOk ? `<label style="display:flex; gap:8px; align-items:center; font-size:12px; margin-bottom:14px;"><input type="checkbox" id="al-new-bio" checked style="width:auto;"> Also unlock with Face ID / fingerprint</label>` : ''}
         <button type="button" class="btn-primary" style="width:auto; padding:11px 24px;" id="al-enable-btn">Turn On App Lock</button>
@@ -2424,7 +2424,7 @@
     const poolBlocks = obState.pools.map(pa => {
       const ps = obState.positions.filter(p => p.account_id === pa.id && Number(p.position) !== 0);
       return `<div style="margin:14px 0 6px; font-size:12px;"><strong>${escHTML(pa.name)}</strong> — who owns the balance at opening</div>
-        <div class="ledger-scroll"><table class="ledger-table" style="min-width:460px;"><thead><tr><th>Person</th><th class="num">FCC now</th><th class="num">Opening</th></tr></thead>
+        <div class="ledger-scroll"><table class="ledger-table" style="min-width:460px;"><thead><tr><th>Person</th><th class="num">Dashboard now</th><th class="num">Opening</th></tr></thead>
         <tbody id="ob-pool-${pa.id}">${ps.map(p => row([{ v: escHTML(p.counterparty) }, { v: fmtINR2(p.position), num: 1 },
           { v: inp(`ob-pp-${pa.id}-${p.loan_id}`, Number(p.position), `data-pool="${pa.id}" data-loan="${p.loan_id}" class="ob-pp"`), num: 1 }])).join('')}</tbody>
         <tfoot><tr class="closing"><td>You (balancing)</td><td></td><td class="num" id="ob-pool-own-${pa.id}">—</td></tr></tfoot></table></div>
@@ -2434,22 +2434,22 @@
     }).join('');
 
     panel.innerHTML = `
-      <div class="ledger-hint" style="margin:0 0 12px;">One time, on go-live. Every box shows today's FCC figure — <strong>change only what is different</strong>; anything left alone carries forward exactly. From the start date, older records are hidden and locked, and only new entries move balances.</div>
+      <div class="ledger-hint" style="margin:0 0 12px;">One time, on go-live. Every box shows today's Dashboard figure — <strong>change only what is different</strong>; anything left alone carries forward exactly. From the start date, older records are hidden and locked, and only new entries move balances.</div>
       <div class="txn-form-grid" style="margin-bottom:10px;"><div class="field"><label for="ob-date">Books start (opening as at the start of this day)</label><input type="date" id="ob-date" value="2026-12-10" oninput="obRecalc()"></div></div>
 
       <div style="margin:6px 0; font-size:12px;"><strong>Accounts</strong></div>
-      <div class="ledger-scroll"><table class="ledger-table" style="min-width:520px;"><thead><tr><th>Account</th><th>Type</th><th class="num">FCC now</th><th class="num">Opening</th></tr></thead>
+      <div class="ledger-scroll"><table class="ledger-table" style="min-width:520px;"><thead><tr><th>Account</th><th>Type</th><th class="num">Dashboard now</th><th class="num">Opening</th></tr></thead>
         <tbody>${banks.map(a => row([{ v: escHTML(a.name) + (a.include_in_net_worth ? '' : ' <span class="ledger-hint" style="margin:0;">(not in NW)</span>') }, { v: a.type.replace('_', ' ') }, { v: fmtINR2(a.balance), num: 1 },
           { v: inp(`ob-acc-${a.id}`, Number(a.balance), `class="ob-acc" data-id="${a.id}"`), num: 1 }])).join('')}</tbody></table></div>
 
       ${cards.length ? `<div style="margin:14px 0 6px; font-size:12px;"><strong>Credit cards</strong></div>
-      <div class="ledger-scroll"><table class="ledger-table" style="min-width:620px;"><thead><tr><th>Card</th><th class="num">FCC now (non-EMI · EMI)</th><th class="num">Non-EMI opening</th><th class="num">Future EMI opening</th></tr></thead>
+      <div class="ledger-scroll"><table class="ledger-table" style="min-width:620px;"><thead><tr><th>Card</th><th class="num">Dashboard now (non-EMI · EMI)</th><th class="num">Non-EMI opening</th><th class="num">Future EMI opening</th></tr></thead>
         <tbody>${cards.map(c => row([{ v: escHTML(c.name) }, { v: `${fmtINR2(c.balance)} · ${fmtINR2(c.emi_liability || 0)}`, num: 1 },
           { v: inp(`ob-cc-${c.id}`, Number(c.balance), `class="ob-cc" data-id="${c.id}" min="0"`), num: 1 },
           { v: inp(`ob-emi-${c.id}`, Number(c.emi_liability || 0), `min="0"`), num: 1 }])).join('')}</tbody></table></div>` : ''}
 
       ${people.length ? `<div style="margin:14px 0 6px; font-size:12px;"><strong>Debtors &amp; Creditors</strong></div>
-      <div class="ledger-scroll"><table class="ledger-table" style="min-width:560px;"><thead><tr><th>Person</th><th class="num">FCC now</th><th class="num">Opening</th><th>Side</th></tr></thead>
+      <div class="ledger-scroll"><table class="ledger-table" style="min-width:560px;"><thead><tr><th>Person</th><th class="num">Dashboard now</th><th class="num">Opening</th><th>Side</th></tr></thead>
         <tbody>${people.map(l => { const v = obSigned(l); return row([{ v: escHTML(l.counterparty) }, { v: fmtDrCr(v), num: 1 },
           { v: inp(`ob-ln-${l.id}`, Math.abs(v), `class="ob-ln" data-id="${l.id}" min="0"`), num: 1 },
           { v: `<select id="ob-side-${l.id}" data-orig="${v < 0 ? 'Cr' : 'Dr'}" onchange="obRecalc()"><option value="Dr" ${v >= 0 ? 'selected' : ''}>Dr · owes you</option><option value="Cr" ${v < 0 ? 'selected' : ''}>Cr · you owe</option></select>` }]); }).join('')}</tbody></table></div>` : ''}
@@ -2658,17 +2658,17 @@
       <div class="txn-form-grid" style="margin-bottom:10px;"><div class="field"><label for="ub-date">As of</label><input type="date" id="ub-date" value="${maxDate}" min="${BOOKS_START}" max="${maxDate}"></div></div>
 
       <div style="margin:6px 0; font-size:12px;"><strong>Accounts</strong></div>
-      <div class="ledger-scroll"><table class="ledger-table" style="min-width:520px;"><thead><tr><th>Account</th><th class="num">FCC now</th><th class="num">Actual</th><th class="num">Change</th></tr></thead>
+      <div class="ledger-scroll"><table class="ledger-table" style="min-width:520px;"><thead><tr><th>Account</th><th class="num">Dashboard now</th><th class="num">Actual</th><th class="num">Change</th></tr></thead>
         <tbody>${banks.map(a => row([{ v: escHTML(a.name) + (a.include_in_net_worth ? '' : ' <span class="ledger-hint" style="margin:0;">(not in NW)</span>') + (a.is_pool ? '<div class="ledger-hint" style="margin:2px 0 0;">Whole change counts as your win / loss. Use the Stake page if others\' money changed.</div>' : '') },
           { v: fmtINR2(a.balance), num: 1 }, { v: inp(`ub-acc-${a.id}`, Number(a.balance)), num: 1 }, { v: `<span id="ub-d-acc-${a.id}"></span>`, num: 1 }])).join('')}</tbody></table></div>
 
       ${cards.length ? `<div style="margin:14px 0 6px; font-size:12px;"><strong>Credit cards</strong> <span class="ledger-hint" style="margin:0;">— saved as a statement dated "As of"</span></div>
-      <div class="ledger-scroll"><table class="ledger-table" style="min-width:620px;"><thead><tr><th>Card</th><th class="num">FCC now (non-EMI · EMI)</th><th class="num">Non-EMI actual</th><th class="num">Future EMI actual</th></tr></thead>
+      <div class="ledger-scroll"><table class="ledger-table" style="min-width:620px;"><thead><tr><th>Card</th><th class="num">Dashboard now (non-EMI · EMI)</th><th class="num">Non-EMI actual</th><th class="num">Future EMI actual</th></tr></thead>
         <tbody>${cards.map(c => row([{ v: escHTML(c.name) }, { v: `${fmtINR2(c.balance)} · ${fmtINR2(c.emi_liability || 0)}`, num: 1 },
           { v: inp(`ub-cc-${c.id}`, Number(c.balance), 'min="0"'), num: 1 }, { v: inp(`ub-emi-${c.id}`, Number(c.emi_liability || 0), 'min="0"'), num: 1 }])).join('')}</tbody></table></div>` : ''}
 
       ${ubState.loans.length ? `<div style="margin:14px 0 6px; font-size:12px;"><strong>Debtors &amp; Creditors</strong> <span class="ledger-hint" style="margin:0;">— the difference is added to their ledger</span></div>
-      <div class="ledger-scroll"><table class="ledger-table" style="min-width:560px;"><thead><tr><th>Person</th><th class="num">FCC now</th><th class="num">Actual</th><th>Side</th></tr></thead>
+      <div class="ledger-scroll"><table class="ledger-table" style="min-width:560px;"><thead><tr><th>Person</th><th class="num">Dashboard now</th><th class="num">Actual</th><th>Side</th></tr></thead>
         <tbody>${ubState.loans.map(l => { const v = signed(l); return row([{ v: escHTML(l.counterparty) }, { v: fmtDrCr(v), num: 1 },
           { v: inp(`ub-ln-${l.id}`, Math.abs(v), 'min="0"'), num: 1 },
           { v: `<select id="ub-side-${l.id}" onchange="ubRecalc()"><option value="Dr" ${v >= 0 ? 'selected' : ''}>Dr · owes you</option><option value="Cr" ${v < 0 ? 'selected' : ''}>Cr · you owe</option></select>` }]); }).join('')}</tbody></table></div>` : ''}
@@ -5776,7 +5776,7 @@
         </div>`;
 
       // Still offer the partial download — clearly labelled
-      downloadFile(JSON.stringify(backup, null, 2), `fcc-backup-PARTIAL-${exportedAt.slice(0,10)}.json`, 'application/json');
+      downloadFile(JSON.stringify(backup, null, 2), `dashboard-backup-PARTIAL-${exportedAt.slice(0,10)}.json`, 'application/json');
       document.getElementById('backup-last-time').textContent = new Date(exportedAt).toLocaleString('en-IN');
       document.getElementById('backup-last-status').textContent = `⚠ PARTIAL — ${TABLES.length - errors.length}/${TABLES.length} tables`;
       document.getElementById('backup-last-status').style.color = 'var(--red)';
@@ -5796,7 +5796,7 @@
     const criticalReport = criticalCheck.map(t => `${t}: ${(backup[t]||[]).length} rows`).join(' | ');
 
     // Download
-    downloadFile(JSON.stringify(backup, null, 2), `fcc-backup-${exportedAt.slice(0,10)}.json`, 'application/json');
+    downloadFile(JSON.stringify(backup, null, 2), `dashboard-backup-${exportedAt.slice(0,10)}.json`, 'application/json');
     window.__fccBackupDone = true;
     if (typeof obRefreshSaveState === 'function') obRefreshSaveState();
 

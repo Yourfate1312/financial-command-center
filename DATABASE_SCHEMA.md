@@ -1,11 +1,11 @@
-# FCC DATABASE SCHEMA
+# Dashboard DATABASE SCHEMA
 
-**Last updated:** 2026-12-05 (Migration 024 — Debtors & Creditors ledger). Sections not touched by 024 still reflect 2026-08-12 unless noted; see FCC_CHANGELOG.md for 2026-08-13 changes.
+**Last updated:** 2026-12-05 (Migration 024 — Debtors & Creditors ledger). Sections not touched by 024 still reflect 2026-08-12 unless noted; see CHANGELOG.md for 2026-08-13 changes.
 **Source:** Inspected from `index.html` JS queries, all SQL migrations run during build, and verified `pg_tables`/`pg_policies` query results provided by user.
 **Supabase project ID:** adcgzaiovsmztipkshws
 **Region:** Mumbai/Singapore
 
-This document describes the FCC database **as it exists today**.
+This document describes the Dashboard database **as it exists today**.
 It does NOT describe future intended state.
 
 Anything not directly verified is explicitly labelled **[UNVERIFIED]**.
@@ -588,7 +588,7 @@ One-time opening reset. While `profiles.books_start` is NULL nothing changes (no
   - loan → one single-entry `loan_entries` row for the difference (Dr if up). Refused for closed people or dates before their opening.
   - Refuses "Nothing changed"; then writes an `update` snapshot listing the changes.
 
-## SIMPLE FCC (Migration 031)
+## SIMPLE Dashboard (Migration 031)
 
 - `account_type` gains `'receivable'` (TDS Receivable).
 - **accounts** new columns: `tmpl` (`balance`|`fd`|`card`|`cost`|`receivable`; default from type, card ⇔ credit_card, fd ⇔ fd), `entry_style` (`balance`|`change`), `default_note`, `link_account_id`, `remind_days`, `sort_order`, `closed_on`, `fd_principal`, `fd_start` (+ `maturity_date`, `maturity_amount` if missing). First run sets trading/crypto to `cost` and counts them in Net Worth.
@@ -644,7 +644,7 @@ One-time opening reset. While `profiles.books_start` is NULL nothing changes (no
 | note | text | nullable | |
 | created_at | timestamptz | NOT NULL | |
 
-**No financial effect. Read-only history.** `source` ('manual' | 'statement' | ...) tags how the row was made. `fcc_reconcile(account, date, statement, note, source, uid)` inserts one, computing the FCC balance from the ledger on that date.
+**No financial effect. Read-only history.** `source` ('manual' | 'statement' | ...) tags how the row was made. `fcc_reconcile(account, date, statement, note, source, uid)` inserts one, computing the Dashboard balance from the ledger on that date.
 **Expected balance reconstruction:** most recent reconciliation's actual_statement_balance + sum of txnDeltaForAccount() for all transactions after reconciliation_date.
 **RLS policies:** All 4 operations: `auth.uid() = user_id`.
 **⚠ NOT BACKED UP by the current backup function.**
@@ -761,7 +761,7 @@ Coverage: 25/25 tables after M031; 23/23 after M030; 22/22 after M029 (17/17 aft
 5. **Multi-step operations not atomic** — investment buy, sell, EMI creation involve separate Supabase calls; partial failure leaves DB in inconsistent state.
 6. **No Snooker capital-allocation module** — Snooker follows different model than Master Spec §7 describes.
 
-_Status note (2026-12-05): items 1, 2, 3, 4 and 6 were addressed on 2026-08-13 (see FCC_CHANGELOG.md); item 5 was addressed for EMI only. Kept here for history._
+_Status note (2026-12-05): items 1, 2, 3, 4 and 6 were addressed on 2026-08-13 (see CHANGELOG.md); item 5 was addressed for EMI only. Kept here for history._
 
 7. **adjust_transaction_on_update() ignores emi_conversion / emi_principal** — an UPDATE to such a row would not move balances. Not reachable from the UI today (EMI rows have no Edit button). Found 2026-12-05; not fixed.
 8. **Loan movements recorded before 2026-12-04** are already inside account opening balances — they must never be re-entered as double entries.

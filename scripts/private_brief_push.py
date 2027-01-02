@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""FCC — save one private brief page to Supabase (owner-only; shown in FCC -> Brief -> Private).
+"""Dashboard — save one private brief page to Supabase (owner-only; shown in Dashboard -> Brief -> Private).
 
 The page text comes from a file OUTSIDE this repo and is never printed. Re-running the same date + session + kind
 replaces that page. No key here: the session proxy injects it. The table refuses text that looks like a PAN,

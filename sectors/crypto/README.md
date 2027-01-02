@@ -7,6 +7,6 @@ Same method as the Indian Sector Radar (`../`), for crypto: 18 sector baskets (C
 - `pipeline/refresh-crypto.mjs`: daily build (Yahoo Finance daily closes + CoinGecko circulating supply; free, no keys)
 - `pipeline/build-universe.py`: rebuilds `universe.json` / `meta.json` from CoinGecko categories (run occasionally, e.g. monthly)
 
-`.github/workflows/crypto-radar.yml` refreshes `data.json` every day at 05:40 IST (catch-up 07:10 IST). FCC shows it under Sectors → Crypto.
+`.github/workflows/crypto-radar.yml` refreshes `data.json` every day at 05:40 IST (catch-up 07:10 IST). Dashboard shows it under Sectors → Crypto.
 
 Personal research tool. Not investment advice.

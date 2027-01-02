@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""FCC — daily integrity check (run by the 20:40 IST scheduled task). Read-only; prints one line per check.
+"""Dashboard — daily integrity check (run by the 20:40 IST scheduled task). Read-only; prints one line per check.
 
 Checks: Net Worth = ledger's latest nw_after · Stake tax provision = pct × Stake balance · FDs accrued to today ·
 cards match their latest statement · Stake updates unreconciled / P&L on hold > 7 days · gambling month vs limit ·
 today's portfolio marks present (weekdays) · Groww MTM adjustment matches the latest mark.
 Secret key comes from the network proxy (none in this file). Exit 1 if any check FAILS.
-Usage: python3 -I scripts/fcc_integrity.py
+Usage: python3 -I scripts/integrity.py
 """
 import datetime as dt, json, os, ssl, sys, urllib.request
 
@@ -59,9 +59,9 @@ def main():
             want = round(P + (A - P) * max(0, (min(today, m) - s).days) / (m - s).days, 2)
             gap = float(a["balance"]) - want
             if abs(gap) >= 0.01:
-                res.append(("WARN", f"{a['name']} {f(float(a['balance']))} vs accrued-to-today {f(want)} (opens FCC → accrues)"))
+                res.append(("WARN", f"{a['name']} {f(float(a['balance']))} vs accrued-to-today {f(want)} (opens Dashboard → accrues)"))
             if 0 <= (m - today).days <= 7:
-                res.append(("WARN", f"{a['name']} matures {m:%d %b %Y} (auto-renewal: record the renewal in FCC Transactions)"))
+                res.append(("WARN", f"{a['name']} matures {m:%d %b %Y} (auto-renewal: record the renewal in Dashboard Transactions)"))
             elif m < today:
                 res.append(("FAIL", f"{a['name']} matured {m:%d %b %Y} — record renewal/closure"))
     # cards vs latest statement
@@ -92,7 +92,7 @@ def main():
         res.append(("FAIL" if used >= 1 else "WARN" if used >= 0.75 else "OK", f"Gambling this month {f(tot)} vs loss limit {f(lim)} ({used * 100:.0f}% used)"))
     else:
         res.append(("OK", f"Gambling this month {f(tot)} (no limit set)"))
-    # briefs in FCC (tables only; nothing is in the repo). Evening is expected from 20:30 IST.
+    # briefs in Dashboard (tables only; nothing is in the repo). Evening is expected from 20:30 IST.
     now = dt.datetime.now(IST)
     have = {(b["kind"], b["brief_id"]) for b in get(f"/briefs?select=kind,brief_id&brief_id=gte.{today}")}
     due = ([("sports", f"{today}")] if (now.hour, now.minute) >= (9, 10) else [])

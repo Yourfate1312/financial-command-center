@@ -1,8 +1,8 @@
-# FINANCIAL COMMAND CENTER — MASTER SPECIFICATION
+# JAINIEL’S DASHBOARD — MASTER SPECIFICATION
 
 ## 1. PURPOSE
 
-FCC is a long-term personal Financial Command Center. Its display name is "Jainiel’s dashboard" (2 Jan 2027); "FCC" remains the internal name in docs, scripts and the repo.
+Jainiel’s dashboard is a long-term personal finance app. Docs and scripts call it "the Dashboard" for short.
 
 It is designed to provide a complete view of:
 
@@ -50,9 +50,9 @@ Both websites use the same Supabase project and login, so they show the same dat
 
 ---
 
-## SIMPLE FCC (2026-12-10, Migration 031) — CURRENT APP
+## SIMPLE Dashboard (2026-12-10, Migration 031) — CURRENT APP
 
-FCC tracks **Net Worth only**. The app (`index.html`) has eight screens: **Home · Update · Brief · Sectors · Portfolio · Gambling · Ledger · Settings**. The old full app (transactions, trading, EMI engine, reports, etc.) is kept unlinked as `legacy-full.html` for emergencies only.
+Dashboard tracks **Net Worth only**. The app (`index.html`) has eight screens: **Home · Update · Brief · Sectors · Portfolio · Gambling · Ledger · Settings**. The old full app (transactions, trading, EMI engine, reports, etc.) is kept unlinked as `legacy-full.html` for emergencies only.
 
 - **Net Worth** = accounts counted in Net Worth (credit cards −(outstanding + EMI outstanding)) + open debtors − open creditors (`fcc_reset_nw`). Investment lots and the EMI engine no longer count.
 - **Every balance change is written to `balance_ledger` by database triggers** (opening, updates, FD interest, FD closure, sessions, settings, direct edits). Rows are permanent; corrections are new updates.
@@ -60,12 +60,12 @@ FCC tracks **Net Worth only**. The app (`index.html`) has eight screens: **Home 
   - Bank / cash / gaming wallets (incl. Stake, balance only — no pool shares): new balance or change (+/−).
   - Credit card: statement date + outstanding (excl. EMI) + EMI outstanding.
   - Investments (Groww) and crypto: **at cost** — added / withdrawn, optionally from/to a bank account. Cost = Σ added − Σ withdrawn.
-  - Fixed deposit: principal, start, maturity date, maturity amount. Value accrues **straight-line daily** = principal + (maturity − principal) × days elapsed ÷ total days (posted each time FCC opens). Close as matured / broken: should-have-received vs actually received (difference = penal interest), TDS → TDS Receivable (asset), remainder to a bank account and/or renewed into a new FD.
+  - Fixed deposit: principal, start, maturity date, maturity amount. Value accrues **straight-line daily** = principal + (maturity − principal) × days elapsed ÷ total days (posted each time Dashboard opens). Close as matured / broken: should-have-received vs actually received (difference = penal interest), TDS → TDS Receivable (asset), remainder to a bank account and/or renewed into a new FD.
   - Debtors & creditors: new figure Dr / Cr; new people (incl. non-card loans) added on the Update screen.
   - Poker / snooker: sessions (put in, took out) posted to the chosen account.
-- **Sectors (2026-12-11):** Sector Radar-J lives in this repo under `sectors/` (merged from the former `sector-radar-j` repo): `index.html` (page), `data.json` (end-of-day NSE data, 34 market-cap-weighted (20% cap) sector baskets of ~1,359 liquid NSE mainboard stocks vs Nifty 500), `pipeline/` (universe, share counts, Node refresh). Rebuilt by `.github/workflows/sector-radar.yml` at 18:45 IST Mon–Fri (+20:15 catch-up). FCC is the master copy; the Claude artifact is a downstream copy. Read-only, no database use.
-- **Chats (owner, updated 2026-12-18):** "Market Brief" chat writes the market briefs (7:40 / 19:40 IST); "Sports Briefing" chat writes the sports report (08:10 IST daily and on "R"); the FCC chat runs the 20:40 IST checks + artifact sync and all other development. **Amendment (owner, 2026-12-18): anything securities-related (Portfolio screen, holdings, F&O, brief market sections) may be created, edited or deleted from the "Market Brief" chat.** **Amendment (owner, 2026-12-27): the FCC chat is only for edits and changes to FCC itself; any other message there gets "not an allowed message here" and a pointer to the right chat. The daily portfolio MTM + stock updates run and report in the "Market Brief" chat.** No new chat per run. Everything FCC lives in this repo.
-- **Credit Card Auditor chat (owner, 2026-12-18):** audits each Kotak (statement 5th) and IDFC (statement 17th) credit-card statement from Gmail — reconciliation against the previous statement, every EMI schedule, future interest and GST — and ends each audit with an **"FCC entry"** block for **Update → Credit cards — statement**: statement date, *Outstanding (excl. EMI)* = non-EMI card balance, *EMI outstanding* = total future EMI liability (remaining EMI principal + future interest + future GST, per Migration 025). The owner types the figures in; the chat writes nothing to Supabase and no statement figures go into repo files (the repo is public). Figures marked provisional/unverified in the audit are not entered until confirmed from the bank's own statement. No code or schema change: uses the existing card template and `cc_statements`.
+- **Sectors (2026-12-11):** Sector Radar-J lives in this repo under `sectors/` (merged from the former `sector-radar-j` repo): `index.html` (page), `data.json` (end-of-day NSE data, 34 market-cap-weighted (20% cap) sector baskets of ~1,359 liquid NSE mainboard stocks vs Nifty 500), `pipeline/` (universe, share counts, Node refresh). Rebuilt by `.github/workflows/sector-radar.yml` at 18:45 IST Mon–Fri (+20:15 catch-up). Dashboard is the master copy; the Claude artifact is a downstream copy. Read-only, no database use.
+- **Chats (owner, updated 2026-12-18):** "Market Brief" chat writes the market briefs (7:40 / 19:40 IST); "Sports Briefing" chat writes the sports report (08:10 IST daily and on "R"); the Dashboard chat runs the 20:40 IST checks + artifact sync and all other development. **Amendment (owner, 2026-12-18): anything securities-related (Portfolio screen, holdings, F&O, brief market sections) may be created, edited or deleted from the "Market Brief" chat.** **Amendment (owner, 2026-12-27): the Dashboard chat is only for edits and changes to Dashboard itself; any other message there gets "not an allowed message here" and a pointer to the right chat. The daily portfolio MTM + stock updates run and report in the "Market Brief" chat.** No new chat per run. Everything Dashboard lives in this repo.
+- **Credit Card Auditor chat (owner, 2026-12-18):** audits each Kotak (statement 5th) and IDFC (statement 17th) credit-card statement from Gmail — reconciliation against the previous statement, every EMI schedule, future interest and GST — and ends each audit with an **"Dashboard entry"** block for **Update → Credit cards — statement**: statement date, *Outstanding (excl. EMI)* = non-EMI card balance, *EMI outstanding* = total future EMI liability (remaining EMI principal + future interest + future GST, per Migration 025). The owner types the figures in; the chat writes nothing to Supabase and no statement figures go into repo files (the repo is public). Figures marked provisional/unverified in the audit are not entered until confirmed from the bank's own statement. No code or schema change: uses the existing card template and `cc_statements`.
 - **Portfolio (2026-12-18):** information-only screen for securities holdings, read from `investments` / `investment_lots` / `investment_sales` (RLS, own rows only) and priced with the Sector Radar end-of-day closes (`sectors/data.json`). Shows value, cost, unrealised/realised P&L, day change, weights and a cost check against the at-cost investment accounts. **Does not change Net Worth.** Holdings are loaded by SQL scripts prepared in the Market Brief chat and run by the owner in Supabase; lots dated before books start use the books-start date, with the original first-buy date kept on `investments.purchase_date`. Holdings never go into repo files (the repo is public). "Copy for Claude" copies a text summary for analysis. **Crypto (2026-12-18):** holdings with category `Crypto` are shown in a separate Crypto table, priced live in INR from the public CoinGecko API (called from the browser only; nothing about holdings is written to the repo). Also information only.
 - **Screen design (2026-12-27):** Inter font, rounded cards, amber mainly for actions, the active tab and edits. Phone menu = Home · Update · Portfolio · Brief · More. Accounts, entries and settings are native `<details>` rows (closed by default); explanations sit behind ⓘ. New elements should follow this.
 - **Briefs are private (2026-12-30, Migration 042):** market and sports briefs, PDFs and logs live in Supabase, not in the repo; `scripts/brief_store.py` pulls and saves them; Settings → *Who can see my briefs* sets Private / Public for sports; market briefs are always private (Migration 043). This replaces older notes below that say briefs are files in `briefs/` and `sports/`.
@@ -80,11 +80,11 @@ FCC tracks **Net Worth only**. The app (`index.html`) has eight screens: **Home 
 - **Crypto Sector Radar (2026-12-21):** Sectors tab has *Indian stocks* | *Crypto*; crypto = `sectors/crypto/` (same RRG method, 18 CoinGecko-category baskets vs the whole crypto market; data refreshed 05:40 IST daily by `crypto-radar.yml`; universe rebuilt occasionally with `sectors/crypto/pipeline/build-universe.py`).
 - **Portfolio & Net Worth (22 Dec, CURRENT — supersedes 21 Dec):** Groww in Net Worth at market = holdings at market + wallet cash (`mtm_cash`); cost = money put in, nothing written off. Portfolio tiles: Portfolio (cost · money put in), Portfolio (MTM), To recover, Shares (cost), Shares (MTM). To recover = money put in + MTF loan owed − market (1 Jan 2027); the loan is any open creditor with "MTF" in its name.
 - **Gambling guardrail (21 Dec, Migration 037):** monthly loss limit on the Gambling tab; combined month P&L = snooker + cards + Stake (noted, else implied) + settled bets; warnings at 75% / 100%.
-- **Freshness rule (owner, 2026-12-11):** everything FCC shows must reach FCC from its source within hours, at most 1 day late. Balances are live (Supabase); sector prices 18:45 + 20:15 IST trading days (radar code and data live in FCC `sectors/`); briefs 7:40 / 19:40 IST; `freshness.yml` emails the owner at 21:30 IST if anything is stale.
+- **Freshness rule (owner, 2026-12-11):** everything Dashboard shows must reach Dashboard from its source within hours, at most 1 day late. Balances are live (Supabase); sector prices 18:45 + 20:15 IST trading days (radar code and data live in Dashboard `sectors/`); briefs 7:40 / 19:40 IST; `freshness.yml` emails the owner at 21:30 IST if anything is stale.
 - **Market snapshot (2026-12-14):** `briefs/market.json` (exact public market figures, Yahoo Finance) is rebuilt on demand by `.github/workflows/market-snapshot.yml`, started by each brief task before writing; briefs open with "Today in 30 seconds". The evening brief task refreshes Sector Radar (weekdays) before the snapshot, so the 19:40 IST brief and the Sectors tab always show closing prices.
 - **Brief (2026-12-11):** sixth screen showing the daily market overview from `briefs/YYYY-MM-DD.md` (list in `briefs/index.json`), morning brief written ~7:40 IST and evening brief ~19:40 IST (`briefs/YYYY-MM-DD-pm.md`, listed as `YYYY-MM-DD-pm`) by scheduled Claude tasks on the user's plan (free; no API key in the site or repo). Public market info only; no personal data in briefs. PDF version at `briefs/pdf/<id>.pdf` (public market info only), opened by button or in-page viewer when present (2026-12-27). Read-only; no database use.
 
-## 2.1 TOTAL NET WORTH — DASHBOARD (legacy app — superseded by SIMPLE FCC above)
+## 2.1 TOTAL NET WORTH — DASHBOARD (legacy app — superseded by SIMPLE Dashboard above)
 
 The Dashboard's primary financial figure is:
 
@@ -668,7 +668,7 @@ Relevant references include:
 
 # 24. BACKUP
 
-FCC should have a free backup mechanism.
+Dashboard should have a free backup mechanism.
 
 Backup must include all financial tables and preserve relationships required for restoration.
 
@@ -678,7 +678,7 @@ Whenever a new financial table is added, backup functionality must be considered
 
 # 25. RECONCILIATION
 
-FCC should eventually support reconciliation between:
+Dashboard should eventually support reconciliation between:
 
 **Recorded Balance**
 
@@ -708,7 +708,7 @@ The Transactions module in particular should remain simple.
 
 # 27. AI DEVELOPMENT RULES
 
-Any AI working on FCC must:
+Any AI working on Dashboard must:
 
 1. Read this document first.
 2. Inspect the actual repository.

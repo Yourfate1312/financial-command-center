@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""FCC — record a statement reconciliation (comparison only; never changes a balance).
+"""Dashboard — record a statement reconciliation (comparison only; never changes a balance).
 
 Calls fcc_reconcile(account, date, statement_balance) via the Supabase REST RPC with the proxy-injected
-secret key (no key here). Prints the result: FCC balance on that date, the statement balance, and the
+secret key (no key here). Prints the result: Dashboard balance on that date, the statement balance, and the
 difference. Used by the daily statement watcher after it reads a statement.
 
-Usage: python3 -I scripts/fcc_reconcile.py --account "Kotak Bank" --date 2026-12-31 --statement 12345.67 [--note "..."] [--source statement]
+Usage: python3 -I scripts/reconcile.py --account "Kotak Bank" --date 2026-12-31 --statement 12345.67 [--note "..."] [--source statement]
 Accounts are matched case-insensitively by name. Exit 1 if it could not record.
 """
 import argparse, json, os, ssl, sys, urllib.request, urllib.error
@@ -47,14 +47,14 @@ def main():
     accs = call("GET", "/accounts?select=id,user_id,name")
     m = [x for x in accs if x["name"].lower() == a.account.lower()]
     if not m:
-        sys.exit(f"No FCC account named '{a.account}'. Have: " + ", ".join(x["name"] for x in accs))
+        sys.exit(f"No Dashboard account named '{a.account}'. Have: " + ", ".join(x["name"] for x in accs))
     r = call("POST", "/rpc/fcc_reconcile", {"p_account": m[0]["id"], "p_date": a.date,
              "p_statement": a.statement, "p_note": a.note, "p_source": a.source, "p_uid": m[0]["user_id"]})
     tick = "MATCH" if r["matches"] else f"DIFF {f(r['difference'])}"
-    print(f"{r['account']} {r['date']}: statement {f(r['statement'])} vs FCC {f(r['fcc'])} -> {tick}")
+    print(f"{r['account']} {r['date']}: statement {f(r['statement'])} vs Dashboard {f(r['fcc'])} -> {tick}")
     if not r["matches"]:
-        print("  Difference = FCC - statement. If FCC is higher, FCC is missing money out (a spend/withdrawal "
-              "not yet posted); if lower, FCC is missing money in (a credit/deposit not yet posted).")
+        print("  Difference = Dashboard - statement. If Dashboard is higher, Dashboard is missing money out (a spend/withdrawal "
+              "not yet posted); if lower, Dashboard is missing money in (a credit/deposit not yet posted).")
 
 
 if __name__ == "__main__":
