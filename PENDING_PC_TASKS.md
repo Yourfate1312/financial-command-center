@@ -35,5 +35,5 @@ Future migrations will be added to this list instead of being run immediately.
 
 | # | Idea | Options | Status |
 |---|------|---------|--------|
-| P1 | Rename the app | Name, icons, docs, scripts, repo and web address are done. Left: owner deletes the unused Vercel project, then uninstalls the Vercel app from GitHub. | ☐ Vercel only |
+| P1 | Rename the app | Name, icons, docs, scripts, repo and web address are done. Vercel project deleted; GitHub Pages is the only host. | ✅ 2 Jan 2027 |
 

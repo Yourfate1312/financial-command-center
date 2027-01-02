@@ -1,7 +1,7 @@
 # Dashboard CHANGELOG
 
 ## 2027-01-02 — One web address only
-- The owner decided to drop the Vercel backup site. GitHub Pages is the only host; nothing in the app depended on Vercel. The owner deletes the Vercel project.
+- The owner decided to drop the Vercel backup site. GitHub Pages is the only host; nothing in the app depended on Vercel. The Vercel project is deleted.
 
 **Files modified:** MASTER_SPEC.md, PENDING_PC_TASKS.md, sw.js (comment), CHANGELOG.md
 **Database changes:** none
