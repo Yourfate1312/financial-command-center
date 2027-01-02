@@ -1,5 +1,12 @@
 # Dashboard CHANGELOG
 
+## 2027-01-02 — Repo and main web address renamed
+- The owner renamed the GitHub repo to `jainiels-dashboard`. Main address: https://yourfate1312.github.io/jainiels-dashboard/. The earlier Pages address no longer opens; GitHub forwards the earlier repo name, so never create a new repo with it.
+- Links in the docs and the Sector Radar refresh buttons now use the new name. The Vercel backup address is unchanged for now.
+
+**Files modified:** sectors/index.html, sectors/crypto/index.html, sw.js (comment and cache v9), MASTER_SPEC.md, PENDING_PC_TASKS.md, CHANGELOG.md
+**Database changes:** none
+
 ## 2027-01-02 — App renamed "Jainiel’s dashboard"; old name removed
 - Display name, icons ("JD"), home-screen label, in-app wording, older full version, download file names, brief PDF header, docs and scripts all use the new name. Docs lost their old prefix (for example `CHANGELOG.md`), as did four scripts: `backup.py`, `card_ingest.py`, `integrity.py`, `reconcile.py`. `briefs/market.json` key is now `breadth`.
 - Kept on purpose: the repo name and links; database function names and the `fcc.*` settings saved on each device (never shown; renaming them can break a running app); old migrations, which are a record of what ran. New database functions should not use the prefix.
@@ -303,10 +310,10 @@ Display only: no migration, and no calculation, record or save path changes.
 - At the user's request the Claude artifact copy of Dashboard was deleted (it held no data) and the `artifact/` build folder and `.vercelignore` were removed. GitHub Pages (main) and Vercel (backup) are unchanged.
 
 ## 2026-12-09 — GitHub Pages is the main address
-- Main: https://yourfate1312.github.io/financial-command-center/ (GitHub Pages, `main` / root). Vercel stays live as the backup address. Same Supabase data on both. Hosting table added to MASTER_SPEC.md.
+- Main: https://yourfate1312.github.io/jainiels-dashboard/ (GitHub Pages, `main` / root). Vercel stays live as the backup address. Same Supabase data on both. Hosting table added to MASTER_SPEC.md.
 
 ## 2026-12-09 — Ready for GitHub Pages (second address)
-- Manifest, icons and service worker now use relative paths, so Dashboard works both at the Vercel root and at `https://yourfate1312.github.io/financial-command-center/`. Service worker cache bumped to `app-shell-v2`. `.nojekyll` added. Same Supabase backend and login on both addresses — no data difference.
+- Manifest, icons and service worker now use relative paths, so Dashboard works both at the Vercel root and at `https://yourfate1312.github.io/jainiels-dashboard/`. Service worker cache bumped to `app-shell-v2`. `.nojekyll` added. Same Supabase backend and login on both addresses — no data difference.
 - To switch on: GitHub → repo Settings → Pages → Deploy from a branch → `main` / `(root)`.
 
 ## 2026-12-09 — Dashboard as a Claude artifact (parallel run, v1)

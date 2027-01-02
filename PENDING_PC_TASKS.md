@@ -16,14 +16,14 @@ Do these from the personal PC only, in this order. Tick each one off here (or te
 | 8 | Set the app lock PIN on the phone | Dashboard on phone → Settings → App lock | ☑ done (user, 14 Dec) |
 | 9 | Archive the old Sector Radar-J repo (workflow disabled; README and site point to Dashboard) | github.com/Yourfate1312/sector-radar-j → Settings → General → bottom (Danger Zone) → Archive this repository | ☑ done (user, 14 Dec) |
 | 10 | ~~Turn off the old repo's website~~ — not needed: the old site now redirects to Dashboard → Sectors (done by Claude, 14 Dec) | — | ☑ |
-| 11 | Only if you used one-click ↻ Refresh on the radar: new fine-grained token for `financial-command-center` with Actions: Read and write, saved in the radar's Refresh dialog | GitHub → Settings → Developer settings → Fine-grained tokens | ☑ done (user, 14 Dec) |
+| 11 | Only if you used one-click ↻ Refresh on the radar: new fine-grained token for `jainiels-dashboard` with Actions: Read and write, saved in the radar's Refresh dialog | GitHub → Settings → Developer settings → Fine-grained tokens | ☑ done (user, 14 Dec) |
 | 12 | Paste the "Sector Radar-J has moved" prompt (in the Dashboard chat, 11 Dec) into the sector lens chat | Claude app → sector lens chat (phone is fine) | ☑ done (user, 14 Dec) |
 | 13 | Run the **portfolio import SQL** — copy it from the Market Brief chat (18 Dec; holdings are private, so the script is NOT in this repo). Check query should show 22 rows (NVDA cost updated 18 Dec — copy the latest version) | Supabase → SQL Editor | ☑ done by Claude from chat (21 Dec): 22 holdings, check query matched |
 | 14 | Confirm the two NSE symbols assumed in the import (Karamtara Engineering, Tempsens Instruments) in the broker app; tell the Market Brief chat if either differs | Broker app | ☑ done (both symbols resolve on NSE, 18 Dec) |
 | 16 | Add the Dashboard Supabase **secret key** to the **Default** cloud environment (the one the Card Auditor chat runs on): Network secrets → host `adcgzaiovsmztipkshws.supabase.co`, header `apikey`, no prefix. Enter the key only in that form — never in chat or in this repo. Then tell the Card Auditor chat "write Kotak" (held write, 18 Dec) | Claude app → Card Auditor session → environment menu in the title bar → Edit → Network secrets | ☑ done (user, 21 Dec, via key form) |
 | 17 | Run `migrations/032_tax_provision.sql` (Stake tax provision). Last lines should list `tax_provision_loan_id` and `tax_provision_pct`. Then Dashboard → Settings → Stake → **Tax provision % = 5**, Provision line = Create automatically → Save | Supabase → SQL Editor, then Dashboard | ☑ done by Claude, 21 Dec (Management API) |
-| 18 | Delete the 3 old merged branches `claude/fervent-cerf-t2n13t`, `claude/gracious-dirac-hrs43a`, `claude/stoic-mendel-374vt5` (no longer used). Leave **main**. Then tell the Dashboard chat "done" so it can rescan | github.com/Yourfate1312/financial-command-center/branches → 🗑 next to each (phone is fine) | ☐ |
-| 19 | GitHub repo settings check (steps in the Dashboard chat, 28 Dec) | github.com/Yourfate1312/financial-command-center → Settings | ☐ |
+| 18 | Delete the 3 old merged branches `claude/fervent-cerf-t2n13t`, `claude/gracious-dirac-hrs43a`, `claude/stoic-mendel-374vt5` (no longer used). Leave **main**. Then tell the Dashboard chat "done" so it can rescan | github.com/Yourfate1312/jainiels-dashboard/branches → 🗑 next to each (phone is fine) | ☐ |
+| 19 | GitHub repo settings check (steps in the Dashboard chat, 28 Dec) | github.com/Yourfate1312/jainiels-dashboard → Settings | ☐ |
 | 20 | Yearly account settings review (steps in the Dashboard chat, 28 Dec) | GitHub, Supabase, Google | ☐ |
 | 21 | Sign out of Dashboard and sign back in once, to confirm login after the 28 Dec update | Dashboard (phone is fine) | ☐ |
 
@@ -35,5 +35,5 @@ Future migrations will be added to this list instead of being run immediately.
 
 | # | Idea | Options | Status |
 |---|------|---------|--------|
-| P1 | Rename the app | Display name, icons, docs and scripts are done. The repo name and links are unchanged; renaming those gives a new web address and means reinstalling the app on phone and PC. | ✅ 2 Jan 2027 (repo name: not decided) |
+| P1 | Rename the app | Name, icons, docs, scripts, repo and main web address are done. Left: add the new backup address in Vercel → Settings → Domains (keep the old one too). | ☐ Vercel only |
 

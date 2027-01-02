@@ -43,10 +43,10 @@ Do not add complexity merely for the sake of adding features.
 
 | Role | Address | Deployed by |
 |---|---|---|
-| **Main** | https://yourfate1312.github.io/financial-command-center/ | GitHub Pages, from `main` / root (auto, ~1 min) |
+| **Main** | https://yourfate1312.github.io/jainiels-dashboard/ | GitHub Pages, from `main` / root (auto, ~1 min) |
 | Backup | https://financial-command-center-phi.vercel.app | Vercel, from `main` (auto) |
 
-Both websites use the same Supabase project and login, so they show the same data. Paths in index.html, manifest and sw.js are relative so the app works in the `/financial-command-center/` sub-folder.
+Both websites use the same Supabase project and login, so they show the same data. Paths in index.html, manifest and sw.js are relative so the app works in the `/jainiels-dashboard/` sub-folder.
 
 ---
 
