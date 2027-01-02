@@ -23,11 +23,11 @@ Do these from the personal PC only, in this order. Tick each one off here (or te
 | 16 | Add the Dashboard Supabase **secret key** to the **Default** cloud environment (the one the Card Auditor chat runs on): Network secrets → host `adcgzaiovsmztipkshws.supabase.co`, header `apikey`, no prefix. Enter the key only in that form — never in chat or in this repo. Then tell the Card Auditor chat "write Kotak" (held write, 18 Dec) | Claude app → Card Auditor session → environment menu in the title bar → Edit → Network secrets | ☑ done (user, 21 Dec, via key form) |
 | 17 | Run `migrations/032_tax_provision.sql` (Stake tax provision). Last lines should list `tax_provision_loan_id` and `tax_provision_pct`. Then Dashboard → Settings → Stake → **Tax provision % = 5**, Provision line = Create automatically → Save | Supabase → SQL Editor, then Dashboard | ☑ done by Claude, 21 Dec (Management API) |
 | 18 | Delete the 3 old merged branches `claude/fervent-cerf-t2n13t`, `claude/gracious-dirac-hrs43a`, `claude/stoic-mendel-374vt5` (no longer used). Leave **main**. Then tell the Dashboard chat "done" so it can rescan | github.com/Yourfate1312/jainiels-dashboard/branches → 🗑 next to each (phone is fine) | ☑ done (user, 2 Jan; checked, only main remains) |
-| 19 | GitHub repo settings check (steps in the Dashboard chat, 28 Dec) | github.com/Yourfate1312/jainiels-dashboard → Settings | ☐ |
+| 19 | GitHub repo settings check (steps in the Dashboard chat, 28 Dec) | github.com/Yourfate1312/jainiels-dashboard → Settings | ☑ done (user, 2 Jan; checked) |
 | 20 | Yearly account settings review (steps in the Dashboard chat, 28 Dec) | GitHub, Supabase, Google | ☑ done (user, 2 Jan) |
-| 21 | Sign out of Dashboard and sign back in once, to confirm login after the 28 Dec update | Dashboard (phone is fine) | ☐ |
+| 21 | Sign out of Dashboard and sign back in once, to confirm login after the 28 Dec update | Dashboard (phone is fine) | Removed from the list (user, 2 Jan; will do it on the phone later) |
 
-**Still open (2 Jan 2027):** 19 repo settings (one item left) · 21 login check.
+**Still open (2 Jan 2027):** none.
 
 Future migrations will be added to this list instead of being run immediately.
 
