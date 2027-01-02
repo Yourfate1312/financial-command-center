@@ -1,5 +1,11 @@
 # Dashboard CHANGELOG
 
+## 2027-01-02 — Statement opener can use a saved key
+- `open_pdf.py --key-env` opens a locked statement with a key the owner saves in their own environment settings. The key is never printed and is masked in the extracted text. Nothing is stored in this repo.
+
+**Files modified:** scripts/open_pdf.py, CHANGELOG.md
+**Database changes:** none
+
 ## 2027-01-02 — One web address only
 - The owner decided to drop the Vercel backup site. GitHub Pages is the only host; nothing in the app depended on Vercel. The Vercel project is deleted.
 

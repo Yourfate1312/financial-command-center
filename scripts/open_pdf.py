@@ -9,10 +9,12 @@ watcher already downloaded to the session scratchpad.
 Usage:
   python3 -I scripts/open_pdf.py FILE.pdf --name Jainiel --case lower   # tries <first4><DDMM>, Kotak style
   python3 -I scripts/open_pdf.py FILE.pdf --name JAINIEL --case upper   # CSB style (caps)
+  python3 -I scripts/open_pdf.py FILE.pdf --key-env                     # uses the STATEMENT_PDF_KEY environment variable
   python3 -I scripts/open_pdf.py FILE.pdf --password ABCDE1234F         # PAN / CRN (used once, not stored)
+With --key-env the key is never printed, and it is masked if the statement text contains it. Exit 3: variable not set.
 Prints the extracted text (truncated) to stdout, and on the first line: OPENED pw-kind.
 """
-import argparse, sys
+import argparse, os, re, sys
 from pypdf import PdfReader
 
 
@@ -27,12 +29,22 @@ def main():
     ap.add_argument("--name")
     ap.add_argument("--case", choices=["lower", "upper"], default="lower")
     ap.add_argument("--password")
+    ap.add_argument("--key-env", action="store_true")
     ap.add_argument("--max-chars", type=int, default=20000)
     a = ap.parse_args()
     r = PdfReader(a.file)
     if not r.is_encrypted:
         print("OPENED not-encrypted")
         print("".join((p.extract_text() or "") for p in r.pages)[:a.max_chars]); return
+    if a.key_env:
+        key = os.environ.get("STATEMENT_PDF_KEY", "").strip().upper()
+        if not key:
+            print("STATEMENT_PDF_KEY is not set in this session.", file=sys.stderr); sys.exit(3)
+        if r.decrypt(key) == 0:
+            sys.exit("The saved key did not open the PDF.")
+        text = "".join((p.extract_text() or "") for p in r.pages)
+        print("OPENED saved-key")
+        print(re.sub(r"\s*".join(map(re.escape, key)), "[masked]", text, flags=re.I)[:a.max_chars]); return
     if a.password:
         if r.decrypt(a.password) == 0:
             sys.exit("Password did not open the PDF.")
