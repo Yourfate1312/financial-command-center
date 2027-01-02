@@ -1,5 +1,11 @@
 # Dashboard CHANGELOG
 
+## 2027-01-02 — One web address only
+- The owner decided to drop the Vercel backup site. GitHub Pages is the only host; nothing in the app depended on Vercel. The owner deletes the Vercel project.
+
+**Files modified:** MASTER_SPEC.md, PENDING_PC_TASKS.md, sw.js (comment), CHANGELOG.md
+**Database changes:** none
+
 ## 2027-01-02 — Repo and main web address renamed
 - The owner renamed the GitHub repo to `jainiels-dashboard`. Main address: https://yourfate1312.github.io/jainiels-dashboard/. The earlier Pages address no longer opens; GitHub forwards the earlier repo name, so never create a new repo with it.
 - Links in the docs and the Sector Radar refresh buttons now use the new name. The Vercel backup address is unchanged for now.

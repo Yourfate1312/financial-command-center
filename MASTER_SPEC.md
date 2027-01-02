@@ -44,9 +44,8 @@ Do not add complexity merely for the sake of adding features.
 | Role | Address | Deployed by |
 |---|---|---|
 | **Main** | https://yourfate1312.github.io/jainiels-dashboard/ | GitHub Pages, from `main` / root (auto, ~1 min) |
-| Backup | https://financial-command-center-phi.vercel.app | Vercel, from `main` (auto) |
 
-Both websites use the same Supabase project and login, so they show the same data. Paths in index.html, manifest and sw.js are relative so the app works in the `/jainiels-dashboard/` sub-folder.
+This is the only address (owner's decision, 2 Jan 2027: no second host). Data is in Supabase, with a nightly backup to Drive. Paths in index.html, manifest and sw.js are relative so the app works in the `/jainiels-dashboard/` sub-folder.
 
 ---
 

@@ -6,7 +6,7 @@
 //  * Network-first: a new deploy is picked up on the next open; the cached copy
 //    is only used when the phone is offline (shows the shell, data needs a connection).
 const CACHE = 'dashboard-shell-v9';
-// Paths are relative to where Dashboard is served (site root on Vercel, /jainiels-dashboard/ on GitHub Pages)
+// Paths are relative to where Dashboard is served (/jainiels-dashboard/ on GitHub Pages)
 const BASE = new URL('./', self.location).pathname;
 const SHELL = ['', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'].map((p) => BASE + p);
 
